@@ -123,7 +123,7 @@
 **据此定采集策略（2026-11-29 更新：全走 API，HTML 路线已删）：**
 
 - **2026-11-27 MVP 阶段（无 PAT，曾用 HTML 抓取；已退役）**：当时匿名 REST 被共享出口 IP 限流，索引与详情走 `github.com` HTML 页面（脚本 `scripts/fetch_issues.py`，已于 2026-11-29 删除，仅存于 git 历史）。该阶段的抓取对象、解析方式与风险记录见 git 历史，不再作为现行方法。
-- **2026-11-29 起（用户决定：以后抓取信息都走 API，由用户提供 PAT）**：索引用 `scripts/fetch_index_search.py`（Search API）建，详情、正文与评论用 `scripts/fetch_api.py`（REST）抓，timeline 用 `scripts/fetch_timeline.py`。原计划“有 PAT 后切换到 GraphQL 为主”未采用——实际路线是 REST + Search API，GraphQL 只用于 `ClosedEvent.closer` 这类 REST 给不出的字段（脚本 `scripts/fetch_closer.py`）。HTML 路线不再使用，`raw/` 下的 HTML 快照只作溯源，不再解析。
+- **2026-11-29 起（用户决定：以后抓取信息都走 API，由用户提供 PAT）**：索引用 `scripts/fetch_index_search.py`（Search API）建，详情、正文与评论用 `scripts/fetch_api.py`（REST）抓，timeline 用 `scripts/fetch_timeline.py`。原计划“有 PAT 后切换到 GraphQL 为主”未采用——实际路线是 REST + Search API，GraphQL 只用于 `ClosedEvent.closer` 这类 REST 给不出的字段（脚本 `scripts/fetch_closer.py`）。HTML 路线不再使用。
 
 **采集范围界定：**
 
@@ -349,7 +349,6 @@
 ### 3.8 原始快照约定
 
 - 每次采集的原始 payload（HTML 或 GraphQL/REST JSON）原样保存为文件，路径记入 `issues.raw_snapshot_path` / `comments.raw_snapshot_path`。
-- 推荐布局（待实施时确认）：`data/raw/<YYYY-MM-DD>/issues/<issue_number>.html` 或 `.json`。
 - 快照是“事实来源”：抽取结果有争议时以快照为准；HTML 结构变化时用快照重跑解析，不重新抓取。
 - 快照不进 git（量大且含 HTML）；只保留本地与备份。
 

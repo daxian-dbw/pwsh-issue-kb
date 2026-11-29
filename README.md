@@ -60,13 +60,11 @@ powershell-kb/
 │   └── issues_timeline_api.json  # （本地，不进 git）全量 timeline：31,909 个事件
 ├── mvp/
 │   └── index.html             # MVP 检索页（查知识 / 新问题查答案 / 1627 索引；本地搜索，无需服务器；生成物，不进 git）
-├── raw/                       # （本地，不进 git）HTML 抓取的原始页面（165 MB：311 个详情页 + 113 个列表页）
-│                              # 仅作溯源与 reparse 用；交接时可不带，删后可用脚本重新抓取
 └── logs/                      # （本地，不进 git）各次抓取的日志（fetch_api.log、fetch_remaining.log）
 ```
 
-大小说明：本机工作区总计约 266 MB，其中 `raw/` 165 MB、`data/` 89 MB（含本地原始数据约 85 MB）。
-进 git 的仓库内容约 4.4 MB（代码 + 文档 + 入库数据 4.2 MB）。如需交接给别人：`raw/` 与
+大小说明：本机工作区总计约 103 MB，其中 `data/` 89 MB（含本地原始数据约 85 MB）。
+进 git 的仓库内容约 4.4 MB（代码 + 文档 + 入库数据 4.2 MB）。如需交接给别人：
 `data/` 里标“本地”的文件可以不带——脚本可重抓（复现方法见下文复用手册），原始数据快照
 也在 GitHub Release 里（raw-data-2026-11-26，34 MB）。
 

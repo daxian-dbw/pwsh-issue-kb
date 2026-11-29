@@ -21,7 +21,8 @@
 `status`、`confidence`、`confidence_reason`、`sources`、`labels`、
 `closed_at`、`timeline_fully_covered`），按 `record_id` 字典序排列。
 `summary`/`detail`/`confidence_reason` 为英文；`issue_title` 照抄 GitHub
-原标题（6 个是中文标题，另有少量记录在正文中引用中文文件名、日文
+原标题（2026-11-29 用户决定：issue 自身内容照抄原文，不翻译、不加英文
+注释——6 个中文标题保持原样，另有少量记录在正文中引用中文文件名、日文
 字符等原始内容——那是 bug 本身的复现材料，不是未翻译的正文）。
 
 使用：BM25 检索（`bm25.py`）、正式评估、向量编码（`embed_bge_m3.py`）、
