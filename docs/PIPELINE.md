@@ -166,6 +166,9 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 
 ## 数据文件清单
 
+各文件的详细说明（作用、字段、产生者、使用者、注意事项）见
+`data/README.md`。
+
 抓取输出（原始快照，勿改）：`data/issues_index.json`（进 git）、
 `data/issues_raw_api.json`、`data/issues_timeline_api.json`（本地保存，不进 git）。
 

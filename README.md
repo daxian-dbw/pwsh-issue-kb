@@ -50,7 +50,8 @@ powershell-kb/
 │   ├── split_api.py           # 把 API 全量切成抽取分片
 │   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
 │   └── ……（其余见下表）
-├── data/                      # 生成的数据（磁盘 89 MB；进 git 的 6 个文件共 4.1 MB，其余本地）
+├── data/                      # 生成的数据（磁盘 89 MB；进 git 的 7 个文件共 4.1 MB，其余本地）
+│   ├── README.md              # 本目录说明：各数据文件的作用与使用
 │   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
 │   ├── knowledge_base.json    # 合并后的知识库：2,046 条记录，覆盖 1,315 个 issue
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
