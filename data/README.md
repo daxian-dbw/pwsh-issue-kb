@@ -1,7 +1,8 @@
 # data/ — 数据文件说明
 
 本目录是知识库的全部数据。分两类：**进 git 的文件**（小、可交接）和
-**本地文件**（大、原始快照，不进 git，用 `.gitignore` 排除，可重抓）。
+**脚本的中间产物**（抓取输出，不进 git，用 `.gitignore` 排除，可重抓，
+不必长期保留——本机已删，需要时重抓或从 Release 快照包恢复）。
 
 | 文件 | 进 git | 大小 | 产生者 | 主要使用者 |
 |---|---|---|---|---|
@@ -12,7 +13,7 @@
 | `eval_formal_result.json` | 是 | 12 KB | `eval_formal.py` | 人工查阅（最新成绩） |
 | `eval_formal_report.md` | 是 | 10 KB | 人工撰写（2026-11-27） | 人工查阅 |
 | `issues_raw_api.json` | 否（本地） | —（已删） | `fetch_api.py` | `split_api.py`、`fetch_reactions.py`、抽取与核查 |
-| `issues_timeline_api.json` | 否（本地） | 74 MB | `fetch_timeline.py` | `build_timeline_review.py` |
+| `issues_timeline_api.json` | 否（本地） | —（已删） | `fetch_timeline.py` | `build_timeline_review.py` |
 
 ## knowledge_base.json — 知识库本体（金标准）
 
@@ -103,6 +104,11 @@ REST 的关闭事件不带 PR 信息（全部 1,814 个的 commit 字段为空�
 按需查，不批量抓）。
 
 使用：`build_timeline_review.py` 的输入之一。**原始快照，勿改**。
+
+**已于 2026-11-29 从本机删除**（脚本中间产物，从未进 git；本窗口的
+核查已做完，结论已进知识库与 DESIGN.md 附录 C.3）。需要时用
+`fetch_timeline.py` 重抓（需 PAT）或从 Release 快照包
+`raw-data-2026-11-26` 恢复。
 
 ## 以后会出现的文件（向量实验的生成物，不进 git）
 
