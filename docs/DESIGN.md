@@ -105,7 +105,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │  采集层（Ingestion Layer）                                        │
 │  - 首选：GitHub REST / GraphQL（需只读 PAT，5000 次/小时）         │
-│  - 现状 fallback：github.com HTML 抓取（见 2.2）                  │
+│  - 采集一律走 API（用户提供 PAT；HTML 路线已删，见 2.2）               │
 │  - 增量同步：按 updated_at / closed_at 增量拉取，幂等写入           │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -120,18 +120,10 @@
 - `github.com` 的 HTML 页面可正常抓取（已验证：issue 列表页和单个 issue 页 HTTP 200；页面内嵌有 `application/json` 的 React payload，含 issue 正文 `bodyHTML` 与 timeline 评论）。
 - 如用户后续提供只读 PAT，可改走 REST / GraphQL（5000 次/小时）。
 
-**据此定采集策略（分两阶段）：**
+**据此定采集策略（2026-11-29 更新：全走 API，HTML 路线已删）：**
 
-- **MVP 阶段（无 PAT）**：用 HTML 抓取做采集。
-  - 抓取对象：目标时间窗内 1627 个已关闭 issue 的列表页与详情页。
-  - 解析方式：优先解析页面内嵌的 `application/json` React payload（结构化程度高于直接解析 HTML DOM）；DOM 解析只作 fallback。
-  - 必须保存原始 HTML / JSON 快照（见 3.6），因为 HTML 结构随时可能变化；解析失败时能重跑，不用重新抓取。
-  - 抓取礼仪：限速、重试 with backoff、遵守 robots 约定；抓取失败的 issue 进入重试队列并记录，不静默跳过。
-  - 风险：HTML 抓取是脆弱的（见 7.4）；一旦结构变化，采集层要能快速定位到“哪一类字段解析失败”，而不是整体崩掉。
-- **有 PAT 之后**：切换到 GraphQL 为主、REST 为辅。
-  - GraphQL 一次可取 issue + 评论 + timeline + labels + linked PR，往返次数少，适合 1627 的量级。
-  - HTML 抓取代码保留为 fallback，但不再是主路径。
-  - 切换时要做一致性校验：同一 issue 用两种方式抓到的标题、正文、评论数应当一致；不一致的要人工看一次。
+- **2026-11-27 MVP 阶段（无 PAT，曾用 HTML 抓取；已退役）**：当时匿名 REST 被共享出口 IP 限流，索引与详情走 `github.com` HTML 页面（脚本 `scripts/fetch_issues.py`，已于 2026-11-29 删除，仅存于 git 历史）。该阶段的抓取对象、解析方式与风险记录见 git 历史，不再作为现行方法。
+- **2026-11-29 起（用户决定：以后抓取信息都走 API，由用户提供 PAT）**：索引用 `scripts/fetch_index_search.py`（Search API）建，详情、正文与评论用 `scripts/fetch_api.py`（REST）抓，timeline 用 `scripts/fetch_timeline.py`。原计划“有 PAT 后切换到 GraphQL 为主”未采用——实际路线是 REST + Search API，GraphQL 只用于 `ClosedEvent.closer` 这类 REST 给不出的字段（脚本 `scripts/fetch_closer.py`）。HTML 路线不再使用，`raw/` 下的 HTML 快照只作溯源，不再解析。
 
 **采集范围界定：**
 

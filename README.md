@@ -43,8 +43,8 @@ powershell-kb/
 │   ├── DESIGN.md              # 详细设计文档（架构、数据模型、抽取、检索、评估、附录 C 权重规则）
 │   ├── PIPELINE.md            # 构建流水线：初建/重建/扩展通用流程
 │   └── BACKEND_DESIGN.md      # 后端与更新循环设计草稿（待定稿）
-├── scripts/                   # 18 个可复用的程序（详见下表）
-│   ├── fetch_issues.py        # HTML 抓取：索引 + 详情（无 token 时的备用路线）
+├── scripts/                   # 17 个可复用的程序（详见下表）
+│   ├── fetch_index_search.py  # Search API 建索引（需只读 PAT，唯一建索引路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
 │   ├── fetch_timeline.py      # REST API 抓取：每个 issue 的 timeline events（必抓项，需只读 PAT）
 │   ├── split_api.py           # 把 API 全量切成抽取分片
@@ -73,8 +73,7 @@ powershell-kb/
 
 | 脚本 | 用途 | 依赖 | 典型命令 |
 |---|---|---|---|
-| `scripts/fetch_issues.py` | 无 token 时走 `github.com` HTML 抓索引与详情；1.5–2 秒间隔、断点续跑 | 标准库 + requests | `python3 scripts/fetch_issues.py index` / `details` / `all` / `reparse` |
-| `scripts/fetch_index_search.py` | 建索引的另一条路线：走 Search API（需只读 PAT），不用 HTML；与 `fetch_issues.py` 输出格式相同（state/state_reason 已归一化为 GraphQL 枚举串、labels 已排序）；单次查询超 1000 条时拒绝执行，须按关闭日期分段 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"` |
+| `scripts/fetch_index_search.py` | **建索引（唯一路线）**：走 Search API（需只读 PAT），不用 HTML；state/state_reason 已归一化为 GraphQL 枚举串、labels 已排序；单次查询超 1000 条时拒绝执行，须按关闭日期分段 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"` |
 | `scripts/fetch_api.py` | **推荐**：走 REST API 抓 issue 全文 + **完整**评论（分页拉全），断点续跑 | 标准库（urllib） | 见下 |
 | `scripts/fetch_timeline.py` | 走 REST API 抓每个 issue 的 timeline events（`closed` / `cross-referenced` / `labeled`；**必抓项**，见 DESIGN.md §2.2 与附录 C.3），断点续跑 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_timeline.py` |
 | `scripts/fetch_pr_refs.py` | 搜索 API 按 issue 号找引用 PR（修复 PR 发现渠道，30 次/分钟；REST/GraphQL timeline 均不返回 cross-referenced 事件，见 DESIGN.md 附录 C.3） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_pr_refs.py` |
@@ -109,18 +108,15 @@ powershell-kb/
 1. **GitHub 搜索单次查询最多返回 1000 条**，所以索引必须按关闭日期分段抓，
    每段的 issue 数控制在 1000 以内（五段划分见 `scripts/fetch_index_search.py`
    的 docstring，段与段按关闭日期衔接，不要重叠也不要留空）。
-2. `fetch_issues.py index` 会把结果**合并进** `data/issues_index.json`。
-   为新时间窗抓索引前，请先把现有索引备份改名（例如
-   `cp data/issues_index.json data/issues_index_2023-2026.json`），
-   否则两个时间窗会混进同一个文件。
+2. 建索引与抓详情都走 API（2026-11-29 用户决定：以后抓取信息都走 API，由用户提供 PAT；HTML 路线 `scripts/fetch_issues.py` 已删除）。索引默认**合并进** `data/issues_index.json`，而 `fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` 写死只读这个文件——所以抓新窗口前必须先把现有索引**移走**，不要复制：
+   `mv data/issues_index.json data/issues_index_2023-2026.json`
+   （用 `mv` 不用 `cp`：`cp` 会留下原文件，新索引合并进去就新旧混在一起，后面 `fetch_api.py` 会把旧的 1,627 个也重抓一遍。）
 
 步骤（在 `~/workspace/powershell-kb` 下执行，`<A>..<B>` 换成实际日期段）：
 
 ```bash
 # 1. 分段抓新时间窗的索引（每段 <1000 条；段与段按关闭日期衔接，不要重叠也不要留空）
-python3 scripts/fetch_issues.py index --query "is:issue is:closed closed:<A>..<B>"
-# 1 也可以走 Search API（有 PAT 时）：不用 HTML，与上条输出格式相同，同样按段跑、同样合并进索引
-# echo <PAT> | python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"
+echo <PAT> | python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"
 # 2. 把这次的新索引单独存一份（避免与旧索引混淆）
 cp data/issues_index.json data/issues_index_<A>_<B>.json
 # 3. 用 PAT 走 API 抓新时间窗的详情与完整评论（--index/--out 指定新文件；token 从 stdin 读，不落盘）
@@ -156,12 +152,12 @@ python3 scripts/build_mvp.py
 python3 scripts/eval_formal.py
 ```
 
-中断后续跑：`fetch_api.py`、`fetch_timeline.py`、`fetch_reactions.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`fetch_closer.py`、`fetch_index_search.py` 与 `fetch_issues.py` 都是断点续跑的，
+中断后续跑：`fetch_api.py`、`fetch_timeline.py`、`fetch_reactions.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`fetch_closer.py` 与 `fetch_index_search.py` 都是断点续跑的，
 重跑同一条命令会自动跳过已完成的部分（checkpoint 在 `data/checkpoint_*.json`；timeline、reactions、PR 引用、cross-references 靠 `--out` 文件本身续跑）。
 
 ## 数据格式要点
 
-- `issues_raw_api.json` / `issues_raw_sample.json`：每条一个 issue，
+- `issues_raw_api.json`：每条一个 issue，
   字段含 `number, title, body（Markdown 原文）, labels, state, state_reason,
   author, created_at, closed_at, url, comments[]`，
   每条评论含 `author, author_association, is_maintainer, created_at, url, body`。

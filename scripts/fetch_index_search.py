@@ -9,17 +9,14 @@ WHAT THIS IS
     that inventory by asking api.github.com, with a token. It never
     touches a web page.
 
-WHY A SECOND INDEX SCRIPT EXISTS
-    The first index builder, scripts/fetch_issues.py, is HTML-only: it
-    scrapes github.com list pages because anonymous api.github.com calls
-    were rate-limited from this machine. That worked, but it means the
-    raw list pages (raw/list_*.html, 113 files) must be kept around
-    whenever a NEW index has to be built -- for example when extending
-    the corpus to closed issues from before 2023-11-27. This script
-    removes that dependency: with a token, the Search API returns the
-    same entries, and no HTML is needed at all. The two scripts produce
-    entries in exactly the same shape, so their outputs are
-    interchangeable.
+WHY THIS IS THE ONLY INDEX SCRIPT
+    The first index builder, scripts/fetch_issues.py, was HTML-only: it
+    scraped github.com list pages because anonymous api.github.com calls
+    were rate-limited from this machine. On 2026-11-29 the user decided
+    all fetching goes through the API (they provide a PAT), so the HTML
+    builder was deleted and this script became the only index builder.
+    Its output entries have exactly the same shape as the committed
+    data/issues_index.json, so every later step works unchanged.
 
 WHEN TO USE IT
     Only when building a NEW index (a new time window, or a rebuild from
@@ -64,9 +61,8 @@ USAGE
     Default --query is the full current window
     ("is:issue is:closed repo:PowerShell/PowerShell closed:>2023-11-26").
     Default --out is data/issues_index.json. Results are MERGED into the
-    output file by issue number (like fetch_issues.py does), never
-    overwritten wholesale, so running the five segments in any order
-    ends with the same union index.
+    output file by issue number, never overwritten wholesale, so running
+    the five segments in any order ends with the same union index.
 """
 import argparse
 import json
@@ -107,8 +103,8 @@ PAGE_DELAY = 2.2
 def query_tag(query):
     """Turn a query into a short, file-safe tag for the checkpoint file.
 
-    Same idea as fetch_issues.py: one checkpoint per query, so different
-    date segments resume independently.
+    One checkpoint per query, so different date segments resume
+    independently.
     """
     return re.sub(r"[^A-Za-z0-9]+", "_", query).strip("_")[:80]
 
@@ -170,13 +166,12 @@ def search_page(query, page, token, tries=5):
 def to_index_entry(item):
     """Convert one Search API result into an index entry.
 
-    The field names and shapes match scripts/fetch_issues.py's
-    parse_list_page() exactly, so an index built by either script can
-    be used by every later step without changes. Three normalizations
-    make that promise true -- the two APIs spell the same facts
-    differently, and without these a merged index would hold two
-    spellings side by side:
-      - state / state_reason: the HTML builder stored GitHub's GraphQL
+    The field names and shapes match the committed data/issues_index.json
+    exactly, so an index built by this script can be used by every later
+    step without changes. Three normalizations make that promise true --
+    the two APIs spell the same facts differently, and without these a
+    merged index would hold two spellings side by side:
+      - state / state_reason: the committed index stores GitHub's GraphQL
         enum strings (REPO_ISSUE_STATE_CLOSED,
         REPO_ISSUE_STATE_REASON_COMPLETED, ...), while the REST API
         returns short lowercase words ("closed", "completed"). We
@@ -185,13 +180,12 @@ def to_index_entry(item):
         verbatim, and a mixed index would show two spellings.
       - labels: sorted alphabetically. Neither API guarantees an
         order, so sorting is the only way two builds stay comparable.
-      - comment_count_raw: the HTML version kept the raw value because
+      - comment_count_raw: the old HTML builder kept the raw value because
         the page sometimes returned null (meaning 0). The Search API
         always returns a plain integer, so raw and count are the same
         here; both fields are still written, so the shape stays identical.
-      - author_association is NOT in the index (neither script writes
-        it); it only appears later, in the full issue + comments data
-        that fetch_api.py collects.
+      - author_association is NOT in the index; it only appears later,
+        in the full issue + comments data that fetch_api.py collects.
     """
     comments = item.get("comments", 0)
     return {
@@ -326,14 +320,14 @@ def main():
             "items": sorted(items_by_num.values(),
                             key=lambda x: x["number"]),
         })
-        # Merge into the output file after every page, exactly like
-        # fetch_issues.py does: the output is always the union of
-        # everything fetched so far, keyed by issue number.
+        # Merge into the output file after every page: the output is
+        # always the union of everything fetched so far, keyed by issue
+        # number.
         union = load_union(args.out)
         union.update(items_by_num)
         save_json(args.out, sorted(union.values(),
                                    key=lambda x: x["number"]))
-        if page > 200:  # safety cap, same as fetch_issues.py
+        if page > 200:  # safety cap: 200 pages
             print("[index-search] safety cap 200 pages reached", flush=True)
             break
         time.sleep(PAGE_DELAY)

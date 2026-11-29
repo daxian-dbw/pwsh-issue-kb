@@ -40,10 +40,10 @@
 
 ### 第 0 轮：抓取（确定性）
 
-- 索引：`scripts/fetch_issues.py`，按关闭日期分 5 段抓（GitHub 搜索上限 1000
-  条，必须分段），结果 `data/issues_index.json`。有 PAT 时也可用
-  `scripts/fetch_index_search.py`（走 Search API，不用 HTML；输出格式与
-  前者相同，超 1000 条时拒绝执行）建同一份索引。
+- 索引：`scripts/fetch_index_search.py`（Search API，需只读 PAT；2026-11-29
+  起唯一建索引路线，HTML 路线 `scripts/fetch_issues.py` 已删除），按关闭日期分
+  5 段抓（GitHub 搜索上限 1000 条，必须分段；超 1000 条时拒绝执行），结果
+  `data/issues_index.json`。
 - 正文 + 全量评论：`scripts/fetch_api.py`（token 从 stdin 读，不落盘），REST
   分页，每 25 个 issue 存一次断点，可断点续抓。结果
   `data/issues_raw_api.json`（1,627 个 issue、11,588 条评论）。
@@ -176,7 +176,7 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 `data/fetch_report.md` 已于 2026-11-29 删除，仅存于 git 历史；核查教训已移入
 附录 C.3。
 
-脚本：`scripts/` 下可复用的脚本全部保留（含 `fetch_issues.py`、`fetch_api.py`、
+脚本：`scripts/` 下可复用的脚本全部保留（含 `fetch_api.py`、
 `split_api.py`、`fetch_reactions.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、
 `fetch_crossrefs.py`、`check_prs.py`、`verify_pr_status.py`、
 `fetch_closer.py`、`fetch_index_search.py`、
