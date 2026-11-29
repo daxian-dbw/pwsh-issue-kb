@@ -105,7 +105,8 @@
 - Fix 验证标准句式：`Fix confirmed by PR #<N> (merged <YYYY-MM-DD>).`，
   接在原有 confidence_reason 之后；已用其他措辞写明的，不必改写。
   2026-11-28 执行 4 条（PS-14054-1/-3、PS-8106-1、PS-9552-2），脚本
-  `scripts/apply_fix_wording.py`，改前备份
+  `scripts/apply_fix_wording.py`（一次性脚本，已于 2026-11-28 按用户决定
+  从仓库删除；执行记录见本轮与 DESIGN.md C.3），改前备份
   `data/knowledge_base_pre_fix_wording.json`。
 - 验收：`scripts/eval_formal.py` 重跑，须保持 57/60、Recall@5 0.98、MRR 0.88。
 
@@ -173,9 +174,11 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 `data/eval_formal.json` / `data/eval_formal_result.json` /
 `data/eval_formal_report.md`。
 
-脚本：`scripts/` 下全部保留（含 `fetch_api.py`、`split_api.py`、
-`fetch_reactions.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`check_prs.py`、
-`verify_pr_status.py`、`build_timeline_review.py`、`apply_timeline_changes.py`、
-`merge_batches.py`、`bm25.py`、`eval_formal.py`、`build_mvp.py`、
-`apply_fix_wording.py`、`test_closer.py`）。Token 只经 stdin 传给进程，
-绝不写入任何文件、日志与记忆。
+脚本：`scripts/` 下可复用的脚本全部保留（含 `fetch_issues.py`、`fetch_api.py`、
+`split_api.py`、`fetch_reactions.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、
+`fetch_crossrefs.py`、`check_prs.py`、`verify_pr_status.py`、
+`build_timeline_review.py`、`apply_timeline_changes.py`、`merge_batches.py`、
+`bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`）。
+一次性脚本 `scripts/build_batch_25.py` 与 `scripts/apply_fix_wording.py` 已于
+2026-11-28 按用户决定删除（减少维护成本；执行记录见 DESIGN.md C.3 与第 5 轮，
+备份文件保留）。Token 只经 stdin 传给进程，绝不写入任何文件、日志与记忆。

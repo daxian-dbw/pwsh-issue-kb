@@ -7,9 +7,9 @@ any output file. If the process stops, re-run it the same way (it resumes
 from data/issues_raw_api.json) and supply the token again.
 
 Usage:
-    python3 scripts/fetch_api.py < token.txt   # or pipe the token on stdin
-    python3 scripts/fetch_api.py --index data/issues_index_earlier.json \
-        --out data/issues_raw_api_earlier.json < token.txt
+    echo <PAT> | python3 scripts/fetch_api.py
+    echo <PAT> | python3 scripts/fetch_api.py --index data/issues_index_earlier.json \
+        --out data/issues_raw_api_earlier.json
 """
 import argparse
 import json

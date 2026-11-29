@@ -79,10 +79,15 @@ powershell-kb/
 | `scripts/fetch_api.py` | **推荐**：走 REST API 抓 issue 全文 + **完整**评论（分页拉全），断点续跑 | 标准库（urllib） | 见下 |
 | `scripts/fetch_timeline.py` | 走 REST API 抓每个 issue 的 timeline events（`closed` / `cross-referenced` / `labeled`；**必抓项**，见 DESIGN.md §2.2 与附录 C.3），断点续跑 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_timeline.py` |
 | `scripts/fetch_pr_refs.py` | 搜索 API 按 issue 号找引用 PR（修复 PR 发现渠道，30 次/分钟；REST/GraphQL timeline 均不返回 cross-referenced 事件，见 DESIGN.md 附录 C.3） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_pr_refs.py` |
+| `scripts/fetch_reactions.py` | 走 reactions API 抓每条评论的点赞数（+1 等），断点续跑（每 25 条存一次） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_reactions.py [--src ... --out ...]` |
+| `scripts/fetch_crossrefs.py` | GraphQL 查每个 issue 的 CrossReferencedEvent（实测全库 0 条，阴性结果留档；默认只查 resolved 相关 issue） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_crossrefs.py [--issues ... --out ...]` |
 | `scripts/check_prs.py` | 批量核对一批 PR 号的合入状态（state/merged/merged_at） | 标准库（urllib） | `echo <PAT> \| python3 scripts/check_prs.py <numbers.json>` |
+| `scripts/verify_pr_status.py` | 核对靠 PR 定 status 的记录：顺着引用查每个 PR 的实际合入状态，输出 data/pr_status_check.json | 标准库（urllib） | `echo <PAT> \| python3 scripts/verify_pr_status.py [--dry-run]` |
+| `scripts/test_closer.py` | 验证 GraphQL ClosedEvent.closer（只测 #26277/#27969/#14054 三例；批量脚本待写；无 --help，token 从 stdin 读） | 标准库（urllib） | `echo <PAT> \| python3 scripts/test_closer.py` |
 | `scripts/build_timeline_review.py` | 生成逐 issue 证据对照表（记录 status + 搜索 PR + timeline 关闭事件 + 自动标记 A/B/C/D） | 标准库 | `python3 scripts/build_timeline_review.py` |
 | `scripts/apply_timeline_changes.py` | 应用复核改动清单（含主审撤销规则与 sources_add 身份核对；只改 status/confidence/reason/summary/detail/sources） | 标准库 | `python3 scripts/apply_timeline_changes.py` |
 | `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
+| `scripts/merge_batches.py` | 合并各批抽取结果为 knowledge_base.json（校验唯一性、14 字段、无空来源、无 bot 来源） | 标准库 | `python3 scripts/merge_batches.py [--out ...]` |
 | `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + `data/issues_index.json` 重新生成 `mvp/index.html` | 标准库 | `python3 scripts/build_mvp.py` |
 | `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
 
@@ -113,12 +118,23 @@ powershell-kb/
 python3 scripts/fetch_issues.py index --query "is:issue is:closed closed:<A>..<B>"
 # 2. 把这次的新索引单独存一份（避免与旧索引混淆）
 cp data/issues_index.json data/issues_index_<A>_<B>.json
-# 3. 用 PAT 走 API 抓新时间窗的详情与完整评论（--index/--out 指定新文件）
-python3 scripts/fetch_api.py --index data/issues_index_<A>_<B>.json \
-    --out data/issues_raw_api_<A>_<B>.json < token.txt
+# 3. 用 PAT 走 API 抓新时间窗的详情与完整评论（--index/--out 指定新文件；token 从 stdin 读，不落盘）
+echo <PAT> | python3 scripts/fetch_api.py --index data/issues_index_<A>_<B>.json \
+    --out data/issues_raw_api_<A>_<B>.json
 # 3b. 抓新时间窗的 timeline events（必抓项，与详情同一份 token；断点续跑靠 --out 文件本身）
 echo <PAT> | python3 scripts/fetch_timeline.py --index data/issues_index_<A>_<B>.json \
     --out data/issues_timeline_api_<A>_<B>.json
+# 3c. 抓新时间窗的 reactions（每条评论的点赞数；断点续跑靠 --out 文件本身）
+echo <PAT> | python3 scripts/fetch_reactions.py --src data/issues_raw_api_<A>_<B>.json \
+    --out data/comment_reactions_<A>_<B>.json
+# 3d. 找新时间窗的引用 PR（搜索 API 按 issue 号找；默认查 KB 里 resolved 的 issue +
+#     索引里带 Resolution-Fixed 标签的 issue；新窗口如需限定范围，用 --issues 传 issue 号 JSON 列表）
+echo <PAT> | python3 scripts/fetch_pr_refs.py \
+    --out data/issues_pr_refs_api_<A>_<B>.json
+# 3e. 查新时间窗的 GraphQL cross-references（预期仍为空，阴性结果留档；默认查的集合与 3d 相同）
+echo <PAT> | python3 scripts/fetch_crossrefs.py \
+    --out data/issues_crossrefs_api_<A>_<B>.json
+# 注：3c–3e 是核查用的辅助数据，不影响抽取；但要完整复现 raw data 就都要抓。
 # 4. 切片（每片 100 个 issue；--src/--outdir 可指向新时间窗的文件）
 python3 scripts/split_api.py --src data/issues_raw_api_<A>_<B>.json \
     --outdir data/api_slices_<A>_<B> 100
@@ -130,8 +146,8 @@ python3 scripts/build_mvp.py
 python3 scripts/eval_formal.py
 ```
 
-中断后续跑：`fetch_api.py`、`fetch_timeline.py` 与 `fetch_issues.py` 都是断点续跑的，
-重跑同一条命令会自动跳过已完成的部分（checkpoint 在 `data/checkpoint_*.json`，timeline 靠 `--out` 文件本身续跑）。
+中断后续跑：`fetch_api.py`、`fetch_timeline.py`、`fetch_reactions.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py` 与 `fetch_issues.py` 都是断点续跑的，
+重跑同一条命令会自动跳过已完成的部分（checkpoint 在 `data/checkpoint_*.json`；timeline、reactions、PR 引用、cross-references 靠 `--out` 文件本身续跑）。
 
 ## 数据格式要点
 

@@ -42,7 +42,7 @@ In short: `scripts/fetch_api.py` (date-segmented fetch) → `scripts/split_api.p
   stdin / environment variables only, never written to any file, log, or report.
   Fetch scripts read the PAT from stdin at startup.
 - **Do not hand-edit `data/knowledge_base.json`.** Record changes go through a
-  script under `scripts/` (e.g. `apply_fix_wording.py`, `apply_timeline_changes.py`)
+  script under `scripts/` (e.g. `apply_timeline_changes.py`)
   that applies the change from evidence, keeps a backup (`data/*_pre_*.json`),
   and is re-runnable. A change without a script is not reviewable.
 - **Author weights are frozen spec.** Maintainer / working-group / contributor
