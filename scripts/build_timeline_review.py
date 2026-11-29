@@ -11,7 +11,7 @@
 - B: 非 resolved 记录，但有已合入 PR 且正文写明 Fix/Fixes/Closes #N → 可能升级
 - C: resolved 记录未引用任何 PR，且最后一次关闭是 stale-bot → 弱 resolved
 - D: 证据一致 → 无需改动
-本脚本只做证据并排与标记，不做裁决；裁决见 data/timeline_pr_sweep.md。
+本脚本只做证据并排与标记，不做裁决；裁决口径见 docs/DESIGN.md 附录 C.3。
 """
 import json
 import re

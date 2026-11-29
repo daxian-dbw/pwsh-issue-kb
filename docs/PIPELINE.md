@@ -85,13 +85,13 @@
 ### 第 4 轮：PR / Timeline 核查（确定性脚本 + 人工裁决）
 
 - PR 状态横扫：`scripts/verify_pr_status.py`，125 条候选、121 个引用逐个调
-  API 核对。净改 2 条 status + 2 处归因修正。报告 `data/pr_status_sweep.md`。
+  API 核对。净改 2 条 status + 2 处归因修正（报告已删除，仅存于 git 历史）。
 - Timeline / PR 复核：`scripts/fetch_pr_refs.py`（搜索 API，390 个 resolved
   相关 issue，184 个引用、144 已合入）+ `scripts/check_prs.py`（98 个被引用
   PR 的合入状态）+ `scripts/build_timeline_review.py`（176 个标记 issue）。
   176 个标记逐条裁决，改动 14 条记录（5 条 status、8 条措辞、1 条 detail 改写）。
-  报告 `data/timeline_pr_sweep.md`（含主审复核修正第八节）、改动清单
-  `data/timeline_pr_changes.json`、对照表 `data/timeline_pr_review.json`。
+  报告、改动清单与对照表已删除，仅存于 git 历史；主审复核修正的口径见附录 C.3，
+  撤销逻辑见 `scripts/apply_timeline_changes.py` 的 `REVERT_STATUS`。
 - 关键方法结论（已两次证伪、一次证实）：
   - REST timeline 与 GraphQL `timelineItems` 都不返回 `CrossReferencedEvent`。
   - 修复 PR 的发现此前走搜索 API（`q=<issue 号> type:pr`）。
@@ -168,13 +168,13 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 
 抓取输出（原始快照，勿改）：`data/issues_index.json`（进 git）、
 `data/issues_raw_api.json`、`data/issues_timeline_api.json`（本地保存，不进 git）。
-采集报告 `data/fetch_report.md`。
 
-衍生文件：`data/knowledge_base.json`（金标准）、核查报告与改动清单
-（`data/timeline_pr_sweep.md`、`data/pr_status_sweep.md`、
-`data/timeline_pr_changes.json`）、
+衍生文件：`data/knowledge_base.json`（金标准）、
 `data/eval_formal.json` / `data/eval_formal_result.json` /
-`data/eval_formal_report.md`。
+`data/eval_formal_report.md`。核查报告与改动清单（`data/timeline_pr_sweep.md`、
+`data/pr_status_sweep.md`、`data/timeline_pr_changes.json`）与采集报告
+`data/fetch_report.md` 已于 2026-11-29 删除，仅存于 git 历史；核查教训已移入
+附录 C.3。
 
 脚本：`scripts/` 下可复用的脚本全部保留（含 `fetch_issues.py`、`fetch_api.py`、
 `split_api.py`、`fetch_reactions.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、

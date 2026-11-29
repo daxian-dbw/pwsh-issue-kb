@@ -35,8 +35,8 @@ THE 1000-RESULT LIMIT (READ THIS BEFORE RUNNING)
     to run when total_count > 1000: it prints an error and exits, and
     you must split the query into smaller date ranges and run once per
     range (the results merge into the same output file). The five ranges
-    that produced the current index are documented in
-    data/fetch_report.md section 2:
+    that produced the current index are (table kept here; the original
+    report data/fetch_report.md was deleted 2026-11-29, in git history):
       closed:2023-11-27..2024-04-09 -> 342
       closed:2024-04-10..2024-12-31 -> 431
       closed:2025-01-01..2025-06-30 -> 235

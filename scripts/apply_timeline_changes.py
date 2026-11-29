@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""应用 timeline/PR 复核的改动清单（data/timeline_pr_changes.json）。
+"""按改动清单文件应用 timeline/PR 复核的改动（每轮一个清单文件，见 --changes）。
 
-主审复核修正（2026-11-27，见 data/timeline_pr_sweep.md 第八节）：
+主审复核修正（2026-11-27，口径见 docs/DESIGN.md 附录 C.3；该轮清单
+data/timeline_pr_changes.json 已删除，仅存于 git 历史）：
 - 7 条 workaround 记录的 status 翻转被撤销（PS-8106-2、PS-9552-3、PS-16306-2、
   PS-16886-1、PS-20400-2、PS-20747-2、PS-20768-2）：按记录结论判定 status 时，
   workaround 记录的结论是"有绕法"，bug 修掉后结论仍为真，修复由同 issue 的
@@ -12,7 +13,7 @@
 - sources_add 的裸 PR 链接须转成 source 对象 {author, author_association,
   is_maintainer, url}；作者与身份已逐一核实（见 SOURCE_MAP），未知作者时
   报错退出，绝不猜测。
-用法：python3 scripts/apply_timeline_changes.py [--changes FILE] [--kb FILE]
+用法：python3 scripts/apply_timeline_changes.py --changes FILE [--kb FILE]
 只改 status/confidence/confidence_reason/summary/detail/sources；
 record_id/issue_number/issue_url/labels/closed_at 受到保护，改动清单里出现
 这些键时直接报错退出。
@@ -49,7 +50,8 @@ DETAIL_FIXES = {
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--changes", default="data/timeline_pr_changes.json")
+    ap.add_argument("--changes", required=True,
+                    help="改动清单 JSON（每轮一个文件；无默认值，须显式传入）")
     ap.add_argument("--kb", default="data/knowledge_base.json")
     args = ap.parse_args()
     changes = json.load(open(args.changes))

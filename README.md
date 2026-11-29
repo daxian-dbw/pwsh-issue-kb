@@ -50,13 +50,11 @@ powershell-kb/
 │   ├── split_api.py           # 把 API 全量切成抽取分片
 │   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
 │   └── ……（其余见下表）
-├── data/                      # 生成的数据（磁盘 89 MB；进 git 的 10 个文件共 4.2 MB，其余本地）
+├── data/                      # 生成的数据（磁盘 89 MB；进 git 的 6 个文件共 4.1 MB，其余本地）
 │   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
 │   ├── knowledge_base.json    # 合并后的知识库：2,046 条记录，覆盖 1,315 个 issue
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
 │   ├── eval_formal.json / eval_formal_result.json / eval_formal_report.md  # 正式评估集 v2（60 条）与结果：57/60
-│   ├── timeline_pr_sweep.md / pr_status_sweep.md / timeline_pr_changes.json  # timeline + PR 核查的报告与改动清单
-│   ├── fetch_report.md        # 第一阶段采集报告（时间段划分与采集方法）
 │   ├── issues_raw_api.json    # （本地，不进 git）API 抓取的全量详情：1627 个 issue、11,588 条评论
 │   └── issues_timeline_api.json  # （本地，不进 git）全量 timeline：31,909 个事件
 ├── mvp/
@@ -92,6 +90,8 @@ powershell-kb/
 | `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
 | `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + `data/issues_index.json` 重新生成 `mvp/index.html` | 标准库 | `python3 scripts/build_mvp.py` |
 | `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
+| `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
+| `scripts/eval_vector.py` | 正式评估在 BM25 / 向量 / 混合 RRF 三种检索下的对照，含 #9284 与拒答信号的 focus 分析；不是 CI 门 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--mode all\|bm25\|vector\|hybrid]` |
 
 ## Token 的处理（重要）
 
@@ -107,7 +107,8 @@ powershell-kb/
 按以下顺序跑，不需要重写任何程序。注意两点前提：
 
 1. **GitHub 搜索单次查询最多返回 1000 条**，所以索引必须按关闭日期分段抓，
-   每段的 issue 数控制在 1000 以内（实测方法见 `data/fetch_report.md` 第 2 节）。
+   每段的 issue 数控制在 1000 以内（五段划分见 `scripts/fetch_index_search.py`
+   的 docstring，段与段按关闭日期衔接，不要重叠也不要留空）。
 2. `fetch_issues.py index` 会把结果**合并进** `data/issues_index.json`。
    为新时间窗抓索引前，请先把现有索引备份改名（例如
    `cp data/issues_index.json data/issues_index_2023-2026.json`），
