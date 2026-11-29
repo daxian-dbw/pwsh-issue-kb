@@ -1,0 +1,9 @@
+# PowerShell Issue Knowledge Base — dependencies for the vector + API stage.
+# The current pipeline (fetch / split / merge / BM25 eval) is stdlib-only.
+# torch is NOT listed here: install the CPU build first (see Dockerfile),
+# otherwise pip would pull the CUDA build from PyPI as a sentence-transformers
+# dependency. Install order: torch (CPU index) -> this file.
+numpy==2.5.5
+sentence-transformers==6.3.0
+fastapi==0.165.0
+uvicorn==0.55.0

@@ -1,0 +1,2494 @@
+[
+ {
+  "comment_id": "283221756",
+  "plus1": 75,
+  "counts": {
+   "+1": 75,
+   "heart": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-283221756",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "SteveL-MSFT",
+  "author_association": "MEMBER",
+  "body": "Even on Windows, it would be good to have similar capability to run a cmdlet as another user or elevated and something that could relied on in portable scripts.  May need an RFC for this.",
+  "created_at": "2017-03-01T02:00:34Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "6280558765",
+  "plus1": 24,
+  "counts": {
+   "+1": 24
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6280558765",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "MareMare",
+  "author_association": "NONE",
+  "body": "I hit the same crash on the stable release with the Japanese UI culture.\n\n**Environment**\n- PowerShell 7.6.6 (stable)\n- Windows 11, Windows Terminal\n- UI culture: ja-JP\n\n**What happened**\npwsh crashed on startup right after the banner. I think the trigger was the update notification for 7.6.7.\n\n```ps1\nPowerShell 7.6.6\nProcess terminated.\ntotalWidth ('-10') must be a non-negative value. (Parameter 'totalWidth')\nActual value was -10.\n   at System.Environment.FailFast(System.Runtime.CompilerServices.StackCrawlMarkHandle, System.String, System.Runtime.CompilerServices.ObjectHandleOnStack, System.String)\n   at System.Environment.FailFast(System.Threading.StackCrawlMark ByRef, System.String, System.Exception, System.String)\n   at System.Environment.FailFast(System.String, System.Exception)\n   at Microsoft.PowerShell.UnmanagedPSEntry.Start(System.String[], Int32)\n   at Microsoft.PowerShell.ManagedPSEntry.Main(System.String[])\nSystem.ArgumentOutOfRangeException: totalWidth ('-10') must be a non-negative value. (Parameter 'totalWidth')\nActual value was -10.\n   at System.ArgumentOutOfRangeException.ThrowNegative[T](T value, String paramName)\n   at System.String.PadRight(Int32 totalWidth, Char paddingChar)\n   at Microsoft.PowerShell.UpdatesNotification.ShowUpdateNotification(PSHostUserInterface hostUI)\n   at Microsoft.PowerShell.ConsoleHost.Start(String bannerText, String helpText, Boolean issProvidedExternally)\n   at Microsoft.PowerShell.UnmanagedPSEntry.Start(String[] args, Int32 argc)\n```\n\n**Workaround**\n`setx POWERSHELL_UPDATECHECK Off` and restarting all Windows Terminal windows fixed it.\n\nSo this is not only a zh-Hans issue. It seems to affect the stable channel and other localized resources (ja-JP) too.",
+  "created_at": "2026-10-20T00:39:34Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "3246310093",
+  "plus1": 23,
+  "counts": {
+   "+1": 23
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3246310093",
+  "in_corpus": true,
+  "issue_number": 25865,
+  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
+  "author": "Anunakin",
+  "author_association": "NONE",
+  "body": "This solved for me: \n`sudo apt install libicu76`\n`sudo dpkg --ignore-depends=libicu74 -i powershell_7.5.2-1.deb_amd64.deb`",
+  "created_at": "2025-09-02T18:03:46Z",
+  "kb_records": [
+   "PS-25865-3"
+  ]
+ },
+ {
+  "comment_id": "6280094347",
+  "plus1": 23,
+  "counts": {
+   "+1": 23
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6280094347",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "scarletkc",
+  "author_association": "NONE",
+  "body": "same",
+  "created_at": "2026-10-20T00:05:06Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2638421716",
+  "plus1": 18,
+  "counts": {
+   "+1": 18
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24499#issuecomment-2638421716",
+  "in_corpus": true,
+  "issue_number": 24499,
+  "issue_title": "Winget fails to update PowerShell v7.4.4.0 to newer releases and is not recognized when using the --id parameter",
+  "author": "kilasuit",
+  "author_association": "COLLABORATOR",
+  "body": "FYI - This was something that I had seen in diagnosing other similar issues & [did a detailed writeup in this comment](https://github.com/PowerShell/PowerShell/issues/24237#issuecomment-2341816199)\n\nTL:DR if you don't wanna read that comment - the fix is to run \n`winget install --id Microsoft.PowerShell -s winget -v 7.5.0.0 --uninstall-previous --force`",
+  "created_at": "2025-02-06T01:36:07Z",
+  "kb_records": [
+   "PS-24499-1"
+  ]
+ },
+ {
+  "comment_id": "779819256",
+  "plus1": 17,
+  "counts": {
+   "+1": 17
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-779819256",
+  "in_corpus": true,
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "author": "eizedev",
+  "author_association": "NONE",
+  "body": "> @JasonFossen I profiled this and verified this is a security check of code we are actually running and if you would like to speed up this check, please adjust the settings as described here:\r\n> [#10983 (comment)](https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-551976417)\r\n\r\nFor anyone who finds this article here via Google, here's a quick answer on how **we** \"solved\" it for us, for systems that don't have any internet connection.\r\n\r\nNote from me: \r\n>I spent a few hours looking for a solution to this \"problem\". As @JasonFossen also mentioned, the startup performance of Powershell 7 discourages new users who want to make a switch from Powershell 5 to Powershell 7 or even coming from Linux/Unix/macOS. (Already experienced myself several times). With a few exceptions (WSUS/SCCM etc.), all of our servers have no Internet connection at all, and many companies will feel the same way.\r\n\r\nAnother note:\r\n> Could you try this right after you've started with `pwsh -nop -noni`:\r\n> \r\n> ```\r\n> measure-command { ipmo Microsoft.PowerShell.Management }\r\n> ```\r\n> \r\n> How long does that take? Then restart with `pwsh -nop -noni` and run:\r\n> \r\n> ```\r\n> measure-command { ipmo PSReadLine }\r\n> ```\r\n\r\n- Result: **15** seconds waiting on importing PSReadLine.\r\n\r\n\r\nThe following two registry values will reduce the time that Windows waits for a Certificate Revocation List retrieval. This is relevant for connections that require certificate validation (for example, when connecting to a target using SSL). This will also speed up the start time of powershell after setting these two registry keys.\r\n\r\n| :zap:        Only enable these settings if your machine isn't exposed to the Internet or doesn't have access to a Certificate Revocation List! Please also keep in mind that this is not a global solution. The problem with CRL checking is different from application to application, from server to server! Please also always think about how to provide your servers with the latest root certificates as well as an up-to-date Certificate Revocation List. |\r\n|-----------------------------------------|\r\n\r\nThe following registry keys and values will reduce the timeout as mentioned above to **1 second**. \r\n\r\n```pwsh\r\n# Create the keys if missing \r\nIf((Test-Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine') -eq $false ) { New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine' -Force -ErrorAction SilentlyContinue }\r\nIf((Test-Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine\\Config') -eq $false ) { New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine\\Config' -Force -ErrorAction SilentlyContinue }\r\n\r\n# Set Timeout values to 1 second (1000 ms)\r\nNew-ItemProperty -Path \"HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine\\Config\" -Name ChainUrlRetrievalTimeoutMilliseconds -Value 1000 -PropertyType DWORD -Force\r\nNew-ItemProperty -Path \"HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine\\Config\" -Name ChainRevAccumulativeUrlRetrievalTimeoutMilliseconds -Value 1000 -PropertyType DWORD -Force\r\n```\r\n\r\nYou can also specify these settings via `Domain Group Policy` or locally via `gpedit.msc`:\r\n\r\n`Local Computer Policy\\Computer Configuration\\Windows Settings\\Security Settings\\Public Key Policies`\r\n\r\n![image](https://user-images.githubusercontent.com/6794362/108064736-62652f80-705d-11eb-95b1-410358726940.png)\r\n\r\nIf something is wrong, I'm wrong, or the post is inappropriate, let me know.\r\n\r\nRené",
+  "created_at": "2021-02-16T12:56:33Z",
+  "kb_records": [
+   "PS-10983-3"
+  ]
+ },
+ {
+  "comment_id": "584862502",
+  "plus1": 16,
+  "counts": {
+   "+1": 16,
+   "heart": 1,
+   "confused": 1,
+   "rocket": 2,
+   "eyes": 1,
+   "-1": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5974#issuecomment-584862502",
+  "in_corpus": true,
+  "issue_number": 5974,
+  "issue_title": "Piping Text To An External Program Appends A Trailing Newline",
+  "author": "vsalvino",
+  "author_association": "NONE",
+  "body": "This becomes an especially difficult problem when piping text to programs cross-platform. For example, running PowerShell (core) on Windows and trying to pipe output to a program running on a Linux server. It simply seems to not be possible at the moment.\r\n\r\n```\r\nWrite-Output \"uptime\" | ssh remote@server \"bash -s\"\r\n\r\n\"uptime\" | ssh remote@server \"bash -s\"\r\n\r\n\"uptime\" | Out-String -NoNewline | ssh remote@server \"bash -s\"\r\n```\r\n\r\nRegardless of the input, the pipe here is adding a CRLF which breaks the remote command.",
+  "created_at": "2020-02-11T21:30:44Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2109957994",
+  "plus1": 16,
+  "counts": {
+   "+1": 16
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2109957994",
+  "in_corpus": true,
+  "issue_number": 23197,
+  "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+  "author": "TK1987",
+  "author_association": "NONE",
+  "body": "> ```console\r\n> sudo dpkg --install --ignore-depends=libicu72 powershell_7.4.2-1.deb_amd64.deb\r\n> ```\r\nDoesn't this lead to problems because the dependent package is missing?\r\n\r\nPerhaps a better option would be to create a dummy package that uses the newer version instead...\r\n```console\r\nthomas@mate:~$ sudo apt install -y equivs\r\nthomas@mate:~$ equivs-control libicu72\r\nthomas@mate:~$ nano libicu72\r\n```\r\n```\r\nSection: misc\r\nPriority: optional\r\nPackage: libicu72\r\nProvides: libicu74\r\nArchitecture: all\r\nDescription: Dummy package for PowerShell\r\n```\r\n```console\r\nthomas@mate:~$ equivs-build libicu72\r\ndpkg-buildpackage: info: source package libicu72\r\ndpkg-buildpackage: info: source version 1.0\r\ndpkg-buildpackage: info: source distribution unstable\r\ndpkg-buildpackage: info: source changed by Equivs Dummy Package Generator <thomas@mate>\r\ndpkg-buildpackage: info: host architecture amd64\r\n dpkg-source --before-build .\r\n debian/rules clean\r\ndh clean\r\n   dh_clean\r\n debian/rules binary\r\ndh binary\r\n   dh_update_autotools_config\r\n   dh_autoreconf\r\n   create-stamp debian/debhelper-build-stamp\r\n   dh_prep\r\n   dh_auto_install --destdir=debian/libicu72/\r\n   dh_install\r\n   dh_installdocs\r\n   dh_installchangelogs\r\n   dh_perl\r\n   dh_link\r\n   dh_strip_nondeterminism\r\n   dh_compress\r\n   dh_fixperms\r\n   dh_missing\r\n   dh_installdeb\r\n   dh_gencontrol\r\n   dh_md5sums\r\n   dh_builddeb\r\ndpkg-deb: building package 'libicu72' in '../libicu72_1.0_all.deb'.\r\n dpkg-genbuildinfo --build=binary -O../libicu72_1.0_amd64.buildinfo\r\n dpkg-genchanges --build=binary -O../libicu72_1.0_amd64.changes\r\ndpkg-genchanges: info: binary-only upload (no source code included)\r\n dpkg-source --after-build .\r\ndpkg-buildpackage: info: binary-only upload (no source included)\r\n\r\nThe package has been created.\r\nAttention, the package has been created in the current directory,\r\nnot in \"..\" as indicated by the message above!\r\n\r\nthomas@mate:~$ sudo dpkg -i libicu72_1.0_all.deb\r\n(Reading database ... 276606 files and directories currently installed.)\r\nPreparing to unpack libicu72_1.0_all.deb ...\r\nUnpacking libicu72 (1.0) over (1.0) ...\r\nSetting up libicu72 (1.0) ...\r\n\r\nthomas@mate:~$ sudo apt install -y /tmp/powershell-lts_7.4.2-1.deb_amd64.deb\r\nReading package lists... Done\r\nBuilding dependency tree... Done\r\nReading state information... Done\r\nNote, selecting 'powershell-lts' instead of '/tmp/powershell-lts_7.4.2-1.deb_amd64.deb'\r\nThe following NEW packages will be installed:\r\n  powershell-lts\r\n0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.\r\nNeed to get 0 B/71,1 MB of archives.\r\nAfter this operation, 181 MB of additional disk space will be used.\r\nGet:1 /tmp/powershell-lts_7.4.2-1.deb_amd64.deb powershell-lts amd64 7.4.2-1.deb [71,1 MB]\r\nSelecting previously unselected package powershell-lts.\r\n(Reading database ... 275936 files and directories currently installed.)\r\nPreparing to unpack .../powershell-lts_7.4.2-1.deb_amd64.deb ...\r\nUnpacking powershell-lts (7.4.2-1.deb) ...\r\nSetting up powershell-lts (7.4.2-1.deb) ...\r\nProcessing triggers for man-db (2.12.0-4build2) ...\r\n\r\nthomas@mate:~$ pwsh\r\nPowerShell 7.4.2\r\nPS /home/thomas> \r\n```",
+  "created_at": "2024-05-14T11:27:00Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2661707596",
+  "plus1": 16,
+  "counts": {
+   "+1": 16,
+   "hooray": 2
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24942#issuecomment-2661707596",
+  "in_corpus": true,
+  "issue_number": 24942,
+  "issue_title": "Title: Issue with Conda Environment Activation in PowerShell 7.5.0",
+  "author": "darkpowerxo",
+  "author_association": "NONE",
+  "body": "i had the same issue on new windows and new powershell and new conda install\nRemove-Item Env:_CE_M\nRemove-Item Env:_CE_CONDA\n\nrunning the 2 lines of code above in powershell fixed it for me",
+  "created_at": "2025-02-17T00:27:50Z",
+  "kb_records": [
+   "PS-24942-3"
+  ]
+ },
+ {
+  "comment_id": "294256106",
+  "plus1": 13,
+  "counts": {
+   "+1": 13
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-294256106",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "pixelrebirth",
+  "author_association": "NONE",
+  "body": "@dantraMSFT For sake of the argument I am going to call the new sudo like cmdlet: Invoke-Elevated\r\nThis is how sudo works and would translate to Invoke-Elevated in a powershell way\r\n\r\n```\r\n$cred = Get-Credential\r\nInvoke-Elevated -credential $cred -command {\r\n        Get-ChildItem ./test | Remove-Item -force\r\n} | Get-SomeCmdlet\r\n```\r\n\r\nIn this example, everything in the scriptblock would be executed elevated and then piped to a NON elevated Get-SomeCmdlet \r\nCred can be a different user or yourself as an elevated user (permissions needs to be kept somewhere like sudoers file does aka a whitelist)\r\n\r\nLogging should be enabled, by default for instances where Invoke-Elevated is executed:\r\nUser | Command | DateTime or similar format logging\r\n\r\nMaybe some of this gets extended or changed later, but this is what would remove my blockers",
+  "created_at": "2017-04-14T23:37:07Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1824823161",
+  "plus1": 13,
+  "counts": {
+   "+1": 13
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1824823161",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "bradwilson",
+  "author_association": "NONE",
+  "body": "I'm surprised by the number of people who are suggesting that I'm asking for a new feature rather than lamenting of the removal of an old feature. The conversations about \"confusions for users\" is exactly why we're here: a \"breaking\" change was made and me (a user) is confused about why it was done and how I can undo it. This was clearly a feature I counted on and would like to have back, even if it is no longer the default behavior.\r\n\r\nI would be fine with tab completion of `~` into `$HOME` (under the assumption that it would be evaluated before being sent to executables). It's also worth noting that in both 7.3.9 and 7.4.0 if I type `dir $HOME/Down` and press Tab it gets expanded to `C:\\Users\\bradwilson\\Downloads\\` or `/home/bradwilson/Downloads/` (depending on OS).\r\n\r\n(I just deleted a bunch of stuff because I realized that `echo` in my pwsh examples was using the echo alias and not /usr/bin/echo, so my examples were incorrect.)",
+  "created_at": "2023-11-23T18:54:22Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2616315221",
+  "plus1": 13,
+  "counts": {
+   "+1": 13
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2616315221",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "M66605",
+  "author_association": "NONE",
+  "body": "I also am facing this issue.  We also use SentinelOne.\n",
+  "created_at": "2025-01-27T16:38:29Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "3325019187",
+  "plus1": 13,
+  "counts": {
+   "+1": 13
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3325019187",
+  "in_corpus": true,
+  "issue_number": 26061,
+  "issue_title": "Release Process for v7.x.x - Brew Deprecated",
+  "author": "p-linnane",
+  "author_association": "NONE",
+  "body": "Hi there. I'm a maintainer for Homebrew and would like to provide some more context here. We are disabling all casks that fail Gatekeeper checks on September 1st, 2026.\n\nApple has just released the final version of macOS to support Intel systems, and last year [updated macOS runtime protection](https://developer.apple.com/news/?id=saqachfa) to make it harder to override Gatekeeper. Since Macs with Apple silicon don't \"[permit native arm64 code to execute unless a valid signature is attached](https://support.apple.com/guide/security/rosetta-2-on-a-mac-with-apple-silicon-secebb113be1/1/web/1)\", it's clear that signing/notarization is the only path forward for supporting macOS.",
+  "created_at": "2025-09-23T17:58:43Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "303427038",
+  "plus1": 12,
+  "counts": {
+   "heart": 3,
+   "+1": 12
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-303427038",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "majkinetor",
+  "author_association": "NONE",
+  "body": "The sudo should be CLI variant of UAC prompt. Windows, until recently, was never CLI friendly, but now I think we need this. The time has come when you can do 100% Windows things in shell only - I personally just use shell and the browser, almost nothing else.",
+  "created_at": "2017-05-23T15:02:52Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1816528763",
+  "plus1": 12,
+  "counts": {
+   "+1": 12
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20693#issuecomment-1816528763",
+  "in_corpus": true,
+  "issue_number": 20693,
+  "issue_title": "Meta issue: microsoft-github-policy-service[bot] \"This issue has not had any activity in 6 months\"",
+  "author": "MartinGC94",
+  "author_association": "CONTRIBUTOR",
+  "body": "At a minimum they need to fix the bot so it doesn't post 3 comments for every \"expired\" issue.\r\n\r\nPersonally I don't understand the reasoning for having the bot do this in the first place. They say it's because there's no value in keeping 3500 issues around because it's hard to manage and they hope that the most important issues will become easier to find by having users reopen each expired issue and linking back to the original.  \r\nThat feels like pointless busywork that doesn't respect the users time. Creating a well formulated feature request, or a well documented bug report takes a decent amount of time and on top of that people now have to recreate the issue every 6 months as a reminder that the issue still exists.  \r\nBut why? GitHub already allows you to sort by comments and 👍 reactions and while the system isn't perfect, it at least gives the team and community a good starting point for finding potentially high impact issues. How about we fix these seemingly important issues and then if we somehow run out of issues to fix then we can start looking for different metrics, or alternative ways to find important issues?",
+  "created_at": "2023-11-17T14:27:39Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2661472423",
+  "plus1": 12,
+  "counts": {
+   "+1": 12
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24942#issuecomment-2661472423",
+  "in_corpus": true,
+  "issue_number": 24942,
+  "issue_title": "Title: Issue with Conda Environment Activation in PowerShell 7.5.0",
+  "author": "Cem-Kaya",
+  "author_association": "NONE",
+  "body": "Upgrading conda fixed the problem for me, but note that the fix for handling empty environment variables is not available in the default conda channels yet. You need to install the newer conda version from conda-forge or other sources on a shell where conda is still working. \n```\nconda install -n base -c conda-forge conda=25.1.1\nconda activate base\nconda update conda \n```",
+  "created_at": "2025-02-16T15:06:15Z",
+  "kb_records": [
+   "PS-24942-2"
+  ]
+ },
+ {
+  "comment_id": "3300312343",
+  "plus1": 12,
+  "counts": {
+   "+1": 12
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3300312343",
+  "in_corpus": true,
+  "issue_number": 26061,
+  "issue_title": "Release Process for v7.x.x - Brew Deprecated",
+  "author": "sdwheeler",
+  "author_association": "CONTRIBUTOR",
+  "body": "The deprecation message is coming from Homebrew, not Microsoft. Homebrew is marking it as \"deprecated\" because the package fails the GateKeeper check. This is a known issue with the package that is being worked on.\ncc: @theJasonHelmick ",
+  "created_at": "2025-09-16T20:50:27Z",
+  "kb_records": [
+   "PS-26061-1"
+  ]
+ },
+ {
+  "comment_id": "1814536714",
+  "plus1": 11,
+  "counts": {
+   "+1": 11
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5974#issuecomment-1814536714",
+  "in_corpus": true,
+  "issue_number": 5974,
+  "issue_title": "Piping Text To An External Program Appends A Trailing Newline",
+  "author": "petervandivier",
+  "author_association": "NONE",
+  "body": "I feel pretty strong that this issue should remain open or get another resolution besides auto-close.\r\n\r\nThis is a huge blocker for using `pwsh` natively on nix workstations and is quite frankly a bit embarrassing to have to handwave away when trying to evangelize the language to new users.\r\n\r\nIf something has changed regarding this behavior, it needs to get cross-linked here.\r\n\r\nAt a bare minimum, this behavior should be formally documented and this issue can get closed as `By Design`. The absence of _new_ user symptoms should _not_ indicate that this is no longer a problem.",
+  "created_at": "2023-11-16T14:26:24Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2000237043",
+  "plus1": 11,
+  "counts": {
+   "+1": 11
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2000237043",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "Hi Folks - I appreciate your patience.  This has bene moved from our backlog to planned in the next couple of months. I don;t have an exact timeline yet as we work to improve our distro pipeline.",
+  "created_at": "2024-03-15T18:34:49Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "6284985535",
+  "plus1": 11,
+  "counts": {
+   "+1": 11
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6284985535",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "Diluka",
+  "author_association": "NONE",
+  "body": "```\nwinget update Microsoft.PowerShell\n找不到与输入条件匹配的已安装程序包。\n```\n\n更招笑的是无法更新，没有AI的人，已经不配使用pwsh了",
+  "created_at": "2026-10-20T06:36:43Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "6294603882",
+  "plus1": 11,
+  "counts": {
+   "+1": 11
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6294603882",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "SaturnTsen",
+  "author_association": "NONE",
+  "body": "Last week, a silent VS Code update broke SSH because of a case-sensitivity bug. Now PowerShell crashes because it can’t format an update notification. Does Microsoft still test its developer tools before shipping or is that our job now?\n\n干活两周，给你们微软debug出来三个，一个WinTUN和Win11 个人热点AP转发不兼容，包从TUN出口无限打回入口，好不容易休息两天又来了，一个VS Code自动更新干出来个远程连接问题只能回滚，今天又干出来一个PowerShell打不开，要哪样？用AI写的？能不能别用AI写test了？",
+  "created_at": "2026-10-20T15:31:53Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1028341395",
+  "plus1": 10,
+  "counts": {
+   "+1": 10
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3229#issuecomment-1028341395",
+  "in_corpus": true,
+  "issue_number": 3229,
+  "issue_title": "Support for Ctrl+Z",
+  "author": "4zv4l",
+  "author_association": "NONE",
+  "body": "Is there any news about that feature ? T-T",
+  "created_at": "2022-02-02T20:44:01Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2323415038",
+  "plus1": 10,
+  "counts": {
+   "+1": 10
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2323415038",
+  "in_corpus": true,
+  "issue_number": 23197,
+  "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+  "author": "edwin053",
+  "author_association": "NONE",
+  "body": "I understand that MSFT runs a business here…. that said - LTS24.04.1 release was delayed an additional several weeks for several reasons - which gave MSFT enough [extra] time to address their issues with this install - I was hopeful - and kept my comments to myself - but sadly - still not working post official .1 LTS release (when everyone else expects everything to work mostly). IF powershell core is going to be a statistically significant part of the environment (e.g. Ubuntu LTS for the masses) - which arguably it already is in corporate usage…. please prioritize and fix this install the correct way…\r\n\r\nThank you!\r\n",
+  "created_at": "2024-09-01T16:24:04Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "3325341778",
+  "plus1": 10,
+  "counts": {
+   "+1": 10
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3325341778",
+  "in_corpus": true,
+  "issue_number": 26061,
+  "issue_title": "Release Process for v7.x.x - Brew Deprecated",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "@p-linnane Thanks you for your feedback in this issue.  We are working to resolve this issue. I mark as Keep-Open and respond back when we have a solution.",
+  "created_at": "2025-09-23T19:54:15Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "294247726",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-294247726",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "pixelrebirth",
+  "author_association": "NONE",
+  "body": "This is going to become a blocker for adapting Linux for me if this is not resolved. We are not allowed to sudo bash and similarly will not be able to do sudo powershell.\r\n\r\nI agree with Maximo, we should leave sudo to bash and make a new cmdlet for doing elevation in powershell using sudo as scaffolding on expected functionality.",
+  "created_at": "2017-04-14T22:22:08Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "305303935",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3898#issuecomment-305303935",
+  "in_corpus": true,
+  "issue_number": 3898,
+  "issue_title": "Export-CliXml shouldn't require writing to a file",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "Given how this distinction is handled in existing cmdlets (e.g., `Export-Csv` / `ConvertTo-Csv`), that would probably call for a new cmdlet named `ConvertTo-CliXml`, plus a matching `ConvertFrom-CliXml`.",
+  "created_at": "2017-05-31T20:16:09Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "306524641",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3898#issuecomment-306524641",
+  "in_corpus": true,
+  "issue_number": 3898,
+  "issue_title": "Export-CliXml shouldn't require writing to a file",
+  "author": "pcgeek86",
+  "author_association": "NONE",
+  "body": "There are many different places you might want to persist objects. The filesystem is just one place.",
+  "created_at": "2017-06-06T15:32:58Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "373236380",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5484#issuecomment-373236380",
+  "in_corpus": true,
+  "issue_number": 5484,
+  "issue_title": "Comment based help does not work for scripts that start with a shebang",
+  "author": "Jaykul",
+  "author_association": "CONTRIBUTOR",
+  "body": "This is *definitely* a bug. However ... \r\n\r\nYou just need a blank line between the shebang and the help to work around it.",
+  "created_at": "2018-03-15T02:07:58Z",
+  "kb_records": [
+   "PS-5484-1"
+  ]
+ },
+ {
+  "comment_id": "2147864418",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2147864418",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "Hi @nanonyme  - Yes, this is priority 1 on our backlog. We are working through some new release pipelines and will update this issue and the releases when complete. My current estimate is late July.",
+  "created_at": "2024-06-04T15:46:29Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2356519195",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2356519195",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "masterflitzer",
+  "author_association": "NONE",
+  "body": "am i missing something?\r\n\r\ni cannot find it in the debian 12 microsoft repo: <https://packages.microsoft.com/debian/12/prod/pool/main/p/>\r\n\r\ni would've expected it at this location: <https://packages.microsoft.com/debian/12/prod/pool/main/p/powershell/>,\r\nsimilar to debian 11: <https://packages.microsoft.com/debian/11/prod/pool/main/p/powershell/>",
+  "created_at": "2024-09-17T17:32:18Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1825707096",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1825707096",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "@kilasuit:\r\n* The PR is already linked in the initial  post (#19489)\r\n* The original issue by @lzybkr that inspired the `~` part of the PR (with the variable-preservation part yet to come) is: #5350\r\n* The [release notes](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/what-s-new-in-powershell-74) and [changelog](https://github.com/PowerShell/PowerShell/blob/master/CHANGELOG/preview.md#engine-updates-and-fixes-1) only contain the following _abstract_ description: \"Improve path completion ([#19489](https://github.com/PowerShell/PowerShell/pull/19489))\"\r\n* It looks like [about_Tab_Expansion](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_Tab_Expansion) wasn't updated to mention the change.\r\n\r\n---\r\n\r\n@237dmitry, thank you for your clarification that there may be a language barrier and for your expression of respect.\r\n\r\nJust to recap the previous clarification: it isn't _utilities_ (external programs) that interpret `~`, it is _the (POSIX-compatible) shell_ that _up front_ resolves `~` to the value of `$HOME` and passes _the result_ to utilities.  \r\n\r\nPowerShell (sensibly) _chose_ to emulate this behavior - selectively, for calls to utilities (external programs) only - but currently only on Unix-like platforms.\r\nIt could equally choose to do that on Windows too, which would solve the issue at hand.\r\nAgain, it comes down to whether we think this would break anything.\r\n\r\n----\r\n\r\nTo resume the framing debate:\r\n\r\n* It is clear that _a_ change must be made.\r\n\r\n  * Concrete solutions have been proposed that preserve the spirit of the new behavior, namely [here](https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822843581) and [here](https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822859067).\r\n\r\n* _Reverting_ to the old behavior is _one_ option - possibly selectively on Windows.\r\n  * It's important not to mistake a personal preference for the old behavior for a compelling reason that reverting is the _only_ solution.\r\n  * If there are reasons (other than habit) to oppose the new behavior _separately from the fixable problem it introduced_, please state them as such.\r\n  * If the new behavior is kept and fixed, offering the old behavior as an _opt-in_ is then an option.\r\n\r\n\r\n\r\n",
+  "created_at": "2023-11-24T13:51:58Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2581089275",
+  "plus1": 9,
+  "counts": {
+   "-1": 1,
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-2581089275",
+  "in_corpus": true,
+  "issue_number": 24749,
+  "issue_title": "Out-GridView's text search doesn't work, and pressing enter in the text box closes it. `-PassThru` makes the shell hang",
+  "author": "fMichaleczek",
+  "author_association": "CONTRIBUTOR",
+  "body": "@237dmitry Issues are for reporting bugs, if you want to give your conceptual opinion on WPF, open a discussion.",
+  "created_at": "2025-01-09T19:26:31Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2620024435",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2620024435",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "ryan-leap",
+  "author_association": "NONE",
+  "body": "+1 - same crash, also have SentinelOne Agent.",
+  "created_at": "2025-01-28T20:47:12Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2620915855",
+  "plus1": 9,
+  "counts": {
+   "+1": 9
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2620915855",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "stonehellway",
+  "author_association": "NONE",
+  "body": "+1 SentinelOne\n\nEDIT: Same as everyone else, solved with 24.1.5.277.",
+  "created_at": "2025-01-29T07:49:20Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "773617008",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3229#issuecomment-773617008",
+  "in_corpus": true,
+  "issue_number": 3229,
+  "issue_title": "Support for Ctrl+Z",
+  "author": "KonstantinKhabarlak",
+  "author_association": "NONE",
+  "body": "Having Ctrl+Z process suspension in Windows would be also very useful ",
+  "created_at": "2021-02-04T21:32:09Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "390451939",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/6724#issuecomment-390451939",
+  "in_corpus": true,
+  "issue_number": 6724,
+  "issue_title": "Make using NuGet packages installed with Install-Package easier to use - make Add-Type support NuGet packages",
+  "author": "thnk2wn",
+  "author_association": "NONE",
+  "body": "Would love this. Coming from Cake Build this was so easy with https://cakebuild.net/docs/fundamentals/preprocessor-directives. Given the widespread usage of nuget and likely need to leverage that from PS Core scripts it would seem this would be supported as a first class citizen.",
+  "created_at": "2018-05-20T01:54:36Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "640243647",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-640243647",
+  "in_corpus": true,
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "Let me try to summarize, now that we (hopefully) have the full picture:\r\n\r\n<sup>I've hidden my previous comments in favor of this one, @nu8  - I encourage you to do the same, as appropriate. This comment also corrects my incorrect earlier claim that you cannot set the ANSI code page to `65001`.</sup>\r\n\r\nThis issue is about making UTF-8 support in PowerShell on Windows _complete_, by making sure that PowerShell also uses UTF-8 when communicating with _external programs_ (the built-in cmdlets already default to UTF-8, invariably so), which requires setting `[console]::InputEncoding` and `[console]::OutputEncoding` to (BOM-less) UTF-8 (possibly indirectly).\r\n\r\n---\r\n\r\nCurrently, in the absence of PowerShell doing that itself, there are two **workarounds**:\r\n\r\n### Option 1: Put the  following statement in your `$PROFILE`:\r\n\r\n```powershell\r\n# In *Windows PowerShell*, prepend `$OutputEncoding = `\r\n[console]::InputEncoding = [console]::OutputEncoding = [System.Text.UTF8Encoding]::new()\r\n```\r\n\r\nPros and cons:\r\n* Doesn't require administrative privileges and takes effect in new windows without the need for a reboot.\r\n* Requires modifying `$PROFILE`\r\n* Is bypassed if the CLI is used as `pwsh -noprofile ...`\r\n\r\nNote: In Windows PowerShell, you must prepend `$OutputEncoding = ` to the above command,  in order to also make Windows PowerShell send UTF-8 _to_ external programs. (In PowerShell [Core], this preference variably commendably defaults to (BOM-less) UTF-8.) \r\n\r\n---\r\n\r\n### Option 2: Change the active code pages to `65001` _system-wide_ (W10+):\r\n\r\n* GUI method: via `intl.cpl` (Control Panel), tab `Administrative`, `Change system locale...`); as previously noted, this is still labeled as `Beta:` as of Windows 10 release 1909, though I suspect it will work fine as long as you use only modern command-line utilities.\r\n\r\n* Equivalent programmatic method, based on [@nu8's approach](https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-640081037):\r\n\r\n```powershell\r\n# Requires ELEVATION and a REBOOT\r\n'ACP', 'OEMCP', 'MACCP' | Set-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage -Name { $_ } 65001\r\n# Restart-Computer\r\n```\r\n\r\nPros and cons:\r\n\r\n* Due to a **.NET bug** still present in  the .NET version underlying PowerShell Core 7.1.0-preview.3, **`[console]::InputEncoding` and `[console]::OutputEncoding`  are mistakenly set to UTF-8 encoding _with BOM_**, which causes **follow-on bugs**; notably, it **breaks `Start-Job`** in PowerShell. See https://github.com/dotnet/runtime/issues/28929. Option 1 above doesn't have this problem.\r\n\r\n   * Curiously, by contrast, the `[System.Text.Encoding]::Default` encoding that reflects the active ANSI code page contains a _BOM-less_ UTF-8 encoding after the system-wide change (see below).\r\n\r\n   * Note that the bug can also manifest without the system-wide change, namely if you manually run `chcp 65001` from `cmd.exe`, for instance, _before_ invoking PowerShell (running `chcp` from _inside_ PowerShell isn't supported and requires Option 1 instead).\r\n\r\n* Requires administrative privileges and a reboot.\r\n\r\n* **Takes effect _system-wide_**: it applies to all console / Windows Terminal windows, notably including those running `cmd.exe`\r\n\r\n* **Invariably also uses UTF-8 as the _ANSI_ code page** (not just the _OEM_ code page), as reflected in `[System.Text.Encoding]::Default` (note that this also applies if you set _only_ the `OEMCP` registry value to `65001`; `(Get-Culture).TextInfo.ANSICodePage`, by contrast, continues to report the locale-appropriate code page, e.g. `1252`).\r\n  * **If you're (also) running _Windows PowerShell_, this means that the setting invariably makes _Windows PowerShell_'s  _ANSI_-encoding-default cmdlets default to UTF-8**, notably `Get-Content` and `Set-Content`, which, **depending on your backward-compatibility needs**:\r\n      * may be **desirable** for consistent UTF-8 use across both PowerShell editions.\r\n        * Note: short of placing `$PSDefaultParameterValues['*:Encoding'] = 'utf8'` in your `$PROFILE`, this is the only way to get Windows PowerShell to consistently default to UTF-8.\r\nCuriously, the system-wide change causes Windows PowerShell to then create _BOM-less_ UTF-8 files by default with `Set-Content`, something that cannot otherwise achieved, except with direct use of .NET.\r\n     * may be **undesired**, if you have **existing code that uses `Get-Content` and `Set-Content` without `-Encoding` and you need to process BOM-less files that are ANSI- rather than UTF-8-encoded**.\r\n  * Also, in _Windows PowerShell_ only, you must additionally still run\r\n`$OutputEncoding = [System.Text.Utf8Encoding]::new()` (via `$PROFILE`) in order to also make Windows PowerShell send UTF-8 _to_ external programs.\r\n\r\n---\r\n\r\nA note on **file encoding**:\r\n\r\nIf making _Windows PowerShell_ too default to UTF-8 via the system-wide change is not an option, **BOM-less UTF-8 files** will only be read correctly under one of the following conditions:\r\n\r\n* you use `-Encoding Utf8` with file-handling cmdlets.\r\n* you convert your BOM-less UTF-8 files to have a BOM\r\n  * such files can be problematic in cross-platform use; on Unix-like platforms, a UTF-8 BOM can be misinterpreted as data\r\n  * conversely, if you write PowerShell code that contains (runtime-relevant) non-ASCII characters and needs to run in both editions, saving your source code files as UTF-8 _with BOM_ is a must (though you could also use UTF-16).\r\n\r\n* you preset the default encoding via `$PSDefaultParameterValues['*:Encoding'] = 'utf8'`, but you'll have to _scope_ this setting if you don't want _all_ code to use these defaults.\r\n\r\nNote that Windows PowerShell - curiously, _except_ if the system-wide change is made - only ever creates UTF-8 files _with BOM_ (whereas PowerShell [Core] defaults to _BOM-less_ UTF-8 and has an `-Encoding utf8BOM` opt-in); direct use of .NET is required to work around that - see [this SO answer](https://stackoverflow.com/a/34969243/45375).\r\n",
+  "created_at": "2020-06-07T16:24:45Z",
+  "kb_records": [
+   "PS-7233-3"
+  ]
+ },
+ {
+  "comment_id": "2039985417",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21435#issuecomment-2039985417",
+  "in_corpus": true,
+  "issue_number": 21435,
+  "issue_title": "Copy-UserInternationalSettingsToSystem",
+  "author": "MartinGC94",
+  "author_association": "CONTRIBUTOR",
+  "body": "As an alternative, you can use this function to do the same thing:\r\n\r\n```\r\nfunction Copy-UserLocalizationOptions ([bool]$ToWelcomeScreen=$true, [bool]$ToNewUsers=$true)\r\n{\r\n$XmlToCopy=@\"\r\n<gs:GlobalizationServices xmlns:gs=\"urn:longhornGlobalizationUnattend\">\r\n    <gs:UserList>\r\n        <gs:User UserID=\"Current\" CopySettingsToDefaultUserAcct=\"$(([string]$ToWelcomeScreen).ToLower())\" CopySettingsToSystemAcct=\"$(([string]$ToNewUsers).ToLower())\"/> \r\n    </gs:UserList>\r\n</gs:GlobalizationServices>\r\n\"@\r\n    $FilePath=\"$env:TEMP\\$((New-Guid).Guid).xml\"\r\n    Set-Content -Value $XmlToCopy -Path $FilePath -Force\r\n    Start-Sleep -Seconds 1\r\n    control.exe \"intl.cpl,,/f:\"\"$FilePath\"\"\"\r\n    Start-Sleep -Seconds 1\r\n    Remove-Item -Path $FilePath -Force\r\n}\r\n```\r\n\r\nIt's one of the first functions I wrote when learning PowerShell many years ago.",
+  "created_at": "2024-04-05T14:44:34Z",
+  "kb_records": [
+   "PS-21435-2"
+  ]
+ },
+ {
+  "comment_id": "2380631823",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2380631823",
+  "in_corpus": true,
+  "issue_number": 23197,
+  "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+  "author": "SirWobbyTheFirst",
+  "author_association": "NONE",
+  "body": "Nearly the end of September and still no change, damn Microsoft, this is considerably disappointing.",
+  "created_at": "2024-09-28T12:57:08Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2433353266",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2433353266",
+  "in_corpus": true,
+  "issue_number": 23197,
+  "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+  "author": "My-Random-Thoughts",
+  "author_association": "NONE",
+  "body": "It looks like this has been fixed in 7.4.6.  Just installed it without issues.",
+  "created_at": "2024-10-23T20:16:54Z",
+  "kb_records": [
+   "PS-23197-1"
+  ]
+ },
+ {
+  "comment_id": "2652001296",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2652001296",
+  "in_corpus": true,
+  "issue_number": 24435,
+  "issue_title": "7.5.0-preview.5 Crashes on start",
+  "author": "shuneycutt22",
+  "author_association": "NONE",
+  "body": "I'm also experiencing this issue. For anyone using winget to install PowerShell like me, I was able to revert and specify the version explicitly to return to a working version:\n`winget remove Microsoft.PowerShell`\n`winget install Microsoft.PowerShell --version 7.4.7.0`",
+  "created_at": "2025-02-11T20:30:22Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2613918651",
+  "plus1": 8,
+  "counts": {
+   "eyes": 3,
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24869#issuecomment-2613918651",
+  "in_corpus": true,
+  "issue_number": 24869,
+  "issue_title": "Conda does not run as expected on PowerShell 7.5.0",
+  "author": "ET-yzk",
+  "author_association": "NONE",
+  "body": "I encountered the same issue.",
+  "created_at": "2025-01-25T10:29:10Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2613919979",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24869#issuecomment-2613919979",
+  "in_corpus": true,
+  "issue_number": 24869,
+  "issue_title": "Conda does not run as expected on PowerShell 7.5.0",
+  "author": "jborean93",
+  "author_association": "COLLABORATOR",
+  "body": "This is due to a change in how .NET 9 now treats env vars. It made a change so that setting an env var with an empty string is now possible and as PowerShell just runs on top of .NET it also inherits that change. https://github.com/PowerShell/PowerShell/issues/24268 has some more background info but the conda script needs to be updated to do `$env:FOO = $null` rather than `$env:FOO = ''` when unsetting env vars. Looks like they have done so with https://github.com/conda/conda/pull/14246 but it seems like it should be present in a conda 24.9.x release while you are on 24.11.x so I'm not sure what's happening there.",
+  "created_at": "2025-01-25T10:33:34Z",
+  "kb_records": [
+   "PS-24869-1"
+  ]
+ },
+ {
+  "comment_id": "3426780832",
+  "plus1": 8,
+  "counts": {
+   "+1": 8
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26261#issuecomment-3426780832",
+  "in_corpus": true,
+  "issue_number": 26261,
+  "issue_title": "winget version does not match release version",
+  "author": "weitzhandler",
+  "author_association": "NONE",
+  "body": "Same here, when opening the terminal I see:\n\n>PowerShell 7.5.3\n>\n>   A new PowerShell stable release is available: v7.5.4\n   Upgrade now, or check out the release page at:\n     https://aka.ms/PowerShell-Release?tag=v7.5.4\n>\n>Loading personal and system profiles took 1105ms.\n\nHowever:\n\n> &gt;winget update microsoft.powershell\n>No available upgrade found.\n>No newer package versions are available from the configured sources\n\nAnd this happens every time there a new PS release.  \nYou probably want to include pushing to winget as part of the release pipeline.",
+  "created_at": "2025-10-21T13:48:59Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "303311733",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-303311733",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "majkinetor",
+  "author_association": "NONE",
+  "body": "Native Windows sudo is **must**  to have (so the issue probably doesn't belong here, although option where it is usable only via Powershell is acceptable for me ). I have used Powershell since the beginning and have seen 99 variants of sudo script around, like ` Invoke-Elevated` above (or [my own](https://github.com/majkinetor/posh/blob/master/MM_Admin/Start-ElevatedProcess.ps1) that I use every day). Including cmdlet like that in Powershell would be step forward, however, they all feel cumbersome relative to how this works on Linux.  \r\n\r\nOne of the annoying things for me is that it starts a new shell window (not on linux ) which I would like to see implemented in Powershell/Windows, not sure if this is technically possible on Windows tho.\r\n\r\n",
+  "created_at": "2017-05-23T07:19:10Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "307352550",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-307352550",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "pldmgg",
+  "author_association": "NONE",
+  "body": "Wanted to offer my solution/workaround for Sudo on Windows. Any feedback/criticism would be welcome. If it's not appropriate to post this type of thing here I apologize in advance.\r\n\r\nhttps://github.com/pldmgg/misc-powershell/tree/master/MyModules/Sudo\r\n\r\nhttps://www.powershellgallery.com/packages/Sudo\r\n\r\nThere are three functions in the Sudo Module: \r\n\r\n- New-SudoSession\r\n- Remove-SudoSession\r\n- Start-SudoSession\r\n\r\nStart-SudoSession (alias \"sudo\") is for one-off commands that you need to elevate. It will prompt for credentials and give you a UAC prompt before carrying out the command.\r\n\r\n.EXAMPLE\r\n\r\n    $ModuleToInstall = \"PackageManagement\"\r\n    $LatestVersion = $(Find-Module PackageManagement).Version\r\n    # PLEASE NOTE the use of single quotes in the below $InstallModuleExpression string\r\n    $InstallModuleExpression = 'Install-Module -Name $ModuleToInstall -RequiredVersion $LatestVersion'\r\n    Start-SudoSession -Credentials $MyCreds -Expression $InstallModuleExpression\r\n\r\nNew-SudoSession if for opening an ElevatedPSSession into which elevated commands can be injected.  The idea is that in a longer script with multiple operations that require elevation, you create an ElevatedPSSession at the beginning and receive a UAC prompt ONCE, and then inject those elevated commands using Invoke-Command into that ElevatedPSSession when needed.\r\n\r\n.EXAMPLE\r\n\r\n    PS C:\\Users\\zeroadmin> $MyElevatedSession = New-SudoSession -UserName zeroadmin -Credentials $MyCreds\r\n    PS C:\\Users\\zeroadmin> Get-PSSession\r\n     Id Name            ComputerName    ComputerType    State         ConfigurationName     Availability\r\n     -- ----            ------------    ------------    -----         -----------------     ------------\r\n      1 ElevatedSess... localhost       RemoteMachine   Opened        Microsoft.PowerShell     Available\r\n    \r\n    PS C:\\Users\\zeroadmin> Invoke-Command -Session $MyElevatedSession.ElevatedPSSession -Scriptblock {Install-Package Nuget.CommandLine -Source chocolatey}\r\n\r\n\r\nFinally, the Remove-SudoSession removes the ElevatedPSSession created by the New-SudoSession function. The idea is to place this at the end of your script, at which point you will receive a UAC prompt. So in total, to run any number of elevated operations in a particular script, you only get hit with two UAC prompts - one to open an ElevatedPSSession and one to close it. Remove-PSSession usage:\r\n\r\n.EXAMPLE\r\n\r\n    $MyElevatedSession = New-SudoSession -UserName zeroadmin -Credentials $MyCreds\r\n    PS C:\\Users\\zeroadmin> Get-PSSession\r\n     Id Name            ComputerName    ComputerType    State         ConfigurationName     Availability\r\n     -- ----            ------------    ------------    -----         -----------------     ------------\r\n      1 ElevatedSess... localhost       RemoteMachine   Opened        Microsoft.PowerShell     Available\r\n\r\n    Remove-SudoSession -Credentials $MyCreds -OriginalConfigInfo $MyElevatedSession.OriginalWSManAndRegistryStatus -SessionToRemove $MyElevatedSession.ElevatedPSSession\r\n\r\n\r\nUnder the hood, here's what it does from a Non-Elevated PowerShell session (if the session is already elevated, it doesn't do anything):\r\n\r\n* Checks to make sure WinRM/WSMan is enabled and configured to allow CredSSP Authentication (if not then\r\n    configuration changes are made)\r\n\r\n* Checks the Local Group Policy Object...\r\n\r\n  Computer Configuration -> Administrative Templates -> System -> Credentials Delegation -> Allow Delegating Fresh Credentials\r\n\r\n  ...to make sure it is enabled and configured to allow connections via WSMAN/LocalHostFQDN\r\n\r\n* Creates an Elevated PSSession using the New-PSSession cmdlet\r\n\r\n* Runs the expression passed to the -Expression parameter in the Elevated PSSession\r\n\r\n* Removes the Elevated PSSession and reverts all changes made (if any) to Local Group Policy and WSMAN/WinRM config.\r\n\r\nEDIT: Updated Remove-SudoSession example typo.",
+  "created_at": "2017-06-09T10:17:10Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "354853084",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-354853084",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "SteveL-MSFT",
+  "author_association": "MEMBER",
+  "body": "@borgdylan today, you can do `sudo pwsh -c foo` within PowerShell Core (or just `sudo nativecmd`).  I think the desire is to be able to sudo a cmdlet within an existing PowerShell Core session.  We're not trying to recreate `sudo` here, but rather have some syntactical sugar to make it easier to use.",
+  "created_at": "2018-01-02T19:23:24Z",
+  "kb_records": [
+   "PS-3232-3"
+  ]
+ },
+ {
+  "comment_id": "305372226",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "heart": 2
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3400#issuecomment-305372226",
+  "in_corpus": true,
+  "issue_number": 3400,
+  "issue_title": "Build powershell core in Visual Studio 2017",
+  "author": "oising",
+  "author_association": "CONTRIBUTOR",
+  "body": "Please, please, this. I am loathe to return to building software like it's 1993. I already had that life. I just wasted three hours trying to make anything work at all in VS 2017 15.3-pre (supposedly it understands net standard 2.x) and it's just a confusing mess. ",
+  "created_at": "2017-06-01T02:32:23Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "337400010",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3898#issuecomment-337400010",
+  "in_corpus": true,
+  "issue_number": 3898,
+  "issue_title": "Export-CliXml shouldn't require writing to a file",
+  "author": "markekraus",
+  "author_association": "CONTRIBUTOR",
+  "body": "If this followed the convention of CSV, it would actually be better to have a `ConvertTo-Clixml` cmdlet as well as a `ConvertFrom-Clixml` One reason I could think of this as useful is to pass the persisting object to things other than files, such as network streams or as body data in HTTP without needing to write to a file first.",
+  "created_at": "2017-10-17T22:53:46Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2150914717",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-2150914717",
+  "in_corpus": true,
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "Thank you @mklement0 for reporting this issue. The working group is continue to review and discuss this issue. We do agree that we need to document the current behavior.  ",
+  "created_at": "2024-06-05T20:31:38Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1459112449",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "heart": 2
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-1459112449",
+  "in_corpus": true,
+  "issue_number": 10371,
+  "issue_title": "Some drivers throw an exception when fetched with Get-Service, but still return the object anyway",
+  "author": "mniederw",
+  "author_association": "NONE",
+  "body": "I got the same problem, so it is still not fixed. Here an actualized description:\r\n\r\n**Step to reproduce (no difference if elevated or not):**\r\n  `Get-Service McpManagementService; # also for: Get-Service *;`\r\n    \r\n**Actual behaviour:**\r\nOn Powershell 5.x : OK, it shows the service properties without an error.\r\nOn Powershell 7.3.2 on Win10Pro: It shows the service properties BUT it first output the line in red (with no more info):\r\n_\"Get-Service: Service 'McpManagementService (McpManagementService)' cannot be queried due to the following error: \"_\r\nThe problem arises if this is used in a script with trapping enabled:\r\n`$ErrorActionPreference=\"Stop\"; Get-Service McpManagementService;`\r\nthen it throws and ends the script.\r\n   \r\n**Reason:**\r\nUsually for all services a description is provided but for this specific service the description property is is not correctly stored.\r\nFor example if `service.msc` is called then the entry McpManagementService is shown \r\nwith the description _\"<Failed to read description, Error Code: 15100>\"._\r\nThe reason is that the registry key items:\r\n   ```\r\nHKLM\\SYSTEM\\CurrentControlSet\\Services\\McpManagementService:Description \r\n       = @%SystemRoot%\\system32\\McpManagementService.dll,-101\r\n   HKLM\\SYSTEM\\CurrentControlSet\\Services\\McpManagementService:DisplayName \r\n       = @%SystemRoot%\\system32\\McpManagementService.dll,-100\r\n```\r\ncontains probably a reference to a string in a dll which not exists.\r\nAs a _workaround1_ the two registry key items can be corrected to the string \"Universal Print Management Service\", but in my opinion the owner of the service and the dll (microsoft) should provide here fix for this.\r\n_Workaround2_: Use `$ErrorActionPreference=\"Stop\"; Get-Service -ErrorAction SilentlyContinue McpManagementService;`\r\nIgnoring error is not best practice and should regular not be nessessary.\r\n      \r\n **Expected behaviour:**\r\nIt should NOT THROW, it should just display \"<Failed to read description, Error Code: 15100>\" \r\nor a similar error-message for the description as `service.msc` or PS 5 does.\r\nThe concept of Get-Service should be to provide the service properties \r\nand not to guarantee that each creator of a service is providing a proper description!\r\n",
+  "created_at": "2023-03-08T01:12:10Z",
+  "kb_records": [
+   "PS-10371-2",
+   "PS-10371-3"
+  ]
+ },
+ {
+  "comment_id": "1775438025",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-1775438025",
+  "in_corpus": true,
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "author": "doslager",
+  "author_association": "NONE",
+  "body": "FWIW, \r\n\r\nI just had this issue installing PS 7.3.8 on MacOS Venture 13.6 (M1 MBP). I followed the workaround at the top of the thread and it worked. (Thank you @TravisEz13 for posting that!). I will try the \"sudo xattr...\" command next time.  \r\n\r\nVS Code informed me there was a PS update and took me directly to the GitHub download page. I just clicked the pkg and thought it would be super quick to apply the new update. It was not... :)\r\n\r\nAlso, i would prefer NOT to have to work through homebrew or any other third party process. My Mac is my work laptop and is locked down by CorpIT. They may/may not allow whatever homebrew/third party process to run. A properly signed package is the correct answer. Just my $0.02. ",
+  "created_at": "2023-10-23T15:16:37Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1033306641",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "eyes": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/16555#issuecomment-1033306641",
+  "in_corpus": true,
+  "issue_number": 16555,
+  "issue_title": "Remove character limit from Read-Host",
+  "author": "ben-page",
+  "author_association": "NONE",
+  "body": "> It would be more productive consider real scenarios so that we learn the issue in depth and find right solution.\r\n\r\nI have a script that prompts the user enter an API token before making a call, but it doesn't work because the token is truncated.",
+  "created_at": "2022-02-09T03:26:38Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1824586189",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20693#issuecomment-1824586189",
+  "in_corpus": true,
+  "issue_number": 20693,
+  "issue_title": "Meta issue: microsoft-github-policy-service[bot] \"This issue has not had any activity in 6 months\"",
+  "author": "MatejKafka",
+  "author_association": "CONTRIBUTOR",
+  "body": "+1\r\n\r\nI opened many issues here, keep them up to date with changes, some of them took multiple hours each of my unpaid time to debug, triage and describe. It's disheartening to have most of them closed, especially by a bot, just because I've already described the issue properly and don't have anything to add  except for spamming \"still relevant\" every 6 months from now on.\r\n\r\nFrankly, I might as well not bother opening new issues and donating my time for free, when the issue is just gonna get closed by a bot, since the chance of anyone fixing it before that is very low.\r\n\r\nI like PowerShell and so far, I've been happy to contribute, but please, do better than this bullshit.",
+  "created_at": "2023-11-23T15:07:06Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1822567842",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "heart": 2
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822567842",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "MartinGC94",
+  "author_association": "CONTRIBUTOR",
+  "body": "Yes, as you've discovered this was an intentional change and there's currently no way to change the behavior. A quick workaround you can implement on your own machine is to update the tabexpansion2 function to replace the `~` character in the completion results with your home path.\r\n\r\nAssuming this is something that people want fixed, I can think of the following solutions:\r\n\r\n1. Permanently revert this change\r\n2. Add a command to control the behavior, like in: https://github.com/PowerShell/PowerShell/pull/19518 or if that will take too long, revert the change until such a command is added\r\n3. Make PS resolve `~` before passing it in as an argument to native commands.\r\n\r\nQuick and dirty tabexpansion2 workaround:\r\n\r\n<details>\r\n\r\n```\r\nfunction TabExpansion2\r\n{\r\n    <# Options include:\r\n         RelativeFilePaths - [bool]\r\n             Always resolve file paths using Resolve-Path -Relative.\r\n             The default is to use some heuristics to guess if relative or absolute is better.\r\n\r\n       To customize your own custom options, pass a hashtable to CompleteInput, e.g.\r\n             return [System.Management.Automation.CommandCompletion]::CompleteInput($inputScript, $cursorColumn,\r\n                 @{ RelativeFilePaths=$false }\r\n    #>\r\n\r\n    [CmdletBinding(DefaultParameterSetName = 'ScriptInputSet')]\r\n    [OutputType([System.Management.Automation.CommandCompletion])]\r\n    Param(\r\n        [Parameter(ParameterSetName = 'ScriptInputSet', Mandatory = $true, Position = 0)]\r\n        [AllowEmptyString()]\r\n        [string] $inputScript,\r\n\r\n        [Parameter(ParameterSetName = 'ScriptInputSet', Position = 1)]\r\n        [int] $cursorColumn = $inputScript.Length,\r\n\r\n        [Parameter(ParameterSetName = 'AstInputSet', Mandatory = $true, Position = 0)]\r\n        [System.Management.Automation.Language.Ast] $ast,\r\n\r\n        [Parameter(ParameterSetName = 'AstInputSet', Mandatory = $true, Position = 1)]\r\n        [System.Management.Automation.Language.Token[]] $tokens,\r\n\r\n        [Parameter(ParameterSetName = 'AstInputSet', Mandatory = $true, Position = 2)]\r\n        [System.Management.Automation.Language.IScriptPosition] $positionOfCursor,\r\n\r\n        [Parameter(ParameterSetName = 'ScriptInputSet', Position = 2)]\r\n        [Parameter(ParameterSetName = 'AstInputSet', Position = 3)]\r\n        [Hashtable] $options = $null\r\n    )\r\n\r\n    End\r\n    {\r\n        $TempRes = if ($psCmdlet.ParameterSetName -eq 'ScriptInputSet')\r\n        {\r\n            [System.Management.Automation.CommandCompletion]::CompleteInput(\r\n                <#inputScript#>  $inputScript,\r\n                <#cursorColumn#> $cursorColumn,\r\n                <#options#>      $options)\r\n        }\r\n        else\r\n        {\r\n            [System.Management.Automation.CommandCompletion]::CompleteInput(\r\n                <#ast#>              $ast,\r\n                <#tokens#>           $tokens,\r\n                <#positionOfCursor#> $positionOfCursor,\r\n                <#options#>          $options)\r\n        }\r\n\r\n        [System.Management.Automation.CompletionResult[]]$NewCompletionList = foreach ($Item in $TempRes.CompletionMatches)\r\n        {\r\n            if ($Item.CompletionText -like \"*~*\")\r\n            {\r\n                [System.Management.Automation.CompletionResult]::new(\r\n                    $Item.CompletionText.Replace('~', $HOME),\r\n                    $Item.ListItemText,\r\n                    $Item.ResultType,\r\n                    $Item.ToolTip\r\n                )\r\n            }\r\n            else\r\n            {\r\n                $Item\r\n            }\r\n        }\r\n\r\n        $TempRes.CompletionMatches = $NewCompletionList\r\n        $TempRes\r\n    }\r\n}\r\n```\r\n</details>\r\n",
+  "created_at": "2023-11-22T11:11:05Z",
+  "kb_records": [
+   "PS-20750-1",
+   "PS-20750-3"
+  ]
+ },
+ {
+  "comment_id": "1912043885",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1912043885",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "AGDownie",
+  "author_association": "NONE",
+  "body": "Aren't we losing sight of the original issue?\r\n\r\nThe issue was that Powershell 7.4.0 broke the long-established tab completion of the tilde character in interactive sessions.\r\n\r\nMy understanding is that the OP is specifically concerned about what happens when the tab key is pressed in an interactive terminal session, not how it's interpreted in pre-existing scripts, nor on the nature of whether Powershell is Posix compliant or if it should parrot the behaviour of miscellaneous UNIX-like shells.  \r\n\r\nTo put it simply, users like me want the tilde to expand to the full $HOME path in front of our eyes when we press the tab key after entering a path with the tilde in it.  We're not interested in the behaviour of the tilde in scripts, nor how the tilde is interpreted in an argument to a cmdlet or native executable.  We just want our tilde tab completion back, even as a non-default option.\r\n\r\nSurely that can't be too difficult, given that we've already been provided a workaround tabexpansion2 function from MartinGC94 in the post earlier: https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822567842\r\n\r\n\r\n\r\n",
+  "created_at": "2024-01-26T13:08:37Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2189459914",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2189459914",
+  "in_corpus": true,
+  "issue_number": 21385,
+  "issue_title": "[DSR] - Ubuntu 24.04 x64",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "Hey folks!  This is top of priority list as we complete some pipeline work for our distro's.  This work is currently targeted for release at the end of August.  The distro roadmap is a GitHub project board located here: https://github.com/orgs/PowerShell/projects/23/views/1",
+  "created_at": "2024-06-25T16:53:22Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2359406928",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2359406928",
+  "in_corpus": true,
+  "issue_number": 21385,
+  "issue_title": "[DSR] - Ubuntu 24.04 x64",
+  "author": "RouL",
+  "author_association": "NONE",
+  "body": "My organisation gave up at this moment. We'll continue onwards without PWSH. The release process seems to be not reliable enough when it comes to new Ubuntu LTS Releases. We didn't expect this to happen week 1, but 1 month seems to be a reasonable timeframe. It's now nearly 5 months.",
+  "created_at": "2024-09-18T21:07:47Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2197880793",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2197880793",
+  "in_corpus": true,
+  "issue_number": 21548,
+  "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
+  "author": "JAMIL8051",
+  "author_association": "NONE",
+  "body": "# Easy Workaround Untill dear Microsoft upgrades their **_libicu_** for Ubuntu 24.04 LTS\r\n## First download the Ubuntu Manitc package for libicu72 from this link:\r\nhttps://mirror.it.ubc.ca/ubuntu/pool/main/i/icu/\r\n\r\nSteps to run :\r\n**_$ sudo apt get update\r\n$ wget https://mirror.it.ubc.ca/ubuntu/pool/main/i/icu/libicu72_72.1-3ubuntu3_amd64.deb\r\n$ sudo dpkg -i libicu72_72.1-3ubuntu3_amd64.deb\r\n$ wget https://github.com/PowerShell/PowerShell/releases/download/v7.4.3/powershell_7.4.3-1.deb_amd64.deb\r\n$ sudo dpkg -i powershell_7.4.3-1.deb_amd64.deb\r\n$ pwsh_**\r\nFinal Output:\r\nPowerShell 7.4.3\r\nPS /home//\r\n\r\nThese commands will install Pwsh 7.4.3. A similar process can be followed to install 7.4.2.\r\nThe main trick is **_installing the libicu72 package from the Ubuntu package website because Microsoft is still using the old libicu72._** So until Microsoft Updates Libicu on their end, it will always throw an error: So this workaround can be used for now",
+  "created_at": "2024-06-29T03:41:05Z",
+  "kb_records": [
+   "PS-21548-2"
+  ]
+ },
+ {
+  "comment_id": "2207402304",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "heart": 1,
+   "eyes": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/23974#issuecomment-2207402304",
+  "in_corpus": true,
+  "issue_number": 23974,
+  "issue_title": "macOS Packages for v7.4.3 not signed",
+  "author": "daxian-dbw",
+  "author_association": "MEMBER",
+  "body": "@NoahRJ This is a known issue due to the recent migration to a set of new build/release pipelines. @adityapatwardhan is actively working on resolving the issue in our pipelines.",
+  "created_at": "2024-07-03T22:20:20Z",
+  "kb_records": [
+   "PS-23974-1"
+  ]
+ },
+ {
+  "comment_id": "2614623255",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24864#issuecomment-2614623255",
+  "in_corpus": true,
+  "issue_number": 24864,
+  "issue_title": "PowerShell Snap Not Updated to 7.5.0",
+  "author": "Ryderjj89",
+  "author_association": "NONE",
+  "body": "Microsoft Store on Win11 is also not updated. Getting the notice when I open 7.4.6 that I need to update but I've installed from the Store. I'm using the Beta Insider Preview. Installing 7.5 from this repository installs it side-by-side.",
+  "created_at": "2025-01-26T22:54:06Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2620175782",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2620175782",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "bdleedy",
+  "author_association": "NONE",
+  "body": "+1 for SentinelOne",
+  "created_at": "2025-01-28T22:22:04Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2620193491",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2620193491",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "livingod101",
+  "author_association": "NONE",
+  "body": "+1 SentinelOne",
+  "created_at": "2025-01-28T22:34:27Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2645903796",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24942#issuecomment-2645903796",
+  "in_corpus": true,
+  "issue_number": 24942,
+  "issue_title": "Title: Issue with Conda Environment Activation in PowerShell 7.5.0",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "Alternatively, as previously noted, upgrade Conda to v25.1.1 or above.",
+  "created_at": "2025-02-08T18:58:58Z",
+  "kb_records": [
+   "PS-24942-2"
+  ]
+ },
+ {
+  "comment_id": "3300652711",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "eyes": 2
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3300652711",
+  "in_corpus": true,
+  "issue_number": 26061,
+  "issue_title": "Release Process for v7.x.x - Brew Deprecated",
+  "author": "andyleejordan",
+  "author_association": "MEMBER",
+  "body": "The unfortunate news is that we haven't managed to stay ahead of macOS's notarization requirements, hence the PKG file is being quarantined, and it looks like Homebrew is (reasonably) having something to say about that too. It _is_ still possible to install the PKG on macOS; however, even the UX-driven (and what's currently documented) workaround for Gatekeeper is no longer possible. The quarantine attribute itself has to be removed via `xattr`. I **cannot** say that I'm recommending to do this, but if one chose to on their own accord, the command is `sudo xattr -rd com.apple.quarantine ./powershell-7.5.3-osx-arm64.pkg`.",
+  "created_at": "2025-09-16T23:25:19Z",
+  "kb_records": [
+   "PS-26061-1",
+   "PS-26061-2"
+  ]
+ },
+ {
+  "comment_id": "3427588155",
+  "plus1": 7,
+  "counts": {
+   "+1": 7
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26261#issuecomment-3427588155",
+  "in_corpus": true,
+  "issue_number": 26261,
+  "issue_title": "winget version does not match release version",
+  "author": "kilasuit",
+  "author_association": "COLLABORATOR",
+  "body": "Awaiting the following PR's to be merged in the Winget-Pkgs repo & as noted there is always a delay in the process for these below PR's to be merged and the packages available via winget - something that is slowly gettign better I may add.\n\nhttps://github.com/microsoft/winget-pkgs/pull/305258\nhttps://github.com/microsoft/winget-pkgs/pull/305230\n\nAs such this issue is actually an external issue so marking this Resolution-External for now",
+  "created_at": "2025-10-21T16:36:28Z",
+  "kb_records": [
+   "PS-26261-1"
+  ]
+ },
+ {
+  "comment_id": "6282272365",
+  "plus1": 7,
+  "counts": {
+   "+1": 7,
+   "laugh": 11
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6282272365",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "TacKana",
+  "author_association": "NONE",
+  "body": "草台班子啊",
+  "created_at": "2026-10-20T02:57:12Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "565936036",
+  "plus1": 6,
+  "counts": {
+   "+1": 6,
+   "laugh": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-565936036",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "iSazonov",
+  "author_association": "COLLABORATOR",
+  "body": ">  It appears that you can speak on behalf of Microsoft in these matters\r\n\r\nI am a community maintainer of the project, not MSFT member and I can not speak on behalf of Microsoft. \r\n\r\n>  would you clarify whether they are simply not interested in in introducing such a feature as I have described it?\r\n\r\n_All proposals have value; none of them are rejected. The discussion is just for collecting all possible proposals._\r\n\r\nCurrently I am trying to summarize all proposals so that we can move forward and not stagnate.\r\n\r\nThat I see.\r\nMain scenario is adoption Unix users on Windows.\r\n- Historically Unix users works in one console and sudo natively helps them to do a work with elevated rights in the _same_ console\r\n- Historically Windows users open new window with elevated rights console if needed. This works well many years because it’s convenient in a multi-windows environment. (Windows users could benefit from pssudo too taking in account Windows Core and Nano)\r\n\r\nSo expectations are:\r\n- pssudo works only in interactive sessions\r\n- pssudo does not open new console (UAC window is acceptable on Windows, we don't want break Windows security and spirit)\r\n- pssudo timely cache credentals\r\n- pssudo does not cache a session state for security\r\n- the same UX (as possible) is on all platforms\r\n- pssudo runs native commands\r\n- pssudo runs PowerShell script blocks/files\r\n\r\nImplementation details:\r\n- PowerShell remoting is most power and functional solution. It is already implemented and works. Others would have to emulate this functionality too to excecute PowerShell script blocks in per user/per session/per runspace/ per scope state.\r\n- Preferred transport is WinRM because all Windows infrastructure based on it. Some investment is required in WinRM, although MSFT does not want this because it is based on SOAP.\r\n- SSH transport could be. This is still not the standard for Windows. Requires a large investment for implementation and maintenance. And there is a problem supporting older systems.\r\n- Other transports like Unix sockets. Requires a large investments not only in infrastructure but in PowerShell too.\r\n\r\n@mklement0 I wonder that I do here that you do usually great :-) You rob me of being an opponent :-)\r\n\r\n\r\n\r\n",
+  "created_at": "2019-12-16T07:20:28Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "571782408",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-571782408",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "SteveL-MSFT",
+  "author_association": "MEMBER",
+  "body": "One thing to keep in mind is that no matter how this gets implemented, there is always a process hop to and from an elevated process.  This means that you'll always have deserialized objects in the pipeline and those limitations will apply.  In many cases, this won't be an issue, but if a cmdlet expects a live .NET object, then it won't work.\r\n\r\nTo support JEA with SSH, we would eventually need a generalized daemon/service that replaces the need for WinRM as that service anyways.  At that time, we would evaluate using that to elevate a part of the pipeline.",
+  "created_at": "2020-01-07T21:31:35Z",
+  "kb_records": [
+   "PS-3232-2"
+  ]
+ },
+ {
+  "comment_id": "457522389",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3582#issuecomment-457522389",
+  "in_corpus": true,
+  "issue_number": 3582,
+  "issue_title": "PowerShell core on Linux - Get-Service should mimic linux \"service\" command.",
+  "author": "fenchu",
+  "author_association": "NONE",
+  "body": "Hi any progress :-)\r\n\r\n`*-Service` is probably the most important cmdlets to be ported to linux, Most my use of powershell is to create and manage services because it is so simple compared to sc, nssm.exe, sysinit and systemd.\r\nSystemd is now used by most linuxes. I'm eagerly awaiting this.\r\n\r\nEven Raspbian have systemd\r\n\r\n```\r\n# cat /proc/cpuinfo | grep model | head -1\r\nmodel name      : ARMv7 Processor rev 5 (v7l)\r\n# cat /etc/debian_version\r\n9.1\r\n# systemctl | grep service | wc -l\r\n41\r\n# pwsh\r\nPowerShell 6.1.0\r\nCopyright (c) Microsoft Corporation. All rights reserved.\r\nhttps://aka.ms/pscore6-docs\r\nType 'help' to get help.\r\n\r\nPS /root> Get-Command | Measure-Object -line\r\nLines Words Characters Property\r\n----- ----- ---------- --------\r\n  323\r\n\r\nPS /root> Get-Command | select-string -Pattern \"Service\"\r\nPS /root>\r\n```",
+  "created_at": "2019-01-25T10:08:42Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "542025969",
+  "plus1": 6,
+  "counts": {
+   "+1": 6,
+   "heart": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3898#issuecomment-542025969",
+  "in_corpus": true,
+  "issue_number": 3898,
+  "issue_title": "Export-CliXml shouldn't require writing to a file",
+  "author": "Nillth",
+  "author_association": "NONE",
+  "body": "As a simple workaround how about this...\r\n\r\n`$SerializedString = [System.Management.Automation.PSSerializer]::Serialize($Object)\r\n\r\n$BackToObject = [System.Management.Automation.PSSerializer]::Deserialize($SerializedString)`",
+  "created_at": "2019-10-15T04:01:29Z",
+  "kb_records": [
+   "PS-3898-1"
+  ]
+ },
+ {
+  "comment_id": "380827924",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5699#issuecomment-380827924",
+  "in_corpus": true,
+  "issue_number": 5699,
+  "issue_title": "Get-ChildItem -Recurse treats literals passed to -Path like wildcard expressions",
+  "author": "Atheuz",
+  "author_association": "NONE",
+  "body": "This is a extremely dangerous when used as such:\r\n\r\nGet-ChildItem -Path \"C:\\DoesNotExist\" -Recurse | ForEach-Object { Remove-Item -Path $_.FullName -Recurse }\r\n\r\nThis will enumerate all files on the C drive and start deleting them, where my, what I think is reasonable, expectation, is that it would try to enumerate the files in the specified path and if none exist then quit immediately not begin trawling through every file.",
+  "created_at": "2018-04-12T14:36:17Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2640291963",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-2640291963",
+  "in_corpus": true,
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "author": "kwtobin",
+  "author_association": "NONE",
+  "body": "Over five years later and this is still an issue with 7.5.0. With the latest macOS version even the right-click option has been removed, users now need to go to System Settings > Privacy & Security and approve the installation manually after trying to open it the first time.  Many organizations are also moving toward blocking unsigned applications entirely.\n\nNotarization is a basic install requirement for macOS and should be provided to allow users to easily ensure the package is from a valid source and hasn't been tampered with. Suggesting users just use brew is not a proper solution any more than telling Windows users to stop using the Windows installs and just use WSL with the Linux installs would be.",
+  "created_at": "2025-02-06T16:16:28Z",
+  "kb_records": [
+   "PS-10874-3"
+  ]
+ },
+ {
+  "comment_id": "3294507079",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-3294507079",
+  "in_corpus": true,
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "author": "xtqqczze",
+  "author_association": "CONTRIBUTOR",
+  "body": "The Homebrew Cask [has been deprecated](https://github.com/Homebrew/homebrew-cask/commit/8ca901ecf91158b103943d49ebc46a77e6bd771d) because `fails_gatekeeper_check` and will be disabled on 2026-09-01.",
+  "created_at": "2025-09-16T01:20:34Z",
+  "kb_records": [
+   "PS-10874-3"
+  ]
+ },
+ {
+  "comment_id": "552141966",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-552141966",
+  "in_corpus": true,
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "author": "JasonFossen",
+  "author_association": "NONE",
+  "body": "Hi @rkeithhill, thanks for the useful tip, there is no startup delay when running 'pwsh -noprofile -noninteractive.'  However, what I'm actually concerned about in posting this issue to GitHub is PowerShell Core's market share, not my own testing VMs.  \r\n\r\nAs the 'good word' spreads about pwsh7's compatibility and performance, more people will try it out for the first time, especially in comparison to prior versions of pwsh.  Thousands of these people, however, will be in air gaps (like half the DoD), or using isolated testing VMs, or sitting at training computers, or otherwise installing pwsh7 on systems that are clients to DNS servers which do not respond correctly or fast enough.  These people are not going to blame DNS, AMSI, Windows Defender, Authenticode or CRLs for pwsh's slow startup speed.  Every time they launch pwsh and have to wait 8 seconds, they are going to think, \"PowerShell Core sucks.\"  Then some of them will tell their friends and post on social media how \"PowerShell Core sucks.\"  And for Linux admins in particular, who are accustomed to terminals opening more-or-less instantaneously, an 8-second delay is an _eternity_.  When they figure out that it's because pwsh is querying DNS to \"phone home\" back to Microsoft (the reason why won't matter), it's not going to improve their opinion of PowerShell or Microsoft, to put it mildly.  So, overall, I know we're talking about a small percentage of potential pwsh7 users, but why have this unnecessary, self-imposed issue at all? ",
+  "created_at": "2019-11-09T22:06:28Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "655123537",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/13129#issuecomment-655123537",
+  "in_corpus": true,
+  "issue_number": 13129,
+  "issue_title": "How does PowerShell make breaking changes?",
+  "author": "vexx32",
+  "author_association": "COLLABORATOR",
+  "body": "Agreed with all of this. I don't have fully-formed thoughts here yet, but something I've been turning over in my mind as a potential way of _managing_ such changes in the time leading up to when it's acceptable having them in an actual release version of PowerShell might be to maintain a `vNext` branch that is rebased periodically to incorporate the lesser changes from the main branch, and used to house breaking changes so that we can have regular builds of those, a place to review those changes on their own merit with a little less of a worry of breaking things immediately if they're accepted.\r\n\r\nAll of what you've mentioned will be important as well, but I think the fact that these kinds of changes will naturally take significantly more time to make it to any kind of release means that unless we're willing to manage them in some way in this project itself, many otherwise quite useful / important features could end up in a more or less abandoned state with quite a lot of work required to rebase that into the current main branch. To me, it seems like it would be significantly easier to handle those piecemeal, as they come up, rather than incurring the cost of reconciling the change within (for example) a targeted release week, when suddenly one or many \"breaking change\" PRs then need to be rebased, updated, and merged.\r\n\r\nThat aside... _definitely_ agree that we need a proper plan for handling these. The breaking change contract makes sense to a point, but to avoid the project becoming more technical debt than commonly-used or desirable features we still need a way to make breaking changes happen when it's required. The bar for what constitutes enough of a \"valuable\" breaking change proposition may need to be clearly defined, and it might make some sense to \"stockpile\" the more incremental ones when we're able so that we can bundle related ones together and make a recongnisable and feature-centred breaking change release, which (I think) would help customers both argue to take the new breaks as well as have clearly defined versions that are well-known to break one or more features for the sake of improvements in that area.\r\n\r\n~~Sorry about the wall of text, this is lovely to see. Thank you for writing this up! 💖~~",
+  "created_at": "2020-07-07T20:45:26Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1349767269",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/16886#issuecomment-1349767269",
+  "in_corpus": true,
+  "issue_number": 16886,
+  "issue_title": "Silent Update removes context menu entry if previously added",
+  "author": "DesertBear",
+  "author_association": "NONE",
+  "body": "Still happening with 7.3.1.\r\n\r\nI've been manually updating PowerShell 7 from the GitHub MSI installer to avoid this issue, however today I installed the Windows 10 \"Patch Tuesday\" updates and it automatically updated PowerShell from 7.3.0 to 7.3.1 at the same time.  Therefore, I've now lost the right-click \"_Run with PowerShell 7_\" context menu.\r\n\r\n",
+  "created_at": "2022-12-13T21:35:38Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1516350926",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19538#issuecomment-1516350926",
+  "in_corpus": true,
+  "issue_number": 19538,
+  "issue_title": "GUI progress bar when Deleting a folder in Powershell",
+  "author": "jhoneill",
+  "author_association": "NONE",
+  "body": "As a basic principle operations that take more than a couple of seconds _should_ give the user some idea that a long running operation is taking place. \r\n\r\nHowever writing anything to the console - including progress - or updating a GUI dialog is a slow operation, and taking 2 seconds to do an operation _with_ progress rather than 1 second without is a net loss.  \r\n\r\nTo show % complete on a delete operation it could take almost as long to discover files to be deleted as to do the deletion so we would have first message \"finding what will be deleted\" and then 1%, 2% etc. \r\n\r\nWith my fairly fast SSD I tried a recursive delete of 500 items and it took 0.1sec to do them so  the times I would need them is pretty small \r\n\r\nBut here is a function which you could have \r\n\r\n```PowerShell\r\nfunction Remove-AllWithProgress {\r\n    param (\r\n        [Parameter(ValueFromPipeline=$true,Position=0)]\r\n        $Path, \r\n        $Steps = 100\r\n    )\r\n    Remove-Item -Path $Path -Recurse -Force -Verbose 4>&1 | \r\n        ForEach-Object -begin {$c=0} -Process {\r\n            if (-not (($c ++) % $steps)) {Write-progress -Activity \"Deleting\" -Status \"$c files done\" }\r\n        }\r\n}\r\n```\r\nIt does -recurse and -force and outputs a verbose message every 100 files saying \"n files done so far\"  \r\n\r\n\r\n\r\n\r\n\r\n\r\n",
+  "created_at": "2023-04-20T13:41:07Z",
+  "kb_records": [
+   "PS-19538-2"
+  ]
+ },
+ {
+  "comment_id": "1826263398",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-1826263398",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "AndrewSav",
+  "author_association": "NONE",
+  "body": "@rhubarb-geek-nz  for anyone who had ever worked in an enterprise environment it is obvious why this would not be very manageable. MS start to provide those for a reason, and for the same reason we ask them to continue to do so. ",
+  "created_at": "2023-11-25T09:24:35Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2357460100",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2357460100",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "prakashguru",
+  "author_association": "NONE",
+  "body": "> This distribution has published. https://mcr.microsoft.com/product/powershell/tags\r\n> \r\n> > **[Microsoft Artifact Registry](https://mcr.microsoft.com/product/powershell/tags)**Microsoft Artifact Registry (also known as Microsoft Container Registry or MCR) Discovery Portal\r\n\r\nThat is the incorrect location to publish the deb file. It should be in the debian 12 microsoft repo. [https://packages.microsoft.com/debian/12/prod](https://packages.microsoft.com/debian/12/prod/pool/main/p/)\n\n<blockquote><div><strong><a href=\"https://mcr.microsoft.com/product/powershell/tags\">Microsoft Artifact Registry</a></strong></div><div>Microsoft Artifact Registry (also known as Microsoft Container Registry or MCR) Discovery Portal</div></blockquote>",
+  "created_at": "2024-09-18T04:16:31Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2367399982",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2367399982",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "GABRIELNGBTUC",
+  "author_association": "NONE",
+  "body": "It's hard to understand what is preventing them to add the deb files to the microsoft repository.\r\n\r\nOk you tested the package on debian 12 and created a docker image (that no one on this issue asked for). \r\n\r\nNow that it is tested, there shouldn't be any blockers left to just drop the deb file into the package repository. \r\n\r\nI'm sure no one here would even mind if it was marked as an \"unstable\" package or something. Many have been using the direct method install because of this issue and didn't encounter any problem. If it's a case of \"we don't want to support it\", still give us the option to use the package repository but explicitly say so that support will be non-existent / best-effort.",
+  "created_at": "2024-09-23T07:16:29Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2768056297",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21074#issuecomment-2768056297",
+  "in_corpus": true,
+  "issue_number": 21074,
+  "issue_title": "The -ProgressAction parameter doesn't work (PowerShell 7.4.1 only)",
+  "author": "StewartRyanSony",
+  "author_association": "NONE",
+  "body": "Still running into this issue in version 7.5.0. I see the PR is still open. Where are we on this?",
+  "created_at": "2025-04-01T04:22:35Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2113021320",
+  "plus1": 6,
+  "counts": {
+   "+1": 6,
+   "laugh": 1,
+   "hooray": 2,
+   "heart": 1,
+   "rocket": 1,
+   "eyes": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2113021320",
+  "in_corpus": true,
+  "issue_number": 21385,
+  "issue_title": "[DSR] - Ubuntu 24.04 x64",
+  "author": "dixonwille",
+  "author_association": "NONE",
+  "body": "Following assumes `curl` and `jq` is installed and is running with root permissions. But I didn't like ignoring the dependency on an internationalization package. Since libicu72 package name has the version in the name, you can install multiple versions of it at the same time. So I just installed libicu72 package before installing powershell.\r\n\r\n```bash\r\ntmpDir=$(mktemp -d)\r\ncurl -sSL 'https://launchpad.net/ubuntu/+archive/primary/+files/libicu72_72.1-3ubuntu3_amd64.deb' -o \"$tmpDir/libicu72_72.1-3ubuntu3_amd64.deb\"\r\ndpkg -i \"$tmpDir\"/libicu72_72.1-3ubuntu3_amd64.deb\r\n\r\ndownloadUrl=$(curl -sSL \"https://api.github.com/repos/PowerShell/PowerShell/releases/latest\" |\r\n\tjq -r '[.assets[] | select(.name | endswith(\"_amd64.deb\")) | .browser_download_url][0]')\r\ncurl -sSL \"$downloadUrl\" -o \"$tmpDir/powershell.deb\"\r\ndpkg -i \"$tmpDir\"/powershell.deb\r\n```",
+  "created_at": "2024-05-15T16:50:08Z",
+  "kb_records": [
+   "PS-21385-1"
+  ]
+ },
+ {
+  "comment_id": "2197879539",
+  "plus1": 6,
+  "counts": {
+   "heart": 3,
+   "rocket": 2,
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2197879539",
+  "in_corpus": true,
+  "issue_number": 23197,
+  "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+  "author": "JAMIL8051",
+  "author_association": "NONE",
+  "body": "> > ```\r\n> > sudo dpkg --install --ignore-depends=libicu72 powershell_7.4.2-1.deb_amd64.deb\r\n> > ```\r\n> \r\n> Doesn't this lead to problems because the dependent package is missing?\r\n> \r\n> Perhaps a better option would be to create a dummy package that uses the newer version instead...\r\n> \r\n> ```\r\n> thomas@mate:~$ sudo apt install -y equivs\r\n> thomas@mate:~$ equivs-control libicu72\r\n> thomas@mate:~$ nano libicu72\r\n> ```\r\n> \r\n> ```\r\n> Section: misc\r\n> Priority: optional\r\n> Package: libicu72\r\n> Provides: libicu74\r\n> Architecture: all\r\n> Description: Dummy package for PowerShell\r\n> ```\r\n> \r\n> ```\r\n> thomas@mate:~$ equivs-build libicu72\r\n> dpkg-buildpackage: info: source package libicu72\r\n> dpkg-buildpackage: info: source version 1.0\r\n> dpkg-buildpackage: info: source distribution unstable\r\n> dpkg-buildpackage: info: source changed by Equivs Dummy Package Generator <thomas@mate>\r\n> dpkg-buildpackage: info: host architecture amd64\r\n>  dpkg-source --before-build .\r\n>  debian/rules clean\r\n> dh clean\r\n>    dh_clean\r\n>  debian/rules binary\r\n> dh binary\r\n>    dh_update_autotools_config\r\n>    dh_autoreconf\r\n>    create-stamp debian/debhelper-build-stamp\r\n>    dh_prep\r\n>    dh_auto_install --destdir=debian/libicu72/\r\n>    dh_install\r\n>    dh_installdocs\r\n>    dh_installchangelogs\r\n>    dh_perl\r\n>    dh_link\r\n>    dh_strip_nondeterminism\r\n>    dh_compress\r\n>    dh_fixperms\r\n>    dh_missing\r\n>    dh_installdeb\r\n>    dh_gencontrol\r\n>    dh_md5sums\r\n>    dh_builddeb\r\n> dpkg-deb: building package 'libicu72' in '../libicu72_1.0_all.deb'.\r\n>  dpkg-genbuildinfo --build=binary -O../libicu72_1.0_amd64.buildinfo\r\n>  dpkg-genchanges --build=binary -O../libicu72_1.0_amd64.changes\r\n> dpkg-genchanges: info: binary-only upload (no source code included)\r\n>  dpkg-source --after-build .\r\n> dpkg-buildpackage: info: binary-only upload (no source included)\r\n> \r\n> The package has been created.\r\n> Attention, the package has been created in the current directory,\r\n> not in \"..\" as indicated by the message above!\r\n> \r\n> thomas@mate:~$ sudo dpkg -i libicu72_1.0_all.deb\r\n> (Reading database ... 276606 files and directories currently installed.)\r\n> Preparing to unpack libicu72_1.0_all.deb ...\r\n> Unpacking libicu72 (1.0) over (1.0) ...\r\n> Setting up libicu72 (1.0) ...\r\n> \r\n> thomas@mate:~$ sudo apt install -y /tmp/powershell-lts_7.4.2-1.deb_amd64.deb\r\n> Reading package lists... Done\r\n> Building dependency tree... Done\r\n> Reading state information... Done\r\n> Note, selecting 'powershell-lts' instead of '/tmp/powershell-lts_7.4.2-1.deb_amd64.deb'\r\n> The following NEW packages will be installed:\r\n>   powershell-lts\r\n> 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.\r\n> Need to get 0 B/71,1 MB of archives.\r\n> After this operation, 181 MB of additional disk space will be used.\r\n> Get:1 /tmp/powershell-lts_7.4.2-1.deb_amd64.deb powershell-lts amd64 7.4.2-1.deb [71,1 MB]\r\n> Selecting previously unselected package powershell-lts.\r\n> (Reading database ... 275936 files and directories currently installed.)\r\n> Preparing to unpack .../powershell-lts_7.4.2-1.deb_amd64.deb ...\r\n> Unpacking powershell-lts (7.4.2-1.deb) ...\r\n> Setting up powershell-lts (7.4.2-1.deb) ...\r\n> Processing triggers for man-db (2.12.0-4build2) ...\r\n> \r\n> thomas@mate:~$ pwsh\r\n> PowerShell 7.4.2\r\n> PS /home/thomas> \r\n> ```\r\n\r\nThis is a good workaround indeed BUT it installs unnecessary equivs package:\r\nhere is a more easy-workaround that will install the Debian package Libicu72 from Mantic and resolve the issue:\r\n# First download the Ubuntu Manitc package for libicu72 from this  link:\r\nhttps://mirror.it.ubc.ca/ubuntu/pool/main/i/icu/\r\n# Steps to run :\r\n**$ sudo apt get update\r\n$ wget https://mirror.it.ubc.ca/ubuntu/pool/main/i/icu/libicu72_72.1-3ubuntu3_amd64.deb\r\n$ sudo dpkg -i libicu72_72.1-3ubuntu3_amd64.deb\r\n$  wget https://github.com/PowerShell/PowerShell/releases/download/v7.4.3/powershell_7.4.3-1.deb_amd64.deb\r\n$ sudo dpkg -i powershell_7.4.3-1.deb_amd64.deb\r\n$ pwsh**\r\nFinal Output:\r\nPowerShell 7.4.3\r\nPS /home/<username>/<folderNameWhereYouRan the command>\r\nThese commands will install Pwsh 7.4.3. Similar process can be followed to install 7.4.2.\r\nThe main trick is installing the libicu72 package from the Ubuntu package website because Microsoft is still using the old libicu72. So until Microsoft Updates Libicu on their end, it will always throw an error: So this workaround can be used for now \r\n",
+  "created_at": "2024-06-29T03:35:20Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2616323527",
+  "plus1": 6,
+  "counts": {
+   "+1": 6,
+   "rocket": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2616323527",
+  "in_corpus": true,
+  "issue_number": 24435,
+  "issue_title": "7.5.0-preview.5 Crashes on start",
+  "author": "jckenny",
+  "author_association": "NONE",
+  "body": "I've seen the issue with SentinelOne (S1) agent v24.1.4.257 on Windows 11. Upgrading to S1 agent version 24.1.5.277 seems to fix the issue. It doesn't look like a re-install of PowerShell v7.5.0 is needed. Just upgrade S1, close and reopen PowerShell.",
+  "created_at": "2025-01-27T16:41:33Z",
+  "kb_records": [
+   "PS-24435-2"
+  ]
+ },
+ {
+  "comment_id": "2652069711",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2652069711",
+  "in_corpus": true,
+  "issue_number": 24435,
+  "issue_title": "7.5.0-preview.5 Crashes on start",
+  "author": "hafenmaiere",
+  "author_association": "NONE",
+  "body": "I would also add to @shuneycutt22 instructions to pin the install so it doesn't accidentally get upgraded if/when you run \n`winget upgrade --all`\n\n```bash\nwinget pin add Microsoft.PowerShell\n```",
+  "created_at": "2025-02-11T21:07:16Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "3013417624",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-3013417624",
+  "in_corpus": true,
+  "issue_number": 24749,
+  "issue_title": "Out-GridView's text search doesn't work, and pressing enter in the text box closes it. `-PassThru` makes the shell hang",
+  "author": "yllekz",
+  "author_association": "NONE",
+  "body": "Please reopen this. It was not fixed.",
+  "created_at": "2025-06-27T15:12:20Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2621164963",
+  "plus1": 6,
+  "counts": {
+   "heart": 8,
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2621164963",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "Marc013",
+  "author_association": "NONE",
+  "body": "After updating the SentinelOne agent to version `24.1.5.277` the issue was solved.",
+  "created_at": "2025-01-29T09:53:58Z",
+  "kb_records": [
+   "PS-24878-1",
+   "PS-24878-2"
+  ]
+ },
+ {
+  "comment_id": "2716886443",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2716886443",
+  "in_corpus": true,
+  "issue_number": 24878,
+  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+  "author": "OddMathisenNOV",
+  "author_association": "NONE",
+  "body": "Interestingly, running `pwsh -NonInteractive` does not cause the issue.",
+  "created_at": "2025-03-12T07:30:25Z",
+  "kb_records": [
+   "PS-24878-2"
+  ]
+ },
+ {
+  "comment_id": "2896024978",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/25574#issuecomment-2896024978",
+  "in_corpus": true,
+  "issue_number": 25574,
+  "issue_title": "Common `-Splat` parameter",
+  "author": "MartinGC94",
+  "author_association": "CONTRIBUTOR",
+  "body": "My only 2 concerns are:  \n1: Normal functions/scripts don't get common parameters, so if I define a function like this: `function MyFunction ($Test){}` I won't be able to use this new splat parameter.  \n2: It's weird to add a new common parameter that interacts slightly differently with existing systems (splatting) than every other parameter.\n\nThe obvious solution to 1 would be to just add the common parameter regardless if it's a basic or advanced function, but that would be yet another example of the odd inconsistency mentioned in the second problem.\n\nThat's why I'd personally prefer to see a new syntax like: `ls -@{X=\"Y\"}` or `ls @@{X=\"Y\"}` rather than a new common parameter.",
+  "created_at": "2025-05-20T23:06:14Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "3200879279",
+  "plus1": 6,
+  "counts": {
+   "+1": 6
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3200879279",
+  "in_corpus": true,
+  "issue_number": 25865,
+  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
+  "author": "Steffen70",
+  "author_association": "NONE",
+  "body": "I was able to install Powershell 7.5.1 on Debian 13 (Trixie) by using the Debian 12 (bookworm) Microsoft repository along with a dummy `libicu74` package created with `equivs`. The dummy package satisfies the Powershell dependency on `libicu74`, allowing installation while using the actual `libicu76` library provided by Debian 13.\n\nThe dummy package control file looks like this:\n\n```\nSection: misc\nPriority: optional\nStandards-Version: 4.1.4\n\nPackage: libicu74\nVersion: 74\nProvides: libicu74\nArchitecture: all\nDescription: Dummy libicu74 package to satisfy Powershell dependency on Debian 13 (libicu76)\n This is a dummy package that provides no files.  \n It exists only to satisfy the Powershell package dependency on libicu74,\n allowing installation on Debian 13 which uses libicu76.\n```\n\nAfter installing this dummy package, installing Powershell via `apt` from the bookworm repo works flawlessly on Debian 13.\n\nThis is a useful workaround until an updated Powershell package supporting `libicu76` is officially released.",
+  "created_at": "2025-08-19T13:57:09Z",
+  "kb_records": [
+   "PS-25865-2"
+  ]
+ },
+ {
+  "comment_id": "3225782839",
+  "plus1": 6,
+  "counts": {
+   "+1": 6,
+   "laugh": 1,
+   "hooray": 1,
+   "heart": 1,
+   "rocket": 1,
+   "eyes": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3225782839",
+  "in_corpus": true,
+  "issue_number": 25865,
+  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
+  "author": "scibotaru",
+  "author_association": "NONE",
+  "body": "Works with an older version of libicu74. \n\n```bash\nwget https://github.com/berkley4/icu-74-debian/releases/download/74.2-2/libicu74_74.2-2_amd64.deb\ndpkg --install ./libicu74_74.2-2_amd64.deb\nrm ./libicu74_74.2-2_amd64.deb\n\n# Download and Install PowerShell\nwget https://github.com/PowerShell/PowerShell/releases/download/v7.5.2/powershell_7.5.2-1.deb_amd64.deb\ndpkg --install ./powershell_7.5.2-1.deb_amd64.deb\nrm ./powershell_7.5.2-1.deb_amd64.deb\n```\nHave fun with PowerShell on Trixie!\n",
+  "created_at": "2025-08-26T21:25:19Z",
+  "kb_records": [
+   "PS-25865-4"
+  ]
+ },
+ {
+  "comment_id": "303424313",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-303424313",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "majkinetor",
+  "author_association": "NONE",
+  "body": "Because that is not the typical workflow. You don't 'sudo' and live there forever, you sudo specific commands and live in non-sudo world. There is no quick way to do so in Windows and powershell itself is terribly slow to start, especially with few profile elements included.\r\n\r\nIn a typical every day session I sudo 20 times specific commands, other run unprivileged. That is the whole point of sudo, to rise privilege only when necessary and it might be necessary quite often. \r\n\r\nMy workflow was, run command, it complains about privilege, I `sudo -L` which wil execute last command again with privilege. Since posh is so slow to start, I just fire up admin shell and live in it constantly, clearly not a good idea. ",
+  "created_at": "2017-05-23T14:54:59Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "308082051",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-308082051",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "pldmgg",
+  "author_association": "NONE",
+  "body": "@dragonwolf83 This is a common concern. I actually put forth my whole argument that it's okay in this specific situation in this thread:\r\n\r\nhttps://www.reddit.com/r/PowerShell/comments/6c778m/startsudosession_sudo_for_powershell_written_in/dhsretm/\r\n\r\nBut, to summarize, I think it's okay here because:\r\n\r\n- It's connecting to the localhost (not remote)\r\n\r\n- Since Windows 8.1 / Server 2012R2, CredSSP no longer sends passwords in clear text\r\n\r\n- Remote Desktop Protocol is still vulnerable to pass-the-hash attacks, just like CredSSP, so if you're worried about that for CredSSP you should also be worried about that for RDP. (Of course, there is RDP Restricted Admin mode or the new \"Credential Guard\")\r\n\r\nP.S. This article has become my goto reference for PowerShell Security (and it's where I learned about Credential Guard).. I *highly* recommend it.\r\n\r\nhttps://blogs.msdn.microsoft.com/daviddasneves/2017/05/25/powershell-security-at-enterprise-customers",
+  "created_at": "2017-06-13T11:03:40Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "318713589",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-318713589",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "SteveL-MSFT",
+  "author_association": "MEMBER",
+  "body": "Based on @PowerShell/powershell-committee discussion, this is not required for 6.0.0 and recommendation is to invest in a `Invoke-AsUser` type cmdlet",
+  "created_at": "2017-07-28T17:23:42Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "448815018",
+  "plus1": 5,
+  "counts": {
+   "+1": 5,
+   "-1": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-448815018",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "SteveL-MSFT",
+  "author_association": "MEMBER",
+  "body": "I think it's fine to defer Windows support as Windows users are probably accustomed to opening an elevated PowerShell session today while Linux users expect to run as non-root and sudo as needed.  We just want to make sure any design doesn't preclude future Windows support.  I would also probably focus on simply enabling sudo for root rather than any arbitrary user to simplify it and I believe this is 90+% of the usage.\r\n",
+  "created_at": "2018-12-20T01:00:42Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "500978138",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/3232#issuecomment-500978138",
+  "in_corpus": true,
+  "issue_number": 3232,
+  "issue_title": "Support sudo <PowerShell cmdlet>",
+  "author": "parkovski",
+  "author_association": "NONE",
+  "body": "> Why would terminal app be a better place to discuss sudo, given that its only yet another frontend to the CLI world ? By the same logic you could file a ticket at ConEmu repository.\r\n\r\nBecause that repo is not just \"a terminal app\"; the team that runs it basically owns the text-mode parts of Windows and has already said they're interested in implementing sudo when they can find the time. On the other hand, nobody from the PowerShell team nor ConEmu has offered.\r\n\r\nThe reason why I think Windows sudo is out of scope here is that we've already determined that doing it right is a pretty big amount of work and is orthogonal to PowerShell itself. PowerShell can use it when it exists, but it's really an independent component from any particular shell.\r\n\r\nOn the other hand, PowerShell being able to run cmdlets through a sudo binary, regardless of platform or how that binary actually works, is totally a thing that has to be a part of PowerShell, which belongs right here.\r\n\r\n> I as a CLI user couldn't care less if sudo is full blown linux sudo using suders file or some windows alike. Sudo is just an interface to elevation features of the OS. Such an interface could be made to work near identically regardless the 'backend'.\r\n\r\nYep, it absolutely should. It's just that sudo doesn't exist yet on Windows, is gonna take a lot of work, and is probably not gonna be written by the PowerShell team. When such a thing exists, let's hope PowerShell implements this in a way where it'll just work on Windows too.\r\n\r\nAnyways, I'm gonna defer further comments until we get an official response here because this issue is going in all sorts of different directions.",
+  "created_at": "2019-06-11T18:59:08Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "548385035",
+  "plus1": 5,
+  "counts": {
+   "+1": 5,
+   "heart": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5974#issuecomment-548385035",
+  "in_corpus": true,
+  "issue_number": 5974,
+  "issue_title": "Piping Text To An External Program Appends A Trailing Newline",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "@wclear: \r\n\r\nThis issue is about the inability to send a string as-is TO an external program, without having PowerShell append a trailing newline.\r\n\r\nIn the opposite direction, FROM an external program, as in your example, you usually have the _opposite_ problem: because PowerShell automatically splits output from external programs into an _array of lines_, you can't tell the difference between a given external program sending you just `\"foo\"` or sending ``\"foo`n\"`` (trailing newline).\r\n\r\n(In other words: strings come \"pre-trimmed\" with respect to trailing newlines, and the `.Trim()` call in your command shouldn't be necessary - unless you need to trim trailing _spaces and tabs_.)\r\n\r\nSo we'd need both `Out-Native` and \"`In-Native`\" commands (in the latter case, a solution probably requires intervention at the engine level) to address these scenarios.\r\n\r\nThe raw native-exe-to-native-exe piping or native-exe-to-file-redirection (#1908) isn't implemented yet either.\r\n\r\nI don't know what the right solution is, but, as of PowerShell Core 7.0.0-preview.5, PowerShell and external (native) executables are separate worlds that can only communicate with one another if they \"speak text\" and always assume that trailing newlines are _incidental_ to the data.\r\n\r\nNeither receiving nor sending raw data (bytes) is supported, nor is redirecting an external program's output as-is to a file.\r\n\r\n\r\n\r\n",
+  "created_at": "2019-10-31T13:51:33Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "686912154",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5974#issuecomment-686912154",
+  "in_corpus": true,
+  "issue_number": 5974,
+  "issue_title": "Piping Text To An External Program Appends A Trailing Newline",
+  "author": "petervandivier",
+  "author_association": "NONE",
+  "body": "I'm not sure if this adds anything to the conversation, but as a matter of reference:\r\n\r\n```powershell\r\n$foo = \"foo\"\r\n$foon = \"foo`n\"\r\n\r\n@(\r\n    '\"foo\" | xxd'\r\n    '(\"foo\" | Format-Hex).HexBytes'\r\n    '(Format-Hex -InputObject \"foo\").HexBytes'\r\n    '$foo | xxd'\r\n    '($foo | Format-Hex).HexBytes'\r\n    '\"foo`n\" | xxd'\r\n    '$foon | xxd'\r\n    '($foon | Format-Hex).HexBytes'\r\n) | % {\r\n    [PSCustomObject]@{\r\n        Command = $_\r\n        Output = iex $_\r\n    }\r\n}\r\n```\r\n\r\nBelow results are PS 7.0.3 on Darwin 19.6.0. \r\n\r\n```\r\nCommand                                  Output\r\n-------                                  ------\r\n\"foo\" | xxd                              00000000: 666f 6f0a                                foo.\r\n(\"foo\" | Format-Hex).HexBytes            66 6F 6F\r\n(Format-Hex -InputObject \"foo\").HexBytes 66 6F 6F\r\n$foo | xxd                               00000000: 666f 6f0a                                foo.\r\n($foo | Format-Hex).HexBytes             66 6F 6F\r\n\"foo`n\" | xxd                            00000000: 666f 6f0a 0a                             foo..\r\n$foon | xxd                              00000000: 666f 6f0a 0a                             foo..\r\n($foon | Format-Hex).HexBytes            66 6F 6F 0A\r\n```\r\n\r\nThis tripped me up a bit even after I thought I knew what was going on. Notably a string ending in a newline still gets a newline appended. I had previously assumed the trailing newline got appended only when missing.\r\n\r\n",
+  "created_at": "2020-09-04T05:14:34Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1825188284",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/5974#issuecomment-1825188284",
+  "in_corpus": true,
+  "issue_number": 5974,
+  "issue_title": "Piping Text To An External Program Appends A Trailing Newline",
+  "author": "Hashbrown777",
+  "author_association": "NONE",
+  "body": "Closed \"as completed\". Is this all just a metric game? At the very least make it `not-planned` if you're unable to do a custom reason such as \"Inactive\" (not to mention peter's comment literally making it active again days before the auto-close..)",
+  "created_at": "2023-11-24T06:05:42Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "455794650",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/6724#issuecomment-455794650",
+  "in_corpus": true,
+  "issue_number": 6724,
+  "issue_title": "Make using NuGet packages installed with Install-Package easier to use - make Add-Type support NuGet packages",
+  "author": "jptillman",
+  "author_association": "NONE",
+  "body": "Since this has been sitting on the back-burner for 7 months now with no comments or assignment, I'll ask the obvious:  has anyone found a workaround solution that doesn't require waiting for this feature to be implemented?",
+  "created_at": "2019-01-19T16:33:10Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "713896777",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/6724#issuecomment-713896777",
+  "in_corpus": true,
+  "issue_number": 6724,
+  "issue_title": "Make using NuGet packages installed with Install-Package easier to use - make Add-Type support NuGet packages",
+  "author": "aolszowka",
+  "author_association": "NONE",
+  "body": "Is this on the roadmap for the PowerShell team at anytime?\r\n\r\nThe need to load in NuGet Packages (in this case the one that seems to keep coming up is the SMO Tooling, in addition to this thread here is another one https://github.com/dotnet/SqlClient/issues/623) seems to be a pretty common scenario for a lot of developers.\r\n\r\nThe current work arounds (provided by @MartinHBA and @mklement0 in #11860) aren't super great. Massive kudos to you two though because you show up in many of these threads! Here's another public blog post that tries to work around the issue as well http://www.maxtblog.com/2020/03/streamlining-sql-server-management-objects-smo-in-powershell-7-revised/. While we appreciate that it is a way to move forward they all basically boil down to:\r\n\r\n1. Copying the Appropriate DLL's out of the various referenced NuGet Packages (or creatively referencing them from their NuGet locations)\r\n2. Performing an `Add-Type` for each of the dependency assemblies\r\n\r\nThis is a bit of a pain, especially because the `Microsoft.Data.SqlClient.SNI.runtime` package ships a native binary that will require you to determine if you're going to run x64 vs x86 and then have the native assembly sitting next to the managed assembly. This makes automating this in any type of pipeline wherein you do not have full control over the machine difficult.\r\n\r\nThe path of least resistance in these cases has been to build a \"dummy\" binary that pulls in all of the NuGet Packages into a single output and then commit this into version control. This completely subverts the powerful tooling that NuGet was supposed to provide to us to keep our repositories free from binaries.\r\n\r\n\n\n<blockquote><div><strong><a href=\"http://www.maxtblog.com/2020/03/streamlining-sql-server-management-objects-smo-in-powershell-7-revised/\">Streamlining SQL Server Management Objects (SMO) In PowerShell 7 (Revised) – Max Trinidad – The PowerShell Front</a></strong></div></blockquote>",
+  "created_at": "2020-10-21T21:48:35Z",
+  "kb_records": [
+   "PS-6724-2"
+  ]
+ },
+ {
+  "comment_id": "598080704",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-598080704",
+  "in_corpus": true,
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "author": "iSazonov",
+  "author_association": "COLLABORATOR",
+  "body": "Since Windows 7 EOL and community are migrating to Windows 10 it seems a time to switch a console default to UTF8 on WIndows.\r\n\r\n/cc @SteveL-MSFT ",
+  "created_at": "2020-03-12T09:08:48Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1769116922",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-1769116922",
+  "in_corpus": true,
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "Good point, @gerardog: \r\n\r\nIf PowerShell is called _from another shell_, or more generally, from an _existing console window_, it wouldn't be appropriate to change the console window's code page _without also restoring it on exit_.\r\n\r\n> either should be a system-wide setting\r\n\r\nThe system-wide change to UTF-8, as discussed in detail [above](https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-640243647), doesn't require any changes, and is already an option - but it has far-reaching consequences that may not work for everyone. Notably, both the OEM _and_ the ANSI code page are then set to `65001` (UTF-8), which would break _Windows PowerShell_ source code that uses BOM-less ANSI-encoded files containing non-ASCII characters.\r\n\r\n> a setting in WindowsTerminal / ConHost.\r\n\r\nThat is an option - but a very cumbersome one: for ConHost you'd have to do it on a per-window-title basis, via the registry, individual shortcut files and Windows Terminal profiles would have to be modified with startup commands.\r\n\r\nThe point is that PowerShell _internally_ defaults to UTF-8, and externally it already defaults to UTF-8 when _sending (piping) data_, but not when _receiving it_, which makes for an awkward asymmetry.\r\n\r\nIn order to make _external programs_ use UTF-8 too, it _must_ set the console code page(s) - the latter are what well-behaved CLIs consult in order to decide what character encoding to use.\r\n\r\n---\r\n\r\nA simple solution - both conceptually simple and easy to document - would be to make PowerShell switch to UTF-8 (including changing the console code page)  _if and only if_:\r\n\r\n* it _owns the console window_ at hand (implying that it has no console-application parent process, such as a `cmd.exe` session / batch file)\r\n\r\n* if an _interactive_ session is being entered (even from another shell / console application), in which case it should restore the original code page on exiting.\r\n\r\nConversely, that means that  non-interactive _CLI_ calls (via `-Command` (`-c`) or `-File` (`-f`) from _existing console windows_ would continue to honor the current console window's code page(s).\r\n",
+  "created_at": "2023-10-18T18:39:52Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1903342330",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-1903342330",
+  "in_corpus": true,
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "author": "Demonese",
+  "author_association": "NONE",
+  "body": "> ```powershell\r\n> [console]::InputEncoding = [console]::OutputEncoding = New-Object System.Text.UTF8Encoding\r\n> ```\r\n\r\nOh MY GOD, thanks for your solution! I have been troubled by this issue for a long time, even though I have switched the code page to UTF-8 (65001). I also tried [`$PSDefaultParameterValues['*:Encoding'] = 'utf8'`](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-7.4), but it didn't work.\r\n\r\nJava sources:\r\n\r\n```java\r\nSystem.out.println(\"\"\"\r\n        Hello world!\r\n        你好，世界！\r\n        こんにちは世界！\r\n        안녕 세상!\r\n        \"\"\".stripTrailing());\r\nSystem.out.println(\"System.out.charset(): \" + System.out.charset());\r\nSystem.out.println(\"properties:\");\r\nSystem.getProperties().forEach((k, v) -> {\r\n    if (k instanceof String ks && ks.contains(\"encod\")) {\r\n        System.out.printf(\"  %s = %s%n\", k, v);\r\n    }\r\n});\r\n```\r\n\r\nBefore:\r\n\r\n```\r\nPS D:\\Project\\java-encoding\\target> chcp 65001\r\nActive code page: 65001\r\nPS D:\\Project\\java-encoding\\target> java -jar java-encoding-1.0-SNAPSHOT-jar-with-dependencies.jar\r\nHello world!\r\n浣犲ソ锛屼笘鐣岋紒\r\n銇撱倱銇仭銇笘鐣岋紒\r\n鞎堧厱 靹胳儊!\r\nSystem.out.charset(): UTF-8\r\nproperties:\r\n  sun.jnu.encoding = GBK\r\n  stdout.encoding = UTF-8\r\n  file.encoding = UTF-8\r\n  native.encoding = GBK\r\n  stderr.encoding = UTF-8\r\n  sun.io.unicode.encoding = UnicodeLittle\r\n```\r\n\r\nAfter:\r\n\r\n```\r\nPS D:\\Project\\java-encoding\\target> chcp 65001\r\nActive code page: 65001\r\nPS D:\\Project\\java-encoding\\target> [console]::InputEncoding = [console]::OutputEncoding = New-Object System.Text.UTF8Encoding\r\nPS D:\\Project\\java-encoding\\target> java -jar java-encoding-1.0-SNAPSHOT-jar-with-dependencies.jar                            \r\nHello world!\r\n你好，世界！\r\nこんにちは世界！\r\n안녕 세상!\r\nSystem.out.charset(): UTF-8\r\nproperties:\r\n  sun.jnu.encoding = GBK\r\n  stdout.encoding = UTF-8\r\n  file.encoding = UTF-8\r\n  native.encoding = GBK\r\n  stderr.encoding = UTF-8\r\n  sun.io.unicode.encoding = UnicodeLittle\r\n```\r\n\r\nI strongly recommend providing the official UTF-8 configuration guide on the Windows platform. Otherwise, many developers will not be able to easily obtain the correct answer through Google/Bing/ChatGPT...",
+  "created_at": "2024-01-22T06:27:14Z",
+  "kb_records": [
+   "PS-7233-3"
+  ]
+ },
+ {
+  "comment_id": "477886787",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/7292#issuecomment-477886787",
+  "in_corpus": true,
+  "issue_number": 7292,
+  "issue_title": "Task Scheduler CIM Issues",
+  "author": "danielboth",
+  "author_association": "NONE",
+  "body": "Having the same issue with the Monthly and MonthlyDOW trigger types. Additionally, it is also not possible to create a task using one of these schedule types in PowerShell. ",
+  "created_at": "2019-03-29T06:40:23Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "471327888",
+  "plus1": 5,
+  "counts": {
+   "heart": 2,
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/9089#issuecomment-471327888",
+  "in_corpus": true,
+  "issue_number": 9089,
+  "issue_title": "Feature Request: What if $PSScriptRoot returned $PWD when used interactively?",
+  "author": "rkeithhill",
+  "author_association": "COLLABORATOR",
+  "body": "We've also seen people have issues with this in VSCode with the PowerShell extension.  This crops up when you select script that refers to $PSScriptRoot and press <kbd>F8</kbd> to run the selected script in the console. In this case, the extensions \"knows\" the path for the script.  If we could just **set** the $PSScriptRoot variable in the global session, then <kbd>F8</kbd> would work better for folks.  ",
+  "created_at": "2019-03-10T17:49:56Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1776792206",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/9701#issuecomment-1776792206",
+  "in_corpus": true,
+  "issue_number": 9701,
+  "issue_title": "Make methods in custom classes support optional parameters",
+  "author": "ALiwoto",
+  "author_association": "NONE",
+  "body": "Any update on this?",
+  "created_at": "2023-10-24T08:51:51Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "658574520",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-658574520",
+  "in_corpus": true,
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "author": "jshealth",
+  "author_association": "NONE",
+  "body": "My 2 cents. I always prefer a pkg to having to install something else (Homebrew) before installing what you want. I don't have Homebrew installed. You may end up installing a whole slew of dependencies you didn't need or want.",
+  "created_at": "2020-07-15T06:33:26Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "856277681",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-856277681",
+  "in_corpus": true,
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "author": "christopherdwelton",
+  "author_association": "NONE",
+  "body": "> I'd recommend installing via our homebrew formulas, so you get the correct steps not to be blocked:\r\n> https://github.com/PowerShell/Homebrew-Tap\r\n> \r\n> Short of that, the instructions to unblock a file, `tar.gz` or `pkg` are [here](https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-595924524)\r\n> \r\nI confirmed that  `sudo xattr -rd com.apple.quarantine powershell-7.1.3-osx-x64.pkg` prior to running the install works in 10.15.7. We are trying to avoid using homebrew, as we have multiple workstations and would like to verifiably have the same software always running on each. Thank you for the help.\n\n<blockquote><img src=\"https://opengraph.githubassets.com/d52e0ddc1aa00e4c11b7e92484100c6279482613649d58f666b9ec0f9ce67a8f/PowerShell/Homebrew-Tap\" width=\"48\" align=\"right\"><div><img src=\"https://github.githubassets.com/favicons/favicon.svg\" height=\"14\"> GitHub</div><div><strong><a href=\"https://github.com/PowerShell/Homebrew-Tap\">PowerShell/Homebrew-Tap</a></strong></div><div>Contribute to PowerShell/Homebrew-Tap development by creating an account on GitHub.</div></blockquote>",
+  "created_at": "2021-06-07T21:31:43Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "549489635",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-549489635",
+  "in_corpus": true,
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "author": "JasonFossen",
+  "author_association": "NONE",
+  "body": "Thanks for the quick response.\r\n\r\nHowever, setting POWERSHELL_UPDATECHECK to \"Off\" as a system environment variable does not decrease the startup time of pwsh, it's still about 8 seconds.  Disabling the VM's network interface reduces launch time to less than 1 second.  Is it a different setting?  Am I reading the RFC correctly? \r\n\r\n(Regarding telemetry on non-beta products: if it's opt-in, it's feedback; if it's out-out, it's spying.  But this isn't the place for another debate on the issue, I'm only interested here in the startup delay.)",
+  "created_at": "2019-11-04T18:38:10Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "763228730",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/14633#issuecomment-763228730",
+  "in_corpus": true,
+  "issue_number": 14633,
+  "issue_title": "Introduce concise syntax for subproperty expansion via Select-Object ",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "I like the idea, which, in essence, was previously proposed in #6509.\r\n\r\nThe proposal there was flawed in that it suggested an _unconditional_  reinterpretation of `foo.bar` as a property _path_ rather than as a property whose literal _name_ is `foo.bar`, which would amount to a potentially unacceptable breaking change.\r\n\r\nGiven that we at least want to preserve a _choice_ as to how to interpret an argument such as `foo.bar`:\r\n\r\nWe do not want to limit the option to specify a path to just extracting a property _value_ via `-ExpandProperty`, we want to retain the option to attach a _property as a whole_  to a `[pscustomobject]` output object, as happens by default (possibly implied `-Property`).\r\n\r\nTherefore, I see two options:\r\n\r\n* We could introduce a _switch_ such as `-ByNamePath` (name negotiable) to indicate that the name argument(s) passed to `-Property` or `-ExpandProperty` should be interpreted as a property _path(s)_.\r\n\r\n* Preferably, we could consider a [Bucket 3: Unlikely Grey Area](https://github.com/PowerShell/PowerShell/blob/master/docs/dev-process/breaking-change-contract.md#bucket-3-unlikely-grey-area) change and, conversely, consider a `-ByVerbatimName` switch (name negotiable) to indicate that the arguments should be interpreted as  verbatim property _name(s)_ rather than as path(s) by default.\r\n\r\n  * The alternative is to do without a switch and instead require use of a calculated property / script block for names that contain `.` \r\n  * The appeal of this approach is that this wouldn't require _also_ adding a switch parameter to _other_ cmdlets that too accept property names / expressions, such as `Sort-Object`,  `Group-Object`, and `Compare-Object`.\r\n\r\n\r\n \r\n",
+  "created_at": "2021-01-20T00:04:48Z",
+  "kb_records": [
+   "PS-14633-2"
+  ]
+ },
+ {
+  "comment_id": "1271953227",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/14633#issuecomment-1271953227",
+  "in_corpus": true,
+  "issue_number": 14633,
+  "issue_title": "Introduce concise syntax for subproperty expansion via Select-Object ",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "@akhansari, that works for a _single_ property _value_; if you're looking to extract _multiple_ properties - hosted in a `[pscustomobject]` instance - the workaround gets verbose and cumbersome; e.g.:\r\n\r\n```powershell\r\n$query | \r\n    ConvertFrom-Json | \r\n    % {\r\n      [pscustomobject] @{ \r\n        nodes = $_.data.organization.sponsorshipsAsMaintainer.nodes \r\n        foo = $_.data.organization.foo\r\n      }\r\n    }\r\n```\r\n\r\nThe [calculated property](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_Calculated_Properties) approach, as shown in the initial post, is similarly noisy.\r\n\r\nIf this proposal gets implemented, the above would simplify to:\r\n\r\n```powershell\r\n# WISHFUL THINKING\r\n$query | \r\n    ConvertFrom-Json | \r\n    Select-Object -ByNamePath data.organization.sponsorshipsAsMaintainer.nodes, data.organization.foo\r\n```\r\n    \r\n",
+  "created_at": "2022-10-07T18:42:07Z",
+  "kb_records": [
+   "PS-14633-1"
+  ]
+ },
+ {
+  "comment_id": "1023216874",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/16812#issuecomment-1023216874",
+  "in_corpus": true,
+  "issue_number": 16812,
+  "issue_title": "Get-ItemPropertyValue should have an option to not expand REG_EXPAND_SZ value when reading registry",
+  "author": "SeeminglyScience",
+  "author_association": "CONTRIBUTOR",
+  "body": "> The example given is not a good one because `path` is a string not an expanded string. `Temp` works better.\r\n\r\nThat's actually part of the problem. `PATH` *can* be expandable, but the .NET API for environment variables doesn't give you the option to not expand. So any .NET based installer that adds an entry to path more than likely forces it to `REG_SZ`. This thread has more info dotnet/runtime#1442",
+  "created_at": "2022-01-27T13:34:55Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1063702764",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/16976#issuecomment-1063702764",
+  "in_corpus": true,
+  "issue_number": 16976,
+  "issue_title": "Allow obtaining original string value from ConvertFrom-Json returned DateTime",
+  "author": "jborean93",
+  "author_association": "COLLABORATOR",
+  "body": "This is definitely possible to do without a breaking change. You can have an opt in parameter like `-DateTimeFormat None|DateTime|DateTimeOffset` that controls the [DateParseHandling](https://www.newtonsoft.com/json/help/html/P_Newtonsoft_Json_JsonSerializerSettings_DateParseHandling.htm) property in Newtonsoft. The default can be `DateTime` to preserve backwards compatibility if that is desired.\r\n\r\nPowerShell already https://github.com/PowerShell/PowerShell/blob/7dc4587014bfa22919c933607bf564f0ba53db2e/src/Microsoft.PowerShell.Commands.Utility/commands/utility/WebCmdlet/JsonObject.cs#L181-L187 passes in a settings class so it shouldn't be that hard to add. The only concern I would have is that it would tie `ConvertFrom-Json` more closely to `Newtonsoft` making it harder to potentially migrate to another JSON library in the future (if that's ever going to happen).\r\n\r\nThe current `DateTime` handling is a bit subpar because it always gives you a local kind `DateTime` object where you can loose information about the value like what TZ it was in. For example my local offset is +10:00 and this is what I see\r\n\r\n```powershell\r\n$json = '\"2022-03-09T09:11:04.25463+05:00\"'\r\n$converted = ConvertFrom-Json $json\r\n\r\n$converted\r\n\r\n# Wednesday, 9 March 2022 2:11:04 pm\r\n\r\n$converted.Kind\r\n# Local\r\n```\r\n\r\nI have no way to know with this deserialized value that the raw string had a `+05:00` offset, I just know what the value is in UTC and local time.",
+  "created_at": "2022-03-10T06:16:28Z",
+  "kb_records": [
+   "PS-16976-1"
+  ]
+ },
+ {
+  "comment_id": "1576917691",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19742#issuecomment-1576917691",
+  "in_corpus": true,
+  "issue_number": 19742,
+  "issue_title": "PowerShell ships ThreadJob not Microsoft.PowerShell.ThreadJob",
+  "author": "ThomasNieto",
+  "author_association": "CONTRIBUTOR",
+  "body": "This is the correct place for my issue as the configuration to ship ThreadJob in PowerShell is in this repository. You'll want to move your [ThreadJob](https://github.com/PowerShell/ThreadJob/issues) specific questions to that repository.",
+  "created_at": "2023-06-05T14:30:46Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2356848987",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2356848987",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "rafaelantony",
+  "author_association": "NONE",
+  "body": "@theJasonHelmick, please take a look at @masterflitzer and @kallisti5 comments above.\nWe still need an apt repository for Debian 12!\nSo, please, keep it open.",
+  "created_at": "2024-09-17T20:21:44Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2367569145",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/19889#issuecomment-2367569145",
+  "in_corpus": true,
+  "issue_number": 19889,
+  "issue_title": "[DSR] - Debian 12 x64",
+  "author": "masterflitzer",
+  "author_association": "NONE",
+  "body": "opened one over here: #24334 ",
+  "created_at": "2024-09-23T08:41:04Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1927987469",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20031#issuecomment-1927987469",
+  "in_corpus": true,
+  "issue_number": 20031,
+  "issue_title": "Powershell does not expand '~' for external programs",
+  "author": "rkeithhill",
+  "author_association": "COLLABORATOR",
+  "body": "The Engine WG reviewed this issue today.  As @mklement0 notes above, the original `PSNativePathResolution` experimental feature, which implemented `~` expansion for native apps on WIndows, had a number of issues that resulted in it being removed.  Good news is that there is a [PR ](https://github.com/PowerShell/PowerShell/pull/20402) to bring back this support on Windows (`~` expansion for native apps is already available on Linux and macOS).  ",
+  "created_at": "2024-02-05T19:55:28Z",
+  "kb_records": [
+   "PS-20031-1"
+  ]
+ },
+ {
+  "comment_id": "1828361009",
+  "plus1": 5,
+  "counts": {
+   "+1": 5,
+   "-1": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20693#issuecomment-1828361009",
+  "in_corpus": true,
+  "issue_number": 20693,
+  "issue_title": "Meta issue: microsoft-github-policy-service[bot] \"This issue has not had any activity in 6 months\"",
+  "author": "dkaszews",
+  "author_association": "CONTRIBUTOR",
+  "body": "@StevenBucher98 This only fixes the \"multiple comments\" part, not the fact that valid issues are closed because maintainers cannot be bothered to look at them. ",
+  "created_at": "2023-11-27T18:07:59Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1817967688",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20716#issuecomment-1817967688",
+  "in_corpus": true,
+  "issue_number": 20716,
+  "issue_title": "7.4.0 Start-Process with -PassThru & -RedirectStandardOutput does not return the process object completely ( properties like Exitcode )",
+  "author": "derkveenhof",
+  "author_association": "NONE",
+  "body": "Caching the Handle seems to work.\r\n\r\nThis workaround works:\r\n$Process = Start-Process Notepad -PassThru -RedirectStandardOutput c:\\temp\\sa.txt\r\n$Handle = $Process.Handle\r\n$Process.WaitForExit()\r\n$Process | Select *\r\n\r\nI left -Wait away. Cached the handle and then using the System.Diagnostics.Prccess WaitOfExit method.\r\n\r\nName                       :\r\nId                         : 56656\r\nPriorityClass              :\r\nFileVersion                :\r\nHandleCount                :\r\nWorkingSet                 :\r\nPagedMemorySize            :\r\nPrivateMemorySize          :\r\nVirtualMemorySize          :\r\nTotalProcessorTime         : 00:00:00\r\nSI                         :\r\nHandles                    :\r\nVM                         :\r\nWS                         :\r\nPM                         :\r\nNPM                        :\r\nPath                       :\r\nCommandLine                :\r\nParent                     : System.Diagnostics.Process (pwsh)\r\nCompany                    :\r\nCPU                        : 0\r\nProductVersion             :\r\nDescription                :\r\nProduct                    :\r\n__NounName                 : Process\r\nSafeHandle                 : Microsoft.Win32.SafeHandles.SafeProcessHandle\r\nHandle                     : 4760\r\nBasePriority               :\r\nExitCode                   : 0\r\nHasExited                  : True\r\nStartTime                  : 19-11-2023 21:28:02\r\nExitTime                   : 19-11-2023 21:28:03\r\nMachineName                : .\r\nMaxWorkingSet              :\r\nMinWorkingSet              :\r\nModules                    :\r\nNonpagedSystemMemorySize64 :\r\nNonpagedSystemMemorySize   :\r\nPagedMemorySize64          :\r\nPagedSystemMemorySize64    :\r\nPagedSystemMemorySize      :\r\nPeakPagedMemorySize64      :\r\nPeakPagedMemorySize        :\r\nPeakWorkingSet64           :\r\nPeakWorkingSet             :\r\nPeakVirtualMemorySize64    :\r\nPeakVirtualMemorySize      :\r\nPriorityBoostEnabled       :\r\nPrivateMemorySize64        :\r\nProcessorAffinity          :\r\nSessionId                  :\r\nStartInfo                  :\r\nThreads                    :\r\nVirtualMemorySize64        :\r\nEnableRaisingEvents        : False\r\nStandardInput              :\r\nStandardOutput             :\r\nStandardError              :\r\nWorkingSet64               :\r\nSynchronizingObject        :\r\nMainModule                 :\r\nPrivilegedProcessorTime    : 00:00:00\r\nUserProcessorTime          : 00:00:00\r\nProcessName                :\r\nMainWindowHandle           : 0\r\nMainWindowTitle            :\r\nResponding                 : True\r\nSite                       :\r\nContainer                  :\r\n",
+  "created_at": "2023-11-19T20:26:21Z",
+  "kb_records": [
+   "PS-20716-2"
+  ]
+ },
+ {
+  "comment_id": "1822504584",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822504584",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "bradwilson",
+  "author_association": "NONE",
+  "body": "I'm fine with the new behavior being the default, as long as I have a trivial way to opt out.",
+  "created_at": "2023-11-22T10:31:51Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1822843581",
+  "plus1": 5,
+  "counts": {
+   "heart": 6,
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822843581",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "Let me provide some context: \r\n\r\nOn Unix-like platforms it is the (POSIX-compatible) _shell_ (such as `bash`)  that performs tilde (`~`) expansion, _not_ the standard utilities (such as as `ls`) _themselves_; the same applies to globbing (wildcard expansion in filenames), among other such so-called [shell expansions](https://www.gnu.org/software/bash/manual/html_node/Shell-Expansions.html). You can verify this with `/bin/ls --% ~` from PowerShell.\r\n\r\n* On _Unix_-like platforms only, PowerShell _emulates_ this behavior (as well as globbing) when calling _external programs_:\r\n  * That is, it expands an _unquoted_ `~` - either in isolation of _if followed by_`/` (but not `\\`) - to the value of `$HOME`.\r\n  * As an aside: This emulation is _incomplete_:\r\n    * Syntactically:  Use of `` ` `` to escape `~` - ``/bin/echo `~``- should work like `/bin/echo '~'` and `/bin/echo \"~\"`, i.e. should _suppress_ expansion, but currently doesn't; the inverse is true for `/bin/echo ~/'foo bar'`, which _should_ expand -d due to the `~` itself being unquoted, but doesn't (if you remove the _space_, it works): #20754\r\n    * Lack of support for _other users'_ home directories: `~user1` works in POSIX-compatible shells to refer to the home directory of `user1`  (verify from PowerShell with `sh -c \"echo ~$env:USER\"`), but not in PowerShell: #12387\r\n\r\n* On _Windows_, where the native shell (`cmd.exe`) has _no_ such expansion features, PowerShell does _not_ perform them.\r\n  * Individual cross-platform utilities, especially those with a Unix heritage, may compensate for this by implementing these expansions themselves, though possibly only _globbing_.\r\n\r\n---\r\n\r\nGiven the above, I propose the following variation of @MartinGC94's proposal 1:\r\n\r\n* Revert the change _on Windows only_, i.e. go back to making `~` expand to the value of `$HOME` only _there_ - conceivably, it could even expand to _verbatim_ `$HOME`, so as to preserve the intent to express the path _abstractly_.\r\n\r\nWhile making PowerShell emulate literal `~` expansion on argument-passing to external programs on Windows also may seem appealing, there's a greater risk of breaking existing Windows-only code that never anticipated `~` as having special meaning and therefore  requiring quoting.\r\nAlso, emulating _globbing_ too is definitely not an option, as a program expecting, say, `file*.txt` _verbatim_, then receiving _multiple_ arguments (`file1.txt file2.txt ...`) could break.\r\n\r\n\r\n\r\n\r\n",
+  "created_at": "2023-11-22T14:09:05Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1843232925",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1843232925",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "Let me try another, hopefully comprehensive summary that may serve as the basis for deciding how to resolve the problem at hand:\r\n\r\n#### Context:\r\n\r\nThe problem at hand arose from an _intentional change_ with _unintentional consequences_:\r\n* #19489, in the spirit of #5350,  makes tab-completion _retain_ an argument-initial `~` in the completed argument instead of the previous behavior of instantly expanding to the literal, full path of `$HOME`.\r\n* On Windows, when calling native programs, this breaks passing tab-completed `~` paths, because the current lack of tilde expansion _during parameter binding_ on Windows passes `~` _verbatim_, resulting in native programs seeing a non-existent path.\r\n  * On _Unix_-like platforms, this tilde expansion (expanding `~` to the full, literal path of `$HOME`) _is_ performed by PowerShell, as a nod to the behavior of the platform-native POSIX-compatible shells, so the change in tab-completion behavior has no ill effects there (with the exception of #20851, but that's a separate bug).\r\n\r\n#### Solution options:\r\n\r\n* (a) Revert to the old behavior - _at least for now_ - and possibly only on Windows.\r\n\r\n* (b) Again possibly only on Windows, replace `~` with `$HOME` (only when calling native programs) to preserve the spirit of #5350 without breaking anything.\r\n\r\n   * _Update_: However, there are challenges; see [below](https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1845584411).\r\n\r\n* (c) Bring PowerShell's tilde expansion to Windows too, as @domsleee's PR #20402 attempts.\r\n\r\n  * It is currently planned as an [_experimental feature_](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_Experimental_Features), which means that not only would it take too long to become a stable feature, but isn't even guaranteed to become one.\r\n\r\n  * However, if a consensus can be reached that this change should  be made a stable feature right away, it would solve the problem at hand in a timely manner.\r\n     * This in turn depends on whether the change is deemed to fall into [bucket 3](https://github.com/PowerShell/PowerShell/blob/master/docs/dev-process/breaking-change-contract.md#bucket-3-unlikely-grey-area) - i.e. a beneficial change that is technically breaking but unlikely to affect existing code.\r\n    * The - hopefully largely hypothetical - scenarios in existing code that  would be affected by the technically breaking change are:\r\n      * Calls to external programs on Windows with arguments that are either an _unquoted_ `~` in isolation or start with _unquoted_ `~\\` or `~/` _and_ that the target program did _not_ mean to expand the `~` to the value of `$HOME` itself anyway.\r\n      * E.g., `cmd /c echo ~\\foo` currently echoes verbatim `~\\foo` but would then echo, say, verbatim `C:\\Users\\jdoe\\foo`.\r\n\r\n#### (Potentially) separate considerations and workarounds:\r\n\r\n* If the new behavior is kept (but fixed) and  _if there is a demand_, we can provide the old resolve-everything-to-literals behavior as an _opt-in_, such as via the proposed `Set-CompletionOptions` cmdlet from @MartinGC94's  PR #19518.\r\n  * A custom solution is possible via overriding the `TabExpansion2` function, as shown [in @MartinGC94's comment](https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-1822567842).\r\n\r\n",
+  "created_at": "2023-12-06T16:22:07Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2073815517",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20750#issuecomment-2073815517",
+  "in_corpus": true,
+  "issue_number": 20750,
+  "issue_title": "7.4.0 Breaking Change: Tab expansion no longer converts tildes to full paths, breaking path passing to executables on Windows",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "@bradwilson, as much as I can relate to the I'm-gonna-take-my-ball-and-go-home sentiment, the community is better served by keeping this issue open.\r\n\r\nThe fact that the issue is labeled [WG-NeedsReview](https://github.com/PowerShell/PowerShell/issues?q=is%3Aopen+label%3AWG-NeedsReview) presumably:\r\n\r\n* (a) would keep this issue open indefinitely (unless closed explicity)\r\n* and (b) at least implies that _at some point_ there'll be an official adjudication.\r\n\r\nIn short: I encourage you to reopen this issue, if only to - for now - increase its visibility to future users.\r\n\r\n",
+  "created_at": "2024-04-24T01:31:48Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "1838969496",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/20785#issuecomment-1838969496",
+  "in_corpus": true,
+  "issue_number": 20785,
+  "issue_title": "Constrained Language Audit mode breaks az.resources",
+  "author": "ChristopherGLewis",
+  "author_association": "NONE",
+  "body": "Confirmed that this is a critical error in PowerShell 7.4.0.  The Az Module is unusable and anything with [PSCustomObject] is unusable.  \r\n\r\nThis is insane that this made it through testing.  \r\n\r\n",
+  "created_at": "2023-12-04T16:09:49Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2307470532",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2307470532",
+  "in_corpus": true,
+  "issue_number": 21385,
+  "issue_title": "[DSR] - Ubuntu 24.04 x64",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "Hi @lutopastialis -- Thank you for the question.  We have been targeting the end of August, however may slip to the beginning of September.  This is not the  normal cadence for any release including Ubuntu. We have been focused on needed improvements to our release pipelines. As we finish that work, new releases will continue on our normal cadence.  As the new images are released, I will be notifying in these issues and closing them. Hopefully this will occur in the next few weeks.",
+  "created_at": "2024-08-23T16:58:40Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2405668237",
+  "plus1": 5,
+  "counts": {
+   "+1": 5,
+   "rocket": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2405668237",
+  "in_corpus": true,
+  "issue_number": 21385,
+  "issue_title": "[DSR] - Ubuntu 24.04 x64",
+  "author": "theJasonHelmick",
+  "author_association": "COLLABORATOR",
+  "body": "We have updated the build pipeline to include Ubuntu 24.04. The pipeline publishes to packages.microsoft.com when we do a new release. We have released a package for PowerShell 7.5-preview.5 at https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/p/powershell-preview/powershell-preview_7.5.0-preview.5-1.deb_amd64.deb.\n\nThe package for the stable version PowerShell will published when we build the next release, PowerShell 7.4.6.\n\n\n",
+  "created_at": "2024-10-10T17:24:49Z",
+  "kb_records": [
+   "PS-21385-2"
+  ]
+ },
+ {
+  "comment_id": "2031658738",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21406#issuecomment-2031658738",
+  "in_corpus": true,
+  "issue_number": 21406,
+  "issue_title": "How do we stop the bot from going berserk and closing of real/genuine issues?",
+  "author": "mjr4077au",
+  "author_association": "NONE",
+  "body": "I can understand it also, but coming from a service delivery background I can't have client-facing issues just closed off because it's old and doesn't look good on my list. I can only close it off after reasonable attempts have been made to contact the ticket contact, etc.\r\n\r\nI know this isn't service delivery, but a similar approach should be considered here. These raised issues could become more challenging to fix if the affected code is built upon, or even unfixable following ongoing refactoring that solidifies broken behaviour as new defined behaviour.",
+  "created_at": "2024-04-02T10:38:35Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2035321896",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21406#issuecomment-2035321896",
+  "in_corpus": true,
+  "issue_number": 21406,
+  "issue_title": "How do we stop the bot from going berserk and closing of real/genuine issues?",
+  "author": "mjr4077au",
+  "author_association": "NONE",
+  "body": "To me, it's only implied that an issue is being worked on once it's assigned to a resource or milestone, otherwise it should sit there as long as it needs. I completely get a high issue count can be daunting when it comes to prioritisation, but it's still in the 800s and that's daunting enough as it is.\r\n\r\nHaving genuine issues closed off as \"Resolution - No Activity\" doesn't state anything to indicate its validity, moreover it could indicate that the issue was closed because the author didn't respond in time to reaffirm its validity or provide a demonstrable example.\r\n\r\nAll I can see happening from this is that these issues will now never get addressed because they're off the radar, and that people are just going to necro post on their issues they've raised out of fear the bot will simply close it off.",
+  "created_at": "2024-04-03T18:35:02Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2081924078",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2081924078",
+  "in_corpus": true,
+  "issue_number": 21548,
+  "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
+  "author": "rhubarb-geek-nz",
+  "author_association": "NONE",
+  "body": "```\r\n wget https://github.com/PowerShell/PowerShell/releases/download/v7.4.2/powershell_7.4.2-1.deb_amd64.deb\r\n\r\n$ sudo dpkg -i powershell_7.4.2-1.deb_amd64.deb\r\nUnpacking powershell (7.4.2-1.deb) ...\r\ndpkg: dependency problems prevent configuration of powershell:\r\n powershell depends on libicu72 | libicu71 | libicu70 | libicu69 | libicu68 | libicu67 | libicu66 | libicu65 | libicu63 | libicu60 | libicu57 | libicu55 | libicu52; however:\r\n\r\n$ dpkg -l| grep libicu\r\nii  libicu74:amd64                     74.2-1ubuntu3                     amd64        International Components for Unicode\r\n```\r\n\r\nCurrent deb does not work on ubuntu 24.04",
+  "created_at": "2024-04-29T05:39:09Z",
+  "kb_records": [
+   "PS-21548-1"
+  ]
+ },
+ {
+  "comment_id": "2341816199",
+  "plus1": 5,
+  "counts": {
+   "+1": 5,
+   "heart": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24237#issuecomment-2341816199",
+  "in_corpus": true,
+  "issue_number": 24237,
+  "issue_title": "PowerShell-Release : --tag v7.4.5 --version 7.4.5.0 is not upgrading or installing via winget from --source winget. Note: I am on PowerShell Core 7.4.4",
+  "author": "kilasuit",
+  "author_association": "COLLABORATOR",
+  "body": "This was a fun one to dig into & I'm pretty certain I have managed to understand and I believe replicate what has been happening for @iCanHazConfetti in this issue as well as in https://github.com/PowerShell/PowerShell/issues/23970 & in https://github.com/PowerShell/PowerShell/issues/24111 \r\nThere is a possibility this behaviour may continue to happen for future releases, however, I do think that this can be avoided for others but likely needs a change in how Microsoft Update Installs the preview version and actually correctly identifies it as the preview package not the stable package.\r\n\r\n## Key points \r\n- Stable and Preview versions have been installed either via winget or other means & then crucially have not been updated by winget but most likely been updated by Microsoft Update\r\n- When Microsoft Update runs\r\n  - Preview version `7.5.1.0` gets \"upgraded\" to a newly installed Package Name of `PowerShell 7.5.2.0-x64`\r\n    - winget sees these \"upgrades\" as a `Microsoft.PowerShell` package & not `Microsoft.PowerShell.Preview` package   \r\n  - Stable version 7.4.2 gets \"upgraded  to a newly installed Package Name of `PowerShell 7.4.3.0-x64`  \r\n    - winget sees these \"upgrades\" as a `Microsoft.PowerShell` package as expected\r\n\r\n**The conflict here in what winget sees is why winget upgrade does not work**\r\n\r\nI think the only fix here for @iCanHazConfetti  is to get winget is to force a fresh install by not using `winget upgrade` here & optionally attempt to uninstall previous versions too\r\n  - stable `winget install --id Microsoft.PowerShell -s winget -v 7.4.5.0 --uninstall-previous --force`\r\n    - this should remove the lingering old version `7.3.8.0` if not then running `winget uninstall --id Microsoft.PowerShell -v 7.3.8.0`  should do it\r\n  - preview `winget install --id Microsoft.PowerShell.Preview -s winget -v 7.5.0.4 --uninstall-previous --force` \r\n\r\n\r\n## Pain points in investigating\r\n- inability to tell winget not to try manage an installed application (I am raising another issue for this in the winget repo)\r\n- metadata clashes between what winget sees re package name & upgradable versions\r\n- releases to winget are delayed from when the new release notification popup shows to users \r\n  - issue gets raised on every new release of PowerShell \r\n    - suggestion to on a [winget install of PowerShell to turn off the notification check banner](https://github.com/PowerShell/PowerShell/issues/23970#issuecomment-2187057966)\r\n  - if installed by winget then we should decide whether or not to allow microsoft update installs & if we do then it needs to be sure that winget will see the correct ID for either  - Q for @SteveL-MSFT & @denelon to dig into, I personally think that if installed via winget it's being managed by winget and not Microsoft Update but there is benefit in having fallback on Microsoft Update if a user doesn't run winget upgrade\r\n- preview releases aren't installed by Microsoft Update as `PowerShell Preview - 7.5.0.4` which is a potential bug - confirmed by downloading and installing the update package from [Microsoft Update Catalog](https://www.catalog.update.microsoft.com/)\r\n  - Example being that 7.5.0-preview2 is installed as PowerShell 7.5.2.0-x64 \r\n- missing metadata for v7.4.3 in the update catalog too \r\n![image](https://github.com/user-attachments/assets/a76ad3b3-7e61-429b-bf97-c2724737fbb2)\r\n\r\n## Notes \r\n\r\nI noticed that you have a 7.4x (stable) and 7.5x (preview) versions on your machine & an older 7.3.8 install from an image that you shared in this https://github.com/PowerShell/PowerShell/issues/24111#issuecomment-2276867052\r\nIn my testing it looks to me that both 7.3.x and 7.5.x (no matter how they'd been installed) had been updated via Microsoft Update. I noticed this as the version numbers are returned as part of the Name via `winget list --id Microsoft.PowerShell` which I have seen on a number of my machines when it is allowed to be updated by Microsoft Update. \r\n\r\nI then noticed that when you install PowerShell via winget, which I did across multiple machines & sandboxes to be sure, the name of the package returned by winget is as follows\r\n![image](https://github.com/user-attachments/assets/0c4682bb-64cf-4a52-8fc9-afa2ef50cdc6)\r\n\r\nIf you install the update package for 7.5.0-preview.2 winget will incorrectly ID it as not being the Microsoft.PowerShell.Preview package - which is a bug @SteveL-MSFT that I don't know where this needs raised to be fixed\r\n![image](https://github.com/user-attachments/assets/c3562ad4-98e3-404c-ac1d-725792a8e900)\r\n\r\n\r\n**The writeup on this would not have taken so long if I wasn't having issues with my laptop & thankfully my comments here in GitHub between reboots and shutdowns where saved & not lost**",
+  "created_at": "2024-09-10T19:10:48Z",
+  "kb_records": [
+   "PS-24237-1",
+   "PS-24237-2"
+  ]
+ },
+ {
+  "comment_id": "2464295579",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2464295579",
+  "in_corpus": true,
+  "issue_number": 24435,
+  "issue_title": "7.5.0-preview.5 Crashes on start",
+  "author": "powercode",
+  "author_association": "COLLABORATOR",
+  "body": "Looking at this with a native debugger:\r\n```\r\n0:022> k\r\n # Child-SP          RetAddr               Call Site\r\n00 00000045`cd3c8b18 00007fff`76556c5d     coreclr!isJumpRel64 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\amd64\\cgenamd64.cpp @ 395] \r\n01 00000045`cd3c8b20 00007fff`76556c27     coreclr!Precode::IsPointingTo+0x11 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\precode.h @ 494] \r\n02 00000045`cd3c8b50 00007fff`767a1bb6     coreclr!Precode::IsPointingToPrestub+0x13 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\precode.cpp @ 180] \r\n03 00000045`cd3c8b80 00007fff`767a295e     coreclr!PrepareMethodHelper+0x16 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\reflectioninvocation.cpp @ 1350] \r\n04 00000045`cd3c8bb0 00007fff`6aa61712     coreclr!ReflectionInvocation_PrepareMethod+0x1ee [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\reflectioninvocation.cpp @ 1408] \r\n05 00000045`cd3c8c50 00007fff`16a93949     System_Private_CoreLib!System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod+0x122\r\n06 00000045`cd3c8da0 00007fff`16a9a93b     SentinelDotNetCore!A.d.d+0x29\r\n07 00000045`cd3c8e10 00007fff`16a99878     SentinelDotNetCore!A.a.D+0x24b\r\n08 00000045`cd3c8f60 00007fff`16a988f7     SentinelDotNetCore!A.a.B+0x498\r\n09 00000045`cd3c9100 00007fff`76671363     SentinelDotNetCore!A.a.a+0x177\r\n0a 00000045`cd3c9180 00007fff`76548c09     coreclr!CallDescrWorkerInternal+0x83 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\amd64\\CallDescrWorkerAMD64.asm @ 74] \r\n0b 00000045`cd3c91c0 00007fff`76613adf     coreclr!MethodDescCallSite::CallTargetWorker+0x3d5 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\callhelpers.cpp @ 595] \r\n0c (Inline Function) --------`--------     coreclr!MethodDescCallSite::Call+0x1b [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\callhelpers.h @ 465] \r\n0d 00000045`cd3c9360 00007fff`76613138     coreclr!AppDomain::RaiseLoadingAssemblyEvent+0x15f [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\appdomain.cpp @ 3627] \r\n0e 00000045`cd3c94d0 00007fff`766135f9     coreclr!DomainAssembly::DeliverAsyncEvents+0x34 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\domainassembly.cpp @ 673] \r\n0f 00000045`cd3c9520 00007fff`76613225     coreclr!AppDomain::TryIncrementalLoad+0xf9 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\appdomain.cpp @ 2814] \r\n10 00000045`cd3c95e0 00007fff`76525a79     coreclr!AppDomain::LoadDomainAssembly+0xa5 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\appdomain.cpp @ 2751] \r\n11 00000045`cd3c9670 00007fff`76525822     coreclr!AppDomain::LoadDomainAssemblyInternal+0x211 [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\appdomain.cpp @ 2648] \r\n12 00000045`cd3c9780 00007fff`765c7ffe     coreclr!AppDomain::LoadDomainAssembly+0x8a [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\appdomain.cpp @ 2522] \r\n13 00000045`cd3c9a60 00007fff`76628b41     coreclr!Module::LoadAssemblyImpl+0x21e [D:\\a\\_work\\1\\s\\src\\coreclr\\vm\\ceeload.cpp @ 2428] \r\n```\r\nOn my machine, the only `SentinelDotNetCore.dll` found is this:\r\n```\r\nC:\\Program Files\\SentinelOne\\Sentinel Agent 23.4.5.337\\SentinelDotNetCore.dll\r\n```\r\n\r\nSo this is yet another case of security software that crashes legitimate apps.",
+  "created_at": "2024-11-08T10:04:16Z",
+  "kb_records": [
+   "PS-24435-1",
+   "PS-24435-3"
+  ]
+ },
+ {
+  "comment_id": "2530770885",
+  "plus1": 5,
+  "counts": {
+   "laugh": 1,
+   "+1": 5,
+   "heart": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24654#issuecomment-2530770885",
+  "in_corpus": true,
+  "issue_number": 24654,
+  "issue_title": "MIssing cmdlet \"ConvertFrom-Yaml\"",
+  "author": "Gill-Bates",
+  "author_association": "NONE",
+  "body": "@kilasuit With this reasoning, all cmdlets that contain ConvertFrom/To would have to disappear from Powershell.\r\n\r\nI plead for a built-in solution that is tested and secure.",
+  "created_at": "2024-12-10T08:21:33Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2681375826",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-2681375826",
+  "in_corpus": true,
+  "issue_number": 24749,
+  "issue_title": "Out-GridView's text search doesn't work, and pressing enter in the text box closes it. `-PassThru` makes the shell hang",
+  "author": "tsubotitsch",
+  "author_association": "NONE",
+  "body": "In the release of 7.5.0 it is even worse.\nIf you select something under \"Add criteria\" and press \"Add\", the window closes immediately without an error message.\ne.g. `Get-Process | Out-gridView`",
+  "created_at": "2025-02-25T09:50:08Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2832387164",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-2832387164",
+  "in_corpus": true,
+  "issue_number": 24749,
+  "issue_title": "Out-GridView's text search doesn't work, and pressing enter in the text box closes it. `-PassThru` makes the shell hang",
+  "author": "iSazonov",
+  "author_association": "COLLABORATOR",
+  "body": "Everyone agrees that it must be recovered. There is no one who would do this job.",
+  "created_at": "2025-04-26T16:12:35Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2625231450",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24903#issuecomment-2625231450",
+  "in_corpus": true,
+  "issue_number": 24903,
+  "issue_title": "Windows 11 Terminal error: A new release is available v7.5.0",
+  "author": "Saeverix",
+  "author_association": "NONE",
+  "body": "The real issue is that the Microsoft Store version is not updated to version 7.5.0 yet. No idea why it's a week behind.",
+  "created_at": "2025-01-30T18:12:31Z",
+  "kb_records": [
+   "PS-24903-1"
+  ]
+ },
+ {
+  "comment_id": "2634694012",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24942#issuecomment-2634694012",
+  "in_corpus": true,
+  "issue_number": 24942,
+  "issue_title": "Title: Issue with Conda Environment Activation in PowerShell 7.5.0",
+  "author": "similar-issues-ai[bot]",
+  "author_association": "NONE",
+  "body": "We've found some similar issues:\n\n\n- #24938 , similarity score: 86%\n- #24915 , similarity score: 83%\n- #24869 , similarity score: 81%\n  \n\nIf any of the above are duplicates, please consider closing this issue out and adding additional context in the original issue.\n\n> Note: You can give me feedback by 👍 or 👎 this comment.",
+  "created_at": "2025-02-04T18:00:48Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "2638032757",
+  "plus1": 5,
+  "counts": {
+   "+1": 5,
+   "heart": 1
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/24942#issuecomment-2638032757",
+  "in_corpus": true,
+  "issue_number": 24942,
+  "issue_title": "Title: Issue with Conda Environment Activation in PowerShell 7.5.0",
+  "author": "mklement0",
+  "author_association": "CONTRIBUTOR",
+  "body": "* On Windows, you couldn't even create empty environment variables prior to .NET 9 / PowerShell 7.5.0 (using .NET APIs / PowerShell's environment provider): _both_ `$env:FOO = ''` and `$env:FOO = $null` resulted in _removal_ of the variable, and the former is what Conda used to rely on.\n   \n  * Per [this SO answer](https://stackoverflow.com/a/79406026/45375), the problem has been fixed as of Conda 25.1.1\n\n* In .NET 9+ / PowerShell 7.5.0+, `$env:FOO = ''` now _defines_ the variable _with the empty string as its value_ (and only `$env:FOO = $null` now removes the variable) - this was an intentional breaking change in the underlying .NET APIs that PowerShell merely surfaces.\n\n  * In PowerShell 7.3+, an _empty string_ - as opposed to `$null` - specified as an argument to an external program _is passed as such_ (as `\"\"` behind the scenes, on Windows) , whether as a literal, by regular variable, or by environment variable.\n\n  * Thus, the code in the old Conda versions that used statements such as  `$env:FOO = ''` in an attempt to _remove_ environment variables, relying on the non-existence to evaluate to `$null` and therefore _not_ being passed as arguments, started malfunctioning in 7.5.0.",
+  "created_at": "2025-02-05T21:12:37Z",
+  "kb_records": [
+   "PS-24942-1"
+  ]
+ },
+ {
+  "comment_id": "2800071625",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/25351#issuecomment-2800071625",
+  "in_corpus": true,
+  "issue_number": 25351,
+  "issue_title": "Using `[System.String]::Join($null, ...)` joins with `\\0` rather than a truly null value.",
+  "author": "jborean93",
+  "author_association": "COLLABORATOR",
+  "body": "The reason why this has changed is due to the addition of the `char` overloads, on WinPS the overloads available are\n\n```\n[String]::Join\n\nOverloadDefinitions\n-------------------\nstatic string Join(string separator, Params string[] value)\nstatic string Join(string separator, Params System.Object[] values)\nstatic string Join(string separator, System.Collections.Generic.IEnumerable[string] values)\nstatic string Join(string separator, string[] value, int startIndex, int count)\nstatic string Join[T](string separator, System.Collections.Generic.IEnumerable[T] values)\n```\n\nOn PS 7+ (really a .NET addition) there are now more\n\n```\n[String]::Join                                                                    \n\nOverloadDefinitions\n-------------------\nstatic string Join(char separator, Params string[] value)\nstatic string Join(char separator, System.ReadOnlySpan[string] value)\nstatic string Join(string separator, Params string[] value)\nstatic string Join(string separator, System.ReadOnlySpan[string] value)\nstatic string Join(char separator, string[] value, int startIndex, int count)\nstatic string Join(string separator, string[] value, int startIndex, int count)\nstatic string Join(string separator, System.Collections.Generic.IEnumerable[string] values)\nstatic string Join(char separator, Params System.Object[] values)\nstatic string Join(char separator, System.ReadOnlySpan[System.Object] values)\nstatic string Join(string separator, Params System.Object[] values)\nstatic string Join(string separator, System.ReadOnlySpan[System.Object] values)\nstatic string Join[T](char separator, System.Collections.Generic.IEnumerable[T] values)\nstatic string Join[T](string separator, System.Collections.Generic.IEnumerable[T] values)\n```\n\nI'm not sure what the rules are for when deciding to choose `char` over` string` here but pwsh will be choosing `char` over `string`. Because `char` is a `ValueType` it cannot be `$null` and when you cast `$null` to a ValueType it uses the \"default\" value which is all bytes being unset/0.\n\n```powershell\nConvertTo-Clixml ([char]$null)\n```\n\n```xml\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\">\n  <C>0</C>\n</Objs>\n```",
+  "created_at": "2025-04-13T18:40:40Z",
+  "kb_records": [
+   "PS-25351-1"
+  ]
+ },
+ {
+  "comment_id": "3426963643",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26261#issuecomment-3426963643",
+  "in_corpus": true,
+  "issue_number": 26261,
+  "issue_title": "winget version does not match release version",
+  "author": "zeroquinc",
+  "author_association": "NONE",
+  "body": "> And this happens every time there a new PS release. You probably want to include pushing to winget as part of the release pipeline.\n\nYes please. Same issue here.",
+  "created_at": "2025-10-21T14:26:07Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "3727429194",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/26672#issuecomment-3727429194",
+  "in_corpus": true,
+  "issue_number": 26672,
+  "issue_title": "Functions return collections as array regardless of type",
+  "author": "jborean93",
+  "author_association": "COLLABORATOR",
+  "body": "Functions don't technically return anything and the `return $someObj` is just syntactic sugar for\n\n```powershell\n$someObj\nreturn\n```\n\nWhat happens when a function receives an object for output is that it will check whether the object is an `IEnumerable` and if so it will enumerate them and return it one by one as individual output objects. The 2 exceptions to this are a `String` and `IDictionary` where pwsh skips the enumeration and outputs it as a single object. So in your case the `ArrayList` and `List<T>` implement `IEnumerable` so each list is enumerated and will emit the entries as individual objects. These objects are streamed through the pipeline and using `ForEach-Object` we can see they are treated as individual elements\n\n```powershell\nfunction test {\n    # We are writing one object but will be enumerated one by one\n    @(1, 2, 3, 4)\n\n    # The above is shorthand for this\n    # Write-Output -InputObject @(1, 2, 3, 4)\n}\n\ntest | ForEach-Object { \"Input: $_\" }\n\n# Input: 1\n# Input: 2\n# Input: 3\n# Input: 4\n```\n\nIf there are no more commands in the pipeline and there is a variable to collect the output then PowerShell will collect it into an `object[]` if there are multiple items.\n\nIf you truly wanted to emit an `IEnumerable` object as that object rather than as individual items you can use the unary comma or `Write-Output -NoEnumerate` to skip this enumeration\n\n```powershell\nfunction test {\n    # The unary comma here tells PowerShell to skip the enumeration\n    , @(1, 2, 3, 4)\n\n    # The above is shorthand for this\n    # Write-Output -InputObject @(1, 2, 3, 4) -NoEnumerate\n}\n\ntest | ForEach-Object { \"Input: $_\" }\n\n# Input: 1 2 3 4\n```\n\nFrom experience it is quite rare that you want to actually output the List/ArrayList as an actual object rather than just output each value. The only time I've really reached for `,` is when I am trying to return a very large array/list and for performance reasons I don't want PowerShell to iterate it and waste time/resources.\n\nAlso just an FYI you'll notice that your `badArrayReturn` function will have more than just the list elements. It'll contain indexed from your [ArrayList.Add()](https://learn.microsoft.com/en-us/dotnet/api/system.collections.arraylist.add?view=net-10.0) which returns the index in which the value was added and the `Type` from the `$theList.GetType()` call which wasn't captured or discarded. Anything in a function that isn't captured, sent to null or redirected will be outputted by the function.",
+  "created_at": "2026-01-09T06:38:12Z",
+  "kb_records": [
+   "PS-26672-1"
+  ]
+ },
+ {
+  "comment_id": "4787593730",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/27630#issuecomment-4787593730",
+  "in_corpus": true,
+  "issue_number": 27630,
+  "issue_title": "V7.6.3 not available on recommended install channel (Winget)",
+  "author": "iRon7",
+  "author_association": "NONE",
+  "body": "@asknask, I don't think there is an easy solution from the user side. Apparently the manual winget process needs to be improved or the \"A new PowerShell stable release is available\"  notification should come _after_ the slowest resource (winget).",
+  "created_at": "2026-06-24T09:02:01Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "4788595444",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/27630#issuecomment-4788595444",
+  "in_corpus": true,
+  "issue_number": 27630,
+  "issue_title": "V7.6.3 not available on recommended install channel (Winget)",
+  "author": "hoborm",
+  "author_association": "NONE",
+  "body": "Usually @anamnavi fixes these issues over in https://github.com/microsoft/winget-pkgs/tree/ad454e712a846182683f228de3d113985bbb88a8/manifests/m/Microsoft/PowerShell\n\nCan we have an update please?\n\n<blockquote><img src=\"https://opengraph.githubassets.com/df029f90f24ea9475cc81b1df0f498dc2f78e8bb039b01132e8c5c785738da37/microsoft/winget-pkgs\" width=\"48\" align=\"right\"><div><img src=\"https://github.githubassets.com/favicons/favicon.svg\" height=\"14\"> GitHub</div><div><strong><a href=\"https://github.com/microsoft/winget-pkgs/tree/ad454e712a846182683f228de3d113985bbb88a8/manifests/m/Microsoft/PowerShell\">winget-pkgs/manifests/m/Microsoft/PowerShell at ad454e712a846182683f228de3d113985bbb88a8 · microsoft/winget-pkgs</a></strong></div><div>The Microsoft community Windows Package Manager manifest repository - microsoft/winget-pkgs</div></blockquote>",
+  "created_at": "2026-06-24T11:09:39Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "6280476023",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6280476023",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "Hans1208",
+  "author_association": "NONE",
+  "body": "Got this error too.",
+  "created_at": "2026-10-20T00:33:16Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "6280668338",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6280668338",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "createOne999",
+  "author_association": "NONE",
+  "body": "same crash on the stable release with the Korean UI culture.\n\n**Environment**\n- PowerShell 7.6.6 (stable)\n- Windows 11, Windows Terminal\n- UI culture: ko-KR\n\n```powershell\nC:\\Users>pwsh\nPowerShell 7.6.6\nProcess terminated.\ntotalWidth ('-23') must be a non-negative value. (Parameter 'totalWidth')\nActual value was -23.\n   at System.Environment.FailFast(System.Runtime.CompilerServices.StackCrawlMarkHandle, System.String, System.Runtime.CompilerServices.ObjectHandleOnStack, System.String)\n   at System.Environment.FailFast(System.Threading.StackCrawlMark ByRef, System.String, System.Exception, System.String)\n   at System.Environment.FailFast(System.String, System.Exception)\n   at Microsoft.PowerShell.UnmanagedPSEntry.Start(System.String[], Int32)\n   at Microsoft.PowerShell.ManagedPSEntry.Main(System.String[])\nSystem.ArgumentOutOfRangeException: totalWidth ('-23') must be a non-negative value. (Parameter 'totalWidth')\nActual value was -23.\n   at System.ArgumentOutOfRangeException.ThrowNegative[T](T value, String paramName)\n   at System.String.PadRight(Int32 totalWidth, Char paddingChar)\n   at Microsoft.PowerShell.UpdatesNotification.ShowUpdateNotification(PSHostUserInterface hostUI)\n   at Microsoft.PowerShell.ConsoleHost.Start(String bannerText, String helpText, Boolean issProvidedExternally)\n   at Microsoft.PowerShell.UnmanagedPSEntry.Start(String[] args, Int32 argc)\n\nC:\\Users>pwsh -NoLogo\nPS C:\\Users> $PSUICulture\nko-KR\n```\n",
+  "created_at": "2026-10-20T00:48:02Z",
+  "kb_records": []
+ },
+ {
+  "comment_id": "6371022028",
+  "plus1": 5,
+  "counts": {
+   "+1": 5
+  },
+  "url": "https://github.com/PowerShell/PowerShell/issues/28131#issuecomment-6371022028",
+  "in_corpus": true,
+  "issue_number": 28131,
+  "issue_title": "PowerShell can crash on startup when displaying the update notification under zh-Hans due to negative PadRight width",
+  "author": "kwtobin",
+  "author_association": "NONE",
+  "body": "It's somewhat concerning that removing the update notification mechanism entirely means macOS users will never know there is an update available using the recommended install method unless they also have Visual Studio Code installed. The Microsoft AutoUpdate tool for macOS does not check PowerShell.\n\nIs there any update notification mechanism for macOS users?",
+  "created_at": "2026-10-23T17:40:31Z",
+  "kb_records": []
+ }
+]

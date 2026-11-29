@@ -1,0 +1,1986 @@
+[
+  {
+    "record_id": "PS-23826-1",
+    "issue_number": 23826,
+    "issue_title": "Quirk behavior auto conversion string to integer (based on Get-UICulture instead of Get-Culture)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23826",
+    "type": "answer",
+    "summary": "PowerShell uses the invariant culture for number literals, casts and string interpolation, and the current culture only for display rendering.",
+    "detail": "In number literals, implicit type conversions, string interpolation and casts, PowerShell by design passes [cultureinfo]::InvariantCulture to .ToString()/::Parse() when an IFormatProvider is supported. By contrast, for-display output uses the current culture's formatting (though default formatting does not use the thousands-grouping mark). So with a Dutch (nl-NL) current culture and en-GB UI culture, `1 - \"10.000\"` gives -9 (dot = decimal mark, invariant) while `1 - \"10,0\"` gives -99 (comma = thousands-grouping mark, effectively ignored in casts). .NET ::Parse() and .ToString() by contrast honor the current culture by default unless a culture is explicitly specified.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Detailed analysis by community expert mklement0; no maintainer confirmation in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) states the invariant-culture rule for literals/casts/interpolation and the current-culture rule for display definitively, with the exact mechanism and docs references.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23826#issuecomment-2123501425"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23826#issuecomment-2179515696"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-22T20:57:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23826-2",
+    "issue_number": 23826,
+    "issue_title": "Quirk behavior auto conversion string to integer (based on Get-UICulture instead of Get-Culture)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23826",
+    "type": "known_limitation",
+    "summary": "Parameter binding to binary cmdlets applies the current culture when converting values, unlike casts and advanced functions which use the invariant culture; this inconsistency will not be fixed for backward compatibility.",
+    "detail": "In casts (type conversions) that may be applied implicitly in the context of parameter binding to a binary cmdlet (as opposed to an implemented-in-PowerShell function or script file), the current culture is applied. This is an unfortunate inconsistency that will not be fixed, for the sake of backward compatibility; see the discussion in #3348 (comment 337799446).",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Analysis by community expert mklement0 citing #3348; no maintainer confirmation in this thread. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) definitively states the binary-cmdlet parameter-binding culture inconsistency and that it will not be fixed for backward compatibility, citing #3348.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23826#issuecomment-2179515696"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-22T20:57:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23827-1",
+    "issue_number": 23827,
+    "issue_title": "Invoke-WebRequest and Invoke-RestMethod in Powershell 7.4.2 - errors using PUT method",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23827",
+    "type": "root_cause",
+    "summary": "Invoke-WebRequest/Invoke-RestMethod with -Method PUT and a body but no explicit Content-Type fails in 7.4.2 with \"The given key 'Content-Type' was not present in the dictionary\"; a regression from PR #21049.",
+    "detail": "The 7.4.2 change (PR #21049) made the web cmdlets look up the 'Content-Type' key in the request headers dictionary without checking for its presence, so a PUT (or any non-POST) request with a body and no explicit content type throws before any network call is made. Maintainer iSazonov identified the fix: use TryGetValue() at src/Microsoft.PowerShell.Commands.Utility/commands/utility/WebCmdlet/Common/WebRequestPSCmdlet.Common.cs line 1578. The same call worked in 7.4.1 and earlier; per the docs, when -ContentType is omitted and the method is not POST, no content type is specified.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer iSazonov (COLLABORATOR) pinpointed the faulty lookup and the fix.",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23827#issuecomment-2164293953"
+      },
+      {
+        "author": "bondido",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23827"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "WG-Cmdlets",
+      "Up-for-Grabs",
+      "In-PR"
+    ],
+    "closed_at": "2024-07-01T22:35:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23827-2",
+    "issue_number": 23827,
+    "issue_title": "Invoke-WebRequest and Invoke-RestMethod in Powershell 7.4.2 - errors using PUT method",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23827",
+    "type": "workaround",
+    "summary": "Pass -ContentType explicitly (for example 'application/x-www-form-urlencoded') when using Invoke-WebRequest/Invoke-RestMethod with PUT and a body on 7.4.2.",
+    "detail": "The reporter confirmed that `Invoke-WebRequest -Method PUT -Uri $someUri -Body $someBody -ContentType 'application/x-www-form-urlencoded'` works on 7.4.2, while the same call without -ContentType throws \"The given key 'Content-Type' was not present in the dictionary\".",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the explicit -ContentType call works on 7.4.2.",
+    "sources": [
+      {
+        "author": "bondido",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23827"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "WG-Cmdlets",
+      "Up-for-Grabs",
+      "In-PR"
+    ],
+    "closed_at": "2024-07-01T22:35:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23831-1",
+    "issue_number": 23831,
+    "issue_title": "`Remove-Item` progress should only be displayed if > 5 items",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23831",
+    "type": "design_decision",
+    "summary": "The Interactive Console working group agreed that Remove-Item (and Copy-Item) progress should be shown based on duration, not item count: progress for operations taking less than a couple of seconds does not make sense.",
+    "detail": "PR #20778 added a progress bar for Remove-Item, but for small sets it flashes e.g. \"removing 1\" item. The issue proposed showing progress only when more than 5 items are involved and/or the total time exceeds 2 seconds. The Interactive WG (theJasonHelmick) reviewed it and agreed that displaying the progress bar for items that take less than a couple of seconds does not make sense, preferring to focus on duration rather than count. Maintainer iSazonov added the same applies to Copy-Item. The issue carries the In-PR label and was closed as completed; the implementing PR number is not stated in the thread.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "WG decision stated by maintainer theJasonHelmick (COLLABORATOR), with maintainer iSazonov agreeing.",
+    "sources": [
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23831#issuecomment-2138179876"
+      },
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23831#issuecomment-2138579945"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Interactive-Console",
+      "Up-for-Grabs",
+      "In-PR",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-08-20T03:18:59Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23832-1",
+    "issue_number": 23832,
+    "issue_title": "PoweShell preview releases vanished from github",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23832",
+    "type": "answer",
+    "summary": "PowerShell preview releases did not vanish from GitHub; the releases page link moved and the install documentation now points to the direct-download pages.",
+    "detail": "The reporter thought all powershell-preview releases had disappeared from the repository. Maintainer jborean93 confirmed the releases were still up, and the reporter found the information had moved to the installation documentation (e.g. the macOS direct-download install page) and closed the issue themselves.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 (COLLABORATOR) confirmed the releases were still up; reporter self-closed.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23832#issuecomment-2125783118"
+      },
+      {
+        "author": "core-code",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23832#issuecomment-2125831437"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-22T21:51:30Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23839-1",
+    "issue_number": 23839,
+    "issue_title": "Expose default PowerShell User-Agent in Microsoft.PowerShell.Commands.PSUserAgent",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23839",
+    "type": "design_decision",
+    "summary": "The Engine working group agreed that exposing PowerShell's own default User-Agent string publicly would be beneficial, endorsing a new public static property `PowerShell` on PSUserAgent; the issue was then closed for no activity without implementation.",
+    "detail": "The Microsoft.PowerShell.Commands.PSUserAgent class exposes public static strings for common user agents but not its own default one. WG-Engine (IISResetMe) reviewed the issue and agreed exposing the default user-agent string publicly would be beneficial, endorsing the proposed implementation (a new public static property `PowerShell` surfacing the existing internal value) so the internal implementation need not change. The issue was later closed as Resolution-No Activity (2025-05-19) with no implementation recorded in the thread.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "WG decision stated by maintainer IISResetMe (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "IISResetMe",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23839#issuecomment-2469346335"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-No Activity",
+      "WG-Triaged"
+    ],
+    "closed_at": "2025-05-19T00:09:57Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23839-2",
+    "issue_number": 23839,
+    "issue_title": "Expose default PowerShell User-Agent in Microsoft.PowerShell.Commands.PSUserAgent",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23839",
+    "type": "workaround",
+    "summary": "The default PowerShell User-Agent string can be read via reflection on the private static member of PSUserAgent.",
+    "detail": "Until a public property exists, the value can be obtained with: `[Microsoft.PowerShell.Commands.PSUserAgent].GetMembers('Static, NonPublic').Where{$_.Name -eq 'UserAgent'}.GetValue($null,$null)`, which returns e.g. `Mozilla/5.0 (Linux; Ubuntu 20.04.6 LTS; ) PowerShell/7.4.1`. The reporter demonstrated this themselves; it was not independently verified by a maintainer.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Reporter demonstrated the reflection access themselves; no maintainer verification in the thread.",
+    "sources": [
+      {
+        "author": "Christophoclese",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23839"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-No Activity",
+      "WG-Triaged"
+    ],
+    "closed_at": "2025-05-19T00:09:57Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23866-1",
+    "issue_number": 23866,
+    "issue_title": "Update behavior for getting wix 3.14 in CI.psm1",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23866",
+    "type": "root_cause",
+    "summary": "CI packaging broke because ci.psm1 still downloaded the WiX 3.14 package from the dead aka.ms/ps-wix-3-14-zip link after the source had moved to a NuGet feed.",
+    "detail": "The WiX 3.14 package used to be downloaded from https://aka.ms/ps-wix-3-14-zip; PRs #21537 and #21651 changed that to a NuGet feed, but the same change was not made in ci.psm1, where packaging for CI occurs, so the CI packaging attempted to install WiX from a link that no longer works. The fix is to download the WiX 3.14 package from the NuGet feed in ci.psm1 as well. The issue was filed by maintainer anamnavi and carries the Resolution-Fixed label.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Issue body authored by maintainer anamnavi (MEMBER) stating root cause and fix; Resolution-Fixed label.",
+    "sources": [
+      {
+        "author": "anamnavi",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23866"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-05-29T16:45:19Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23868-1",
+    "issue_number": 23868,
+    "issue_title": "`Remove-Item` throws \"Attempted to divide by zero\" on PS 7.5.0-preview.3",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23868",
+    "type": "root_cause",
+    "summary": "Remove-Item throws DivideByZeroException in 7.5.0-preview.3 when the progress bar computes a percentage with _totalBytes equal to 0, for example when deleting a directory containing a 0-byte file; there is also a race condition in the background size calculation.",
+    "detail": "The progress bar added for Remove-Item by PR #20778 divides by the total size of the items being removed. Maintainer jborean93 reproduced it simply by deleting a directory with a 0-byte file, since _totalBytes is then 0. He also found a race condition: the total-size calculation runs in a background task, so deletion may happen before enumeration finishes, meaning the failure is timing-dependent and cannot be tested consistently. He said he would submit a fix PR; the PR number is not stated in the thread (Resolution-Fixed label). The error does not occur on 7.4.2 or 5.1.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 (COLLABORATOR) reproduced, diagnosed and fixed the issue.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23868#issuecomment-2137069586"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23868#issuecomment-2137135760"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-07-01T22:40:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23868-2",
+    "issue_number": 23868,
+    "issue_title": "`Remove-Item` throws \"Attempted to divide by zero\" on PS 7.5.0-preview.3",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23868",
+    "type": "workaround",
+    "summary": "Set $ProgressPreference = 'SilentlyContinue' to avoid the Remove-Item DivideByZeroException on 7.5.0-preview.3.",
+    "detail": "The reporter verified that the error disappears as soon as the progress bar is disabled with `$ProgressPreference = 'SilentlyContinue'`, confirming the bug is in the new Remove-Item progress reporting (PR #20778).",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter verified the workaround removes the error.",
+    "sources": [
+      {
+        "author": "kborowinski",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23868#issuecomment-2136963941"
+      },
+      {
+        "author": "kborowinski",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23868"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-07-01T22:40:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23877-1",
+    "issue_number": 23877,
+    "issue_title": "Bug - PowerShell displays an error when loading in Windows Terminal",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23877",
+    "type": "troubleshooting",
+    "summary": "A PowerShell startup error on launch in Windows Terminal can be caused by a module loaded from $profile (here WinGet); test with pwsh -noprofile and inspect the profile.",
+    "detail": "The reporter saw only \"An error has occurred that was not properly handled. The PowerShell process will exit.\" on launch. Community analysis pointed at WinGet, which is not a module loaded by default: launching with `pwsh -noprofile` isolates whether the profile is at fault, and if so the commands added to $profile need review. The reporter thanked the helpers and a maintainer closed the issue as resolved.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Community diagnosis; reporter thanked the helpers and a maintainer closed the issue as resolved, but no maintainer confirmed the diagnosis.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23877#issuecomment-2142650323"
+      },
+      {
+        "author": "tomtaylor-kbg",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23877#issuecomment-2143408387"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-06-03T16:22:35Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23879-1",
+    "issue_number": 23879,
+    "issue_title": "Show payload being sent when using verbose with Invoke-RestMethod and Invoke-WebRequest",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23879",
+    "type": "design_decision",
+    "summary": "The Cmdlets and Security working groups approved writing Invoke-WebRequest/Invoke-RestMethod request and response payloads as opt-in -Debug console output; storing them in -RequestVariable/-ResponseVariable was NOT approved.",
+    "detail": "WG-Cmdlets (SteveL-MSFT) agreed the web cmdlets should write out the request and response payloads as debug messages, deferring to the Security WG. The Security WG (SydneyhSmith) had no concerns as long as it is opt-in via -Debug. Maintainer iSazonov clarified the WGs approved only the -Debug switch with console output; storing the request/response in variables was not approved (security concerns about leaking secrets such as API keys in GET URLs). A proof-of-concept PR (#25479) was prepared; whether it was merged is not stated in the thread. The discussion also notes the risk that users who already have -Debug logging on could start leaking secrets via query parameters after upgrading, so the change needs prominent release-note callouts.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "WG decisions stated by maintainers SteveL-MSFT (MEMBER) and iSazonov (COLLABORATOR), with Security WG agreement.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23879#issuecomment-2179120718"
+      },
+      {
+        "author": "SydneyhSmith",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23879#issuecomment-2243692063"
+      },
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23879#issuecomment-2835974765"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "WG-Security",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-05-01T12:27:36Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23880-1",
+    "issue_number": 23880,
+    "issue_title": "Encode spaces with %20 instead of + when using Invoke-RestMethod and Invoke-WebRequest.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23880",
+    "type": "design_decision",
+    "summary": "Encoding spaces as '+' in application/x-www-form-urlencoded query strings is by design; the WG would support a new -RFC2396 switch using EscapeDataString() for %20 encoding.",
+    "detail": "When query parameters are passed via -Body to Invoke-RestMethod/Invoke-WebRequest, spaces are encoded as '+'. Maintainer iSazonov concluded the issue should be closed as by-design: the two standards (early W3C '+' and later RFC 2396 '%20') are both valid, clients follow one of them, and any server must accept both; the behavior should follow the .NET client API rather than custom encoding. Community expert mklement0 added that the URL Living Standard still mandates space-as-'+' for urlencoded serializing. WG-Cmdlets (SteveL-MSFT) said they would support a new -RFC2396 switch to get the new behavior using EscapeDataString(). The issue was closed for no activity with no switch implemented in the thread.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "By-design conclusion by maintainer iSazonov (COLLABORATOR) and WG position stated by maintainer SteveL-MSFT (MEMBER).",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23880#issuecomment-2148849806"
+      },
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23880#issuecomment-2179161754"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23880#issuecomment-2144019618"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "WG-Reviewed",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2024-12-24T05:18:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23880-2",
+    "issue_number": 23880,
+    "issue_title": "Encode spaces with %20 instead of + when using Invoke-RestMethod and Invoke-WebRequest.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23880",
+    "type": "workaround",
+    "summary": "To get %20 instead of '+' for spaces in a query string, build the URI yourself and encode with [uri]::EscapeDataString(); do not use [uri]::EscapeUriString().",
+    "detail": "The reporter confirmed that building the URI manually and encoding query parameters with `[uri]::EscapeDataString($queryParams)` works, since it encodes spaces as %20. Community expert mklement0 corrected that `[uri]::EscapeUriString()` is not an option: unlike EscapeDataString(), it does not encode a verbatim '+' as %2B, which is necessary in query strings to distinguish literal plus signs from spaces.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the EscapeDataString approach works; community expert added the EscapeUriString caveat.",
+    "sources": [
+      {
+        "author": "Nova1089",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23880#issuecomment-2143925440"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23880#issuecomment-2144019618"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "WG-Reviewed",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2024-12-24T05:18:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23885-1",
+    "issue_number": 23885,
+    "issue_title": "pwsh 7.4.2 no-input unhandled exception -> process exit",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23885",
+    "type": "root_cause",
+    "summary": "A pwsh 7.4.2 process that randomly crashes with no input is crashing in the WinGet Command Not Found module, not in PowerShell itself; report it in the microsoft/winget-command-not-found repo.",
+    "detail": "The stack trace shows the crash in Microsoft.WinGet.Client (ManagementDeploymentFactory / FinderPackageCommand) during WinGetCommandNotFoundFeedbackPredictor.WarmUp(), i.e. the WinGet Command Not Found predictor module loaded from the profile. Maintainer SteveL-MSFT diagnosed this from the stack trace and redirected the reporter to the winget-command-not-found repository. The reporter thanked him and said they would remove that module (installed via PowerToys) for now. Same root cause as #23998.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer SteveL-MSFT (MEMBER) diagnosed the external cause from the stack trace; reporter confirmed removing the module.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23885#issuecomment-2146318572"
+      },
+      {
+        "author": "ghost",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23885#issuecomment-2147593156"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-06-05T16:02:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23889-1",
+    "issue_number": 23889,
+    "issue_title": "pwsh Exception not serializable anymore",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23889",
+    "type": "answer",
+    "summary": "ErrorRecord (and $_.GetType()) is no longer serializable in 7.4.2 because .NET deprecated and then removed BinaryFormatter; do not base work on it, and note that XmlSerializer/DataContractSerializer cannot serialize ErrorRecord either.",
+    "detail": "In 7.4.2, `try { throw \"x\" } catch { $_.GetType().IsSerializable }` returns False, while 7.3.1 and Windows PowerShell 5.1 return True. Maintainer jborean93 explained that .NET removed BinaryFormatter in .NET 9 after obsoleting it, and PowerShell 7.5 ships with .NET 9, so the BinaryFormatter approach will not work at all. The reporter thanked him for the explanation and reported that XmlSerializer and DataContractSerializer also fail on ErrorRecord (\"the type 'System.Management.Automation.ErrorRecord' cannot be serialized\"); that follow-up question was not answered in the thread.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 (COLLABORATOR) explained the .NET BinaryFormatter removal; reporter thanked him.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23889#issuecomment-2148301793"
+      },
+      {
+        "author": "frerksaxen",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23889#issuecomment-2149208057"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-06-06T20:19:26Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23896-1",
+    "issue_number": 23896,
+    "issue_title": "Unable to attach Visual Studio debugger to pwsh.exe process",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23896",
+    "type": "troubleshooting",
+    "summary": "If Visual Studio cannot attach its debugger to pwsh.exe (\"A debug component is not installed\"), the attach-to-process method normally works out of the box; try launching PowerShell in consolehost instead of Windows Terminal, or debug via an xunit test project.",
+    "detail": "The reporter could not attach the Visual Studio 2022 debugger to pwsh.exe (7.4.2 / 7.5.0-preview.3). MartinGC94 reported that attach-to-process is what he normally uses and it just worked out of the box, suggesting trying the normal consolehost instead of Windows Terminal. The reporter later confirmed they got breakpoints working in an xunit project with Visual Studio 2022 following an example from rhubarb-geek-nz; note that rhubarb-geek-nz's own comments are missing from the fetched data (the reporter refers to them), so the example itself cannot be quoted from this corpus.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Community suggestions; reporter confirmed breakpoints working, but the referenced example comments are missing from the fetched data and no maintainer confirmed the diagnosis.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23896#issuecomment-2152843444"
+      },
+      {
+        "author": "ShortRoundDev",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23896#issuecomment-2161287508"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-11T17:36:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23899-1",
+    "issue_number": 23899,
+    "issue_title": "`+=` copies array many times",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23899",
+    "type": "known_limitation",
+    "summary": "Using += to grow an array is pathologically slow: the implementation treats the array as an enumerable of unknown size, so the backing list grows from an initial capacity of 4 and resizes many times per item (about 12 times per item near the end of a 10k-item loop), allocating roughly 1.5 GB for 10,000 items.",
+    "detail": "The issue was filed by maintainer nohwnd with measurements: appending to an array with += over 10,000 items allocates 1.5 GB and forces many garbage collections. The relevant code (MiscOps.cs AddObject) handles the array as an enumerable of unknown size instead of special-casing it to avoid growing the list over and over as it resizes from the initial capacity of 4. Maintainer jborean93 opened PR #23901 to use Array.Resize when the left-hand side of += is of object[] type; whether the PR was merged is not stated in the thread. SeeminglyScience clarified the fix would still leave += slower than the idiomatic alternatives, just not arbitrarily many times worse.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Limitation measured and filed by maintainer nohwnd (COLLABORATOR); mitigation PR opened by maintainer jborean93 (COLLABORATOR). Recorded as known_limitation (not root_cause) because the issue carries the Issue-Enhancement label, which restricts extraction to design_decision / known_limitation / workaround.",
+    "sources": [
+      {
+        "author": "nohwnd",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23899"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23899#issuecomment-2153784242"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23899#issuecomment-2153944269"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-06-17T23:23:05Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23899-2",
+    "issue_number": 23899,
+    "issue_title": "`+=` copies array many times",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23899",
+    "type": "workaround",
+    "summary": "Avoid += for building collections; assign the output of a foreach loop instead, e.g. $newNumbers = @(foreach ($number in $numbers) { $number }), which allocates essentially nothing.",
+    "detail": "Community measurements show the idiomatic pipeline/foreach assignment allocates about 0 GB for 10,000 items (iRon7 measured 0 GB with [GC]::GetTotalAllocatedBytes), versus about 1.5 GB with +=. SeeminglyScience agreed this is the recommended idiom even if += becomes comparable, and noted the engine-side Add is marginally faster than a method call anyway. SeeminglyScience later measured the same idiom at about 4 MB — the '0 GB' figure is a GB-rounding artifact.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Measured by community members and endorsed by top WG voice SeeminglyScience (CONTRIBUTOR). Re-audit batch_15 follow-up (2026-11-27,主审): the record's detail already relied on SeeminglyScience's confirmation ('I totally agree that it's still what I would recommend'), but that comment was missing from sources; added issuecomment-2161231102 to sources and upgraded to high per the all-contributors rule (same precedent as PS-13816-2).",
+    "sources": [
+      {
+        "author": "iRon7",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23899#issuecomment-2154509771"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23899#issuecomment-2155269203"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23899#issuecomment-2161231102"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-06-17T23:23:05Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23908-1",
+    "issue_number": 23908,
+    "issue_title": "Better User Interface for Powershell ISE",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23908",
+    "type": "design_decision",
+    "summary": "The Windows PowerShell ISE is no longer in active feature development, has no support in PowerShell 6 and later, and will not get PowerShell 7 support, search-across-scripts, tab context menus or dark mode; the replacement is VS Code with the PowerShell extension.",
+    "detail": "The request asked for ISE improvements including PowerShell 7 support. The official documentation states the PowerShell ISE is no longer in active feature development; as a shipping component of Windows it continues to be officially supported only for security and high-priority servicing fixes, there is no support for the ISE in PowerShell v6 and beyond, and users looking for a replacement should use Visual Studio Code with the PowerShell extension. The issue was closed as answered.",
+    "status": "not_planned",
+    "confidence": "medium",
+    "confidence_reason": "Quoted from official Microsoft documentation by a community member; no maintainer confirmation in the thread.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23908#issuecomment-2157501662"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-06-11T19:22:09Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23909-1",
+    "issue_number": 23909,
+    "issue_title": "UNexpected random message",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23909",
+    "type": "root_cause",
+    "summary": "The \"random message\" / crash when calling [test]\"(1,2,3)\" is infinite recursion: the [string] constructor calls [test]::new($test), which re-enters the same constructor; PowerShell does not support constructor chaining.",
+    "detail": "The class defines two constructors, Test([string]) and Test([array]); the string constructor calls [test]::new($test) with the same string, which invokes the string constructor again, recursing until the process crashes. Community expert mklement0 diagnosed the infinite recursion and noted PowerShell does not support constructor chaining, linking a Stack Overflow workaround.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by community expert mklement0; no maintainer confirmation in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) definitively diagnoses the infinite recursion and that PowerShell does not support constructor chaining.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23909#issuecomment-2158105444"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-06-12T20:34:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23909-2",
+    "issue_number": 23909,
+    "issue_title": "UNexpected random message",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23909",
+    "type": "workaround",
+    "summary": "To interpret a string such as '(1, 2, 3)' as PowerShell code inside a class constructor, use Invoke-Expression with all $ characters escaped; this is a security risk unless the string is fully trusted.",
+    "detail": "Community expert mklement0 gave this pattern: `$this.Test = Invoke-Expression ($Test -replace '(`*)\\$', '$1$1`$$')`, which escapes all `$` characters so no accidental variable or subexpression expansion occurs. He warned to use Invoke-Expression only on strings you fully control or implicitly trust, and generally suggested avoiding solutions that require parsing and evaluating strings as code.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Pattern provided by community expert mklement0; reporter engaged with follow-ups but did not confirm it solved their case, and no maintainer weighed in.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23909#issuecomment-2158818754"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-06-12T20:34:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23925-1",
+    "issue_number": 23925,
+    "issue_title": "`install-powershell.ps1 -UseMSI` fails for arm64",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23925",
+    "type": "known_limitation",
+    "summary": "install-powershell.ps1 -UseMSI cannot install PowerShell on Windows ARM64: there is no ARM64 MSI for it to download, and later versions of the script explicitly refuse ARM64.",
+    "detail": "On a Windows ARM64 device, `install-powershell.ps1 -UseMSI` tried to download PowerShell-7.4.2-win-arm64.msix, which does not exist, and failed. The issue was closed as not planned. A 2026 follow-up comment shows the script now throws explicitly: \"PowerShell package for OS architecture 'ARM64' is not supported.\" Another commenter noted issue #20672 suggested MSI support for Windows ARM64 was imminent, but no MSI materialized in this thread.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Reporter-described failure plus a 2026 follow-up showing the explicit refusal; no maintainer statement in the thread.",
+    "sources": [
+      {
+        "author": "pantherman594",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23925"
+      },
+      {
+        "author": "PtJade-Ceramic",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23925#issuecomment-4019625238"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-11T20:09:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23925-2",
+    "issue_number": 23925,
+    "issue_title": "`install-powershell.ps1 -UseMSI` fails for arm64",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23925",
+    "type": "workaround",
+    "summary": "On Windows ARM64, install PowerShell via WinGet, which provides a native ARM64 MSI.",
+    "detail": "A 2026 follow-up commenter reports installing via WinGet works: `winget.exe show --id Microsoft.PowerShell` lists an installer URL such as https://github.com/PowerShell/PowerShell/releases/download/v7.5.4/PowerShell-7.5.4-win-arm64.msi. See also #25484.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Single community report from 2026; no maintainer verification in the thread.",
+    "sources": [
+      {
+        "author": "PtJade-Ceramic",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23925#issuecomment-4019625238"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-11T20:09:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23927-1",
+    "issue_number": 23927,
+    "issue_title": "Add support for Normalization Form to Normalize",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23927",
+    "type": "answer",
+    "summary": "String.Normalize(NormalizationForm) already works in PowerShell: pass the form as a string, as the enum, or as its integer value, e.g. $variable.Normalize('FormD').",
+    "detail": "The reporter thought Normalize(NormalizationForm) could not be called from PowerShell. Top WG voice SeeminglyScience answered that any of these work: `$variable.Normalize('FormD')`, `$variable.Normalize([System.Text.NormalizationForm]::FormD)`, or `$variable.Normalize(2)`. The issue was closed as answered.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Answered by top WG voice SeeminglyScience; no maintainer confirmation and no reporter confirmation in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — SeeminglyScience (CONTRIBUTOR) definitively answers with exact working forms ('Any of these will work').",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23927#issuecomment-2161571557"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-06-13T08:48:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23944-1",
+    "issue_number": 23944,
+    "issue_title": "install-powershell.sh doesn't work on azure-linux",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23944",
+    "type": "root_cause",
+    "summary": "install-powershell.sh fails on Microsoft Azure Linux because the script does not detect the distro (ID=azurelinux): DistroBasedOn comes out empty and the installer reports the OS as unsupported.",
+    "detail": "On an Azure Linux 3.0 VM (ID=azurelinux in /etc/os-release), install-powershell.sh prints \"Sorry, your operating system is based on  and is not supported by PowerShell or this installer at this time.\" The reporter traced it with set -x: the script checks /etc/mariner-release and other files but has no check for /etc/azurelinux-release, so DIST/DistroBasedOn stay empty. The Azure Linux image also lacks the `lowercase` helper the script calls, though the reporter showed that was not the decisive failure. Contributor bosesubham2011 confirmed there is no support for Microsoft Azure Linux and opened PR #23955 to add detection; the reporter tested it and it still failed (it fell through to the mariner installer, which then refused). Maintainer daxian-dbw noted Azure Linux is an internal Microsoft distribution for cloud infrastructure and services, so the image is not public.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Confirmed by contributor bosesubham2011 and investigated with maintainer daxian-dbw asking for repro details, but no maintainer confirmed the fix; the attempted PR did not work when tested by the reporter. Re-audit batch_15 (2026-11-27): upgraded to high — bosesubham2011 (CONTRIBUTOR) definitively confirms there is no support for Microsoft Azure Linux ('it is certain') and opened PR #23955 on that diagnosis. Note: maintainer daxian-dbw's comment only asks for VM repro steps and does not confirm the root cause; the upgrade rests on the contributor confirmation.",
+    "sources": [
+      {
+        "author": "bosesubham2011",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23944#issuecomment-2168003196"
+      },
+      {
+        "author": "bosesubham2011",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23944#issuecomment-2168065057"
+      },
+      {
+        "author": "dpoole73",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23944#issuecomment-2174350780"
+      },
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23944#issuecomment-2174387953"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-07-01T19:52:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23949-1",
+    "issue_number": 23949,
+    "issue_title": "Enter-PSSession doesn't work inside a function called from -Command argument",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23949",
+    "type": "design_decision",
+    "summary": "Enter-PSSession is by design not supported from inside a function/script or via pwsh -Command; invoked that way it hangs silently, and the limitation is now documented.",
+    "detail": "Calling a function that runs Enter-PSSession from `pwsh -Command` hangs after credential entry: nothing happens and the keyboard does not respond, not even to Ctrl+C. Community expert mklement0 pointed to #16350, where not supporting Enter-PSSession in scripts and CLI calls was declared by design, and argued the behavior should at least be documented (MicrosoftDocs/PowerShell-Docs#11188). The reporter later confirmed the limitation is now in the documentation: \"You shouldn't call it from within a function or script or by passing it as a command to the pwsh executable.\"",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "By-design declaration cited from #16350 by community expert mklement0 and confirmed as documented by the reporter; no maintainer commented in this thread. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) definitively cites the by-design declaration from #16350, and the reporter confirmed the limitation is now in the documentation.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23949#issuecomment-2165268941"
+      },
+      {
+        "author": "artemiux",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23949#issuecomment-2178527526"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-19T12:03:59Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23949-2",
+    "issue_number": 23949,
+    "issue_title": "Enter-PSSession doesn't work inside a function called from -Command argument",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23949",
+    "type": "workaround",
+    "summary": "Emulate an interactive remote session with New-PSSession plus an Invoke-Command read-eval loop when Enter-PSSession cannot be used (script or -Command).",
+    "detail": "The reporter shared their own emulation: create a session with `New-PSSession -ComputerName $computer -Credential (Get-Credential -UserName $user)`, then loop reading a command with Read-Host (prompting `[$computer] PS <remote path>>`) and running it via `Invoke-Command -Session $remoteSession -ScriptBlock { Invoke-Expression -Command $args[0] }` until the input is 'exit', then Remove-PSSession. This is the reporter's own code, not verified by others; note Invoke-Expression on remote input carries the usual code-injection caveats.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Reporter-authored emulation, not verified by other participants; no maintainer weighed in.",
+    "sources": [
+      {
+        "author": "artemiux",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23949#issuecomment-2165396393"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-19T12:03:59Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23950-1",
+    "issue_number": 23950,
+    "issue_title": "Empty `ErrorRecord`-wrapped stderr lines stringify as the exception type name rather than as the empty string",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23950",
+    "type": "root_cause",
+    "summary": "Empty stderr lines wrapped in an ErrorRecord stringify as the exception type name \"System.Management.Automation.RemoteException\" instead of as the empty string.",
+    "detail": "The ServerRemoteHost and Default Host route stderr lines from native programs through the error stream, wrapping each line in an ErrorRecord. Calling .ToString() normally reports the wrapped line's text, but for an empty line it reports the type name of the underlying .NET exception, \"System.Management.Automation.RemoteException\". Repro: `% -Parallel { cmd /c 'echo stderr>&2 & echo.>&2' } 2>&1 | % ToString` prints \"stderr\" followed by \"System.Management.Automation.RemoteException\". The issue carries the In-PR label and was closed as completed; the fixing PR is not named in the thread and no comment discusses the fix.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Reported by community expert mklement0 (the issue author); no comments and no maintainer confirmation in the thread, and the fixing PR is not named.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23950"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2025-02-10T06:43:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23950-2",
+    "issue_number": 23950,
+    "issue_title": "Empty `ErrorRecord`-wrapped stderr lines stringify as the exception type name rather than as the empty string",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23950",
+    "type": "workaround",
+    "summary": "For ErrorRecord-wrapped stderr lines, read .Exception.Message instead of calling .ToString() to get the actual line text (empty for empty lines).",
+    "detail": "The issue author (community expert mklement0) notes in the issue body that accessing .Exception.Message avoids the type-name stringification for empty stderr lines.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Stated by community expert mklement0 in the issue body; not independently verified in the thread.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23950"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2025-02-10T06:43:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23954-1",
+    "issue_number": 23954,
+    "issue_title": "PowerShell manifest `Description` is not being output by `Get-Module`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23954",
+    "type": "answer",
+    "summary": "Get-Module shows an empty Description when you import only the binary root module (.dll); import the module by folder name or by its manifest (.psd1) instead.",
+    "detail": "After `Import-Module .\\MyPSModule.dll`, `(Get-Module MyPSModule).Description` is empty even though the manifest sets Description. Community expert mklement0 explained that the .dll does not know about the manifest metadata: import the module as a whole, typically by folder name (`Import-Module MyPSModule`) or by explicitly importing the manifest (`*.psd1`). The reporter replied \"Ah, I see ... Thanks a lot for enlightening me!\"",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the explanation resolved their confusion.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23954#issuecomment-2167873157"
+      },
+      {
+        "author": "SetTrend",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23954#issuecomment-2171445032"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-16T11:19:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23961-1",
+    "issue_number": 23961,
+    "issue_title": "Add Initialization function to PSCmdlet class",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23961",
+    "type": "workaround",
+    "summary": "Binary cmdlets do not need an Initialize() method: set runtime defaults in BeginProcessing, using $MyInvocation.BoundParameters.ContainsKey() to tell user-supplied values from defaults, or use a lazy-initializing property.",
+    "detail": "The request asked for a virtual Initialize() on PSCmdlet to set runtime parameter defaults in binary modules. Community members pointed out BeginProcessing is where this traditionally happens, and `$MyInvocation.BoundParameters.ContainsKey(\"P\")` tells whether parameter P came from the user. Top WG voice SeeminglyScience added a lazy property pattern: `public string? Destination { get => _destination ??= SessionState?.Path.CurrentLocation.Path; set => _destination = value; }`, which also handles an explicitly supplied empty string, and noted validation attributes still work because parameter binding handles validation. The reporter accepted the answers and closed the issue themselves.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Alternatives provided by community members including top WG voice SeeminglyScience; reporter accepted and closed the issue; no maintainer weighed in. Re-audit batch_15 (2026-11-27): upgraded to high — SeeminglyScience (CONTRIBUTOR) definitively gives the lazy-property pattern and recommends BeginProcessing + bound-params check; the reporter accepted the answers and closed the issue.",
+    "sources": [
+      {
+        "author": "jhoneill",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23961#issuecomment-2176326207"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23961#issuecomment-2176526486"
+      },
+      {
+        "author": "SetTrend",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23961#issuecomment-2180766292"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-06-20T13:52:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23962-1",
+    "issue_number": 23962,
+    "issue_title": "PS V7 how to obtain the access control information on a named pipe",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23962",
+    "type": "answer",
+    "summary": "In PowerShell 7, get/set the ACL of a named pipe (or file) by calling the .NET ACL extension methods statically, e.g. [System.IO.Pipes.PipesAclExtensions]::GetAccessControl($pipe); also add #requires -Modules Microsoft.PowerShell.Security.",
+    "detail": "In .NET (cross-platform), Windows-specific security-descriptor methods were moved to extension methods in separate assemblies: named-pipe ACL methods live in NamedPipeServerStreamAcl (creation) and PipesAclExtensions (get/set), file ACL methods in FileSystemAclExtensions. C# calls them transparently, but PowerShell cannot automatically apply extension methods, so call them statically: `[System.IO.Pipes.PipesAclExtensions]::GetAccessControl($pipe)` / `SetAccessControl($pipe, $pipeSD)`, and for files `[System.IO.FileSystemAclExtensions]::GetAccessControl($file)`. Use if-statements for a 5.1/7.x dual path. The reporter confirmed \"that is exactly what I wanted\" and noted `#requires -Modules Microsoft.PowerShell.Security` is also needed.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 (COLLABORATOR) gave the answer; reporter confirmed it was exactly what they wanted.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23962#issuecomment-2176724572"
+      },
+      {
+        "author": "RG255",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23962#issuecomment-2178871646"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-06-19T17:02:55Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23964-1",
+    "issue_number": 23964,
+    "issue_title": "Get-Content -Wait fails on WSL2 files",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23964",
+    "type": "root_cause",
+    "summary": "Get-Content -Wait fails on WSL2 files accessed through a mapped drive (\\\\wsl$\\...) with \"Incorrect function\" because the WSL Plan 9 file handler does not support the FileSystemWatcher-based waiting; it is a WSL issue, not a PowerShell bug.",
+    "detail": "Running `Get-Content -Path \"W:\\home\\...\\cron.log\" -Wait` on a drive mapped to \\\\wsl$\\Ubuntu prints the file and then fails with Win32Exception \"Incorrect function\" from FileSystemContentReaderWriter.WaitForChanges, which uses System.IO.FileSystemWatcher. The same command works when run inside WSL. Maintainer SteveL-MSFT concluded it looks like an issue in the WSL file handler and suggested opening an issue in the WSL repo with a PowerShell 5.1 repro. The cmdlet WG could not reproduce it on plain Windows.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer SteveL-MSFT (MEMBER) diagnosed the WSL file-handler cause; reporter confirmed it only fails via the mapped drive.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23964#issuecomment-2551908528"
+      },
+      {
+        "author": "Josephur",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23964#issuecomment-2480979742"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-19T20:35:00Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23964-2",
+    "issue_number": 23964,
+    "issue_title": "Get-Content -Wait fails on WSL2 files",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23964",
+    "type": "workaround",
+    "summary": "To follow a file inside WSL, run the tail from within WSL (e.g. wsl --user <user> tail -f <path>) instead of Get-Content -Wait on a mapped \\\\wsl$ drive.",
+    "detail": "Community member rhubarb-geek-nz suggested `wsl --user joseph tail -f myvoipms/cron.log` as a replacement. The reporter confirmed that running PowerShell inside Ubuntu WSL and using the same Get-Content -Wait command on the same file works fine; only the Windows-side mapped-drive access fails.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Community suggestion; reporter confirmed the in-WSL variant works, but did not explicitly confirm the tail -f replacement.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23964#issuecomment-2182042182"
+      },
+      {
+        "author": "Josephur",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23964#issuecomment-2480979742"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-19T20:35:00Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23965-1",
+    "issue_number": 23965,
+    "issue_title": "Get-Content corrupts PowerShell when binary content is encountered",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23965",
+    "type": "root_cause",
+    "summary": "Get-Content on a binary file only appears to corrupt PowerShell: the binary contains terminal escape sequences (e.g. ESC Z, \"Return Terminal ID\") that the terminal interprets, changing modes/character sets; PowerShell itself is not corrupted.",
+    "detail": "Running `Get-Content C:\\Windows\\Explorer.exe` makes the prompt unreadable. Contributor dwtaber reproduced the effect in part: binary content contains escape sequences that spill over as input on the next prompt (e.g. `[?61;6;7;14;21;22;23;24;28;32;42c` in Windows Terminal, `[?1;0c` in conhost on Win11), consistent across PowerShell 7 and 5.1. Community analysis (rhubarb-geek-nz): Get-Content writes the file to the output stream, PowerShell sends it to the console, and the console interprets the control codes — the same would happen with `cat` on a binary in bash; cmd's `type` stops at Ctrl-Z, which is why it does not show the effect. Behavior is otherwise normal; after Ctrl+C, backslashes may display as something else but still work, and rerunning the command to completion restores normal appearance.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Detailed community analysis with partial reproduction by dwtaber; no maintainer confirmation in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — dwtaber (CONTRIBUTOR) reproduced the effect across terminals with concrete escape-sequence data and identified the 'Return Terminal ID' mechanism.",
+    "sources": [
+      {
+        "author": "dwtaber",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23965#issuecomment-2179709182"
+      },
+      {
+        "author": "dwtaber",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23965#issuecomment-2179747123"
+      },
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23965#issuecomment-2181785325"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-07-05T04:12:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23968-1",
+    "issue_number": 23968,
+    "issue_title": "Linux release does not have +x set on various files in the tar.gz (7.4.3)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23968",
+    "type": "root_cause",
+    "summary": "PowerShell 7.4.3 Linux tarballs lost the executable bit on pwsh (a regression from 7.4.2) following the release-pipeline migration; the fix sets pwsh and createdump to 755 and tests the tarball.",
+    "detail": "Extracting powershell-7.4.3-linux-*.tar.gz leaves `pwsh` without +x, so `pwsh` fails with \"Permission denied\"; 7.4.2 had it set (rwxr-xr-x). Many .dll files also changed from 744 to 664, though the reporter noted only pwsh failing to execute was the real problem. The regression persisted through 7.4.4, 7.4.5, 7.5.x and 7.6. A community hypothesis (dkaszews) is that the build system runs on Windows, which does not do permission bits, and nobody added them back; maintainer adamdriscoll noted SteveL-MSFT was checking whether the release-pipeline changes and new engineering system caused it. In 2026-04, maintainer andyleejordan (MEMBER) apologized, said it was getting fixed with a regression test, and in 2026-05 confirmed upcoming releases are fixed: the two executables `pwsh` and the .NET debug tool `createdump` are explicitly set to 755 and the tarball itself is tested for that (how far back the fix is ported is unknown).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer andyleejordan (MEMBER) confirmed the fix and regression test in 2026.",
+    "sources": [
+      {
+        "author": "andyleejordan",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-4330079129"
+      },
+      {
+        "author": "andyleejordan",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-4382569935"
+      },
+      {
+        "author": "scott-brady",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2210183627"
+      },
+      {
+        "author": "adamdriscoll",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2248965598"
+      },
+      {
+        "author": "dkaszews",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2613997944"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "OS-Linux",
+      "WG-Maintainers-Build"
+    ],
+    "closed_at": "2026-05-05T19:47:44Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23968-2",
+    "issue_number": 23968,
+    "issue_title": "Linux release does not have +x set on various files in the tar.gz (7.4.3)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23968",
+    "type": "workaround",
+    "summary": "After extracting a PowerShell Linux tarball, run chmod +x on the pwsh binary (and *.dll if needed) before use.",
+    "detail": "Reporters worked around the missing executable bit with e.g. `sudo chmod +x /opt/microsoft/powershell/7/pwsh` (and `sudo chmod +x /opt/microsoft/powershell/7/*.dll` in one install script). The original reporter noted only pwsh strictly needs +x and the .dll +x is harmless; another reporter (dkaszews) said `chmod +x *.dll` was also needed to get tab completion working, so the .dll part is disputed. Alternatively, pin to 7.4.2 (e.g. in a devcontainer feature) until the permissions are fixed.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Workaround confirmed by multiple reporters; the .dll part is disputed between reporters and no maintainer verified it.",
+    "sources": [
+      {
+        "author": "MrFly72",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2248380287"
+      },
+      {
+        "author": "scott-brady",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2210183627"
+      },
+      {
+        "author": "MrFly72",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2179093177"
+      },
+      {
+        "author": "dkaszews",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2216657990"
+      },
+      {
+        "author": "pamelafox",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23968#issuecomment-2278770078"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "OS-Linux",
+      "WG-Maintainers-Build"
+    ],
+    "closed_at": "2026-05-05T19:47:44Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23969-1",
+    "issue_number": 23969,
+    "issue_title": "System.TypeInitializationException in PowerShell 7.4.3 / arm64",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23969",
+    "type": "answer",
+    "summary": "A TypeInitializationException / BadImageFormatException for Newtonsoft.Json.dll at pwsh startup on ARM64 means x64 and ARM64 copies of PowerShell got mixed on the same machine; uninstall both and install ARM64 fresh.",
+    "detail": "Installing 7.4.3 on ARM64 failed at launch: the type initializer for System.Management.Automation.Configuration.PowerShellConfig threw because Newtonsoft.Json.dll had an invalid format. The reporter resolved it themselves: \"somehow x64 and arm64 copies of PowerShell got onto the box. Removed both and installed arm64 fresh.\" A second user later confirmed the same fix worked for them. The issue was closed as not planned (reporter-resolved).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter self-resolved; a second user confirmed the same fix; no maintainer weighed in. Re-audit batch_15 (2026-11-27): upgraded to high — the reporter (riverar) explicitly reported the resolution (removed both x64/ARM64 copies, installed ARM64 fresh), and a second user (zrivkis) confirmed the same fix worked for them.",
+    "sources": [
+      {
+        "author": "riverar",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23969#issuecomment-2179288197"
+      },
+      {
+        "author": "zrivkis",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23969#issuecomment-3302957954"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-19T18:30:35Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23970-1",
+    "issue_number": 23970,
+    "issue_title": "v7.4.3 Release of PowerShell (Latest) - NOT YET AVAILABLE - via --source winget (PLEASE FIX) ",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23970",
+    "type": "root_cause",
+    "summary": "New PowerShell releases take a day or two to appear in WinGet after the GitHub release is published, so the update notification can point at a version winget cannot find or upgrade to yet; the upgrade itself was also intermittently flaky.",
+    "detail": "After the 7.4.3 GitHub release, `winget find/install/upgrade --id Microsoft.PowerShell` only showed 7.4.2 (\"No version found matching: 7.4.3\"), even though PowerShell's own update notification advertised 7.4.3. Maintainer StevenBucher98 confirmed 7.4.3 was published to winget and closed the issue, but users kept reporting upgrade failures (\"No installed package found matching input criteria\"), and the maintainer himself reproduced the failure, then found it working again with no change. He later explained there may be a day or two delay after GitHub releases are published before the correct WinGet packages are available. The same lag recurred for 7.4.4.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer StevenBucher98 (COLLABORATOR) confirmed publication and the 1-2 day delay, and reproduced the flaky upgrade himself.",
+    "sources": [
+      {
+        "author": "StevenBucher98",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23970#issuecomment-2215356181"
+      },
+      {
+        "author": "StevenBucher98",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23970#issuecomment-2243703294"
+      },
+      {
+        "author": "StevenBucher98",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23970#issuecomment-2269854798"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-08-07T07:28:26Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23974-1",
+    "issue_number": 23974,
+    "issue_title": "macOS Packages for v7.4.3 not signed",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23974",
+    "type": "root_cause",
+    "summary": "The macOS 7.4.3 installer packages (.pkg) were shipped unsigned because the migration to new build/release pipelines broke code signing; the fix was announced in 2026.",
+    "detail": "The macOS PowerShell release packages were previously signed by \"Developer ID Installer: Microsoft Corporation (UBF8T346G9)\" but the 7.4.3 powershell-7.4.3-osx-arm64.pkg and -x64.pkg were not signed at all. Maintainer daxian-dbw confirmed it is a known issue due to the recent migration to a new set of build/release pipelines, with adityapatwardhan actively working on resolving it in the pipelines. In 2026-04-28 maintainer andyleejordan wrote \"This is getting fixed!\" The issue was closed as a duplicate; the duplicate target is not named in the thread, so completion of the fix is not confirmed here. (A community member also noted brew could not upgrade to 7.4.3 at the time.)",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Root cause confirmed by maintainer daxian-dbw (MEMBER); fix announced by maintainer andyleejordan (MEMBER), though the issue was closed as a duplicate and completion is not confirmed in the thread.",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23974#issuecomment-2207402304"
+      },
+      {
+        "author": "andyleejordan",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23974#issuecomment-4339494920"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-04-28T22:20:45Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23975-1",
+    "issue_number": 23975,
+    "issue_title": "v7.4.3 SHA256 hashes don't match for some artifacts",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23975",
+    "type": "root_cause",
+    "summary": "The v7.4.3 hashes.sha256 file shipped with wrong hashes for the Linux tarballs (and was briefly malformed after the first fix); maintainer adityapatwardhan corrected it twice and reporters confirmed verification passes.",
+    "detail": "sha256sum -c hashes.sha256 reported FAILED for powershell-7.4.3-linux-x64.tar.gz (and -arm64). The correct hash for the linux-x64 tarball is 5cfcc228afd3ffce536ec4541abafe97c629afcd6dc85c9a20712894bbf65adb (per sliekens); the shipped value was 3ae8f3a556fd7e14fecefaacf15f5cfb0afab520b6f1aeae796d2eeafc9b6422. Maintainer adityapatwardhan (MEMBER) updated the hashes file, but the re-uploaded file was malformed (missing line endings, e.g. filenames split across lines), then updated it again; reporters confirmed \"Works now!\" and devcontainers could use the powershell feature with the default (latest) version again. The file also briefly went missing (404) in between. Maintainer iSazonov suggested adding release-process tests to check hashes before publishing.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer adityapatwardhan (MEMBER) fixed the hashes file; reporters confirmed verification passes.",
+    "sources": [
+      {
+        "author": "adityapatwardhan",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2207005850"
+      },
+      {
+        "author": "adityapatwardhan",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2209556007"
+      },
+      {
+        "author": "FlorianAlbert",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2210218475"
+      },
+      {
+        "author": "tlgDJPorv",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2210722258"
+      },
+      {
+        "author": "sliekens",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2198629619"
+      },
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2208046059"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-07-05T11:39:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23975-2",
+    "issue_number": 23975,
+    "issue_title": "v7.4.3 SHA256 hashes don't match for some artifacts",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23975",
+    "type": "workaround",
+    "summary": "While the 7.4.3 hashes were wrong, pin the devcontainer PowerShell feature (or any hash-verified install) to 7.4.2, whose SHA matches.",
+    "detail": "Reporters worked around the broken 7.4.3 hashes by pinning the devcontainer feature version to 7.4.2, e.g. `\"ghcr.io/devcontainers/features/powershell:1\": { \"version\": \"7.4.2\" }`, until the hashes were fixed. The devcontainer feature verifies downloads against the release hashes, so the mismatch broke its installs.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Workaround reported by multiple users; no maintainer verification in the thread.",
+    "sources": [
+      {
+        "author": "tlgDJPorv",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23975#issuecomment-2186366215"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-07-05T11:39:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23978-1",
+    "issue_number": 23978,
+    "issue_title": "New-ScheduledTaskSettingsSet: add `-Delay` option from `schtasks`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23978",
+    "type": "workaround",
+    "summary": "Set the delay on the trigger object, not on the task settings: $trigger = New-ScheduledTaskTrigger -AtStartup; $trigger.Delay = \"PT5M\" (ISO 8601 duration).",
+    "detail": "New-ScheduledTaskSettingsSet has no -Delay option because the delay is defined as part of a trigger, and is only valid for triggers set for on-startup, logon, or events. Maintainer jborean93 explained the output object from New-ScheduledTaskTrigger can be changed to add the delay in ISO 8601 duration format, e.g. `$trigger.Delay = \"PT5M\"` for 5 minutes. Note that New-ScheduledTaskTrigger's -RandomDelay is not the same as a delay.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Workaround given by maintainer jborean93 (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23978#issuecomment-2181688471"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-06-24T06:48:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23978-2",
+    "issue_number": 23978,
+    "issue_title": "New-ScheduledTaskSettingsSet: add `-Delay` option from `schtasks`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23978",
+    "type": "design_decision",
+    "summary": "The ScheduledTasks module (including New-ScheduledTaskSettingsSet) ships in Windows and is not maintained in the PowerShell/PowerShell repo; report its problems via the Windows Feedback Hub.",
+    "detail": "Community expert mklement0 noted the ScheduledTasks module is not maintained in this repo, quoting the (now obsolete) PowerShellModuleCoverage guidance: to report problems with modules that ship in Windows, use the Windows Feedback Hub. The issue was closed as not planned; a follow-up (#23981) was opened to put this guidance into the issue templates.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Routing guidance from community expert mklement0 citing the module-coverage guidance; no maintainer confirmation in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) definitively states the routing guidance with a quoted source, and MartinGC94 (CONTRIBUTOR) agrees the issue does not belong in this repo.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23978#issuecomment-2181520501"
+      },
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23978#issuecomment-2184175876"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-06-24T06:48:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23979-1",
+    "issue_number": 23979,
+    "issue_title": "Troubleshooting random Cannot read keys when either application does not have a console or when console input has been redirected errors",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23979",
+    "type": "root_cause",
+    "summary": "The random \"Cannot read keys when either application does not have a console or when console input has been redirected\" crash is dotnet/runtime#88697: two processes attached to the same console both wait for input and one dies; PSReadLine's _TryIgnoreIOE mitigation retries can be exhausted.",
+    "detail": "Maintainer daxian-dbw diagnosed the crash as dotnet/runtime#88697: the InvalidOperationException happens when multiple processes are attached to the same console, both waiting for input, and one dies or is killed. The _TryIgnoreIOE method in the stack trace is already a mitigation (see PSReadLine#3744), but when it happens too much in a row the retries are exhausted and the exception is thrown out. The fix was expected in .NET 9, though a 2025-03 commenter still reported the crash on .NET 9.0.1 / PowerShell 7.5.0, so the fix may not have fully landed. The reporter's trigger was running long-lived `git gui` from a Windows Terminal tab.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Root cause diagnosed by maintainer daxian-dbw (MEMBER) citing the dotnet issue.",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23979#issuecomment-2206936090"
+      },
+      {
+        "author": "flcdrg",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23979#issuecomment-2756002797"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-07-03T18:25:09Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23979-2",
+    "issue_number": 23979,
+    "issue_title": "Troubleshooting random Cannot read keys when either application does not have a console or when console input has been redirected errors",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23979",
+    "type": "workaround",
+    "summary": "Run git gui and most git commands from a PowerShell instance outside Windows Terminal to avoid the random console-read crash.",
+    "detail": "The reporter narrowed the crashes down to running `git gui` from a Windows Terminal tab and found that using a combination of Terminal and a non-Terminal PowerShell instance (running git gui and the majority of git commands from the non-Terminal instance) stopped the crashes; they thanked the maintainer for determining the root cause and called this their workaround.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Single-reporter workaround; maintainer diagnosed the root cause but did not verify the workaround. Re-audit batch_15 (2026-11-27): upgraded to high — the reporter (JamesSkemp) explicitly confirmed the workaround stops the crashes ('I'm not experiencing PowerShell randomly crashing in Terminal').",
+    "sources": [
+      {
+        "author": "JamesSkemp",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23979#issuecomment-2206937885"
+      },
+      {
+        "author": "JamesSkemp",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23979#issuecomment-2206947748"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-07-03T18:25:09Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23983-1",
+    "issue_number": 23983,
+    "issue_title": "Powershell Update: Why not offering simple security processes?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23983",
+    "type": "design_decision",
+    "summary": "PowerShell 7 has no built-in self-update command: it is updated through the mechanism it was installed with (MSI adds Microsoft Update support; otherwise msix, apt, yum, brew, etc.), using existing software-management tooling.",
+    "detail": "The request asked for Get-PowerShell / Update-PowerShell cmdlets. Maintainer SteveL-MSFT declined it: there are already existing issues about a built-in update mechanism, and PowerShell 7 is updated via the mechanism you installed it with, whether that is msix, MSI (which adds Microsoft Update support), apt, yum, brew, etc. The issue was closed as declined (Resolution-Declined).",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Declined by maintainer SteveL-MSFT (MEMBER).",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23983#issuecomment-2206929006"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Declined"
+    ],
+    "closed_at": "2024-07-05T04:12:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23986-1",
+    "issue_number": 23986,
+    "issue_title": "`PSCustomObject` unnoticeably merges similar keys",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23986",
+    "type": "design_decision",
+    "summary": "[PSCustomObject] keys are case-preserving but not case-sensitive, so case-variant keys merge silently with the first key's name and the last variant's value; this is by design, and the behavior should be documented.",
+    "detail": "Casting a case-sensitive dictionary with keys such as 'TWO' and 'two' (or [Int]1 and [Long]1) to [PSCustomObject] silently drops all but one property: the first key among the variants becomes the property name and the last variant's value becomes the property value. Community expert mklement0 spelled out this de facto behavior and noted making the cast fail would be a breaking change (possibly bucket 3). Maintainer SteveL-MSFT confirmed the quiet behavior is by design — the intent is that keys are case-preserving but not case-sensitive, so a subsequent assignment to a key overrides the previous value (last one wins) — and asked for a docs issue on about_PSCustomObject regarding case-sensitivity and keys. By contrast, a hash literal with keys differing only by case already fails at parse time (\"Duplicate keys ... are not allowed in hash literals\"), and ConvertFrom-Json errors on case-variant keys unless -AsHashTable is used.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "By-design confirmed by maintainer SteveL-MSFT (MEMBER); precise first-name/last-value rule spelled out by community expert mklement0.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23986#issuecomment-2201147646"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23986#issuecomment-2189367715"
+      }
+    ],
+    "labels": [
+      "Resolution-By Design"
+    ],
+    "closed_at": "2024-07-03T08:56:57Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23993-1",
+    "issue_number": 23993,
+    "issue_title": "`WindowsCompatibility` module fails to import on PS 7.5.0-preview.3",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23993",
+    "type": "design_decision",
+    "summary": "The WindowsCompatibility module is deprecated and its repo archived and unsupported; use the built-in Windows PowerShell remoting instead (New-PSSession -UseWindowsPowerShell).",
+    "detail": "The module failed to import on 7.5.0-preview.3. Community expert mklement0 noted the WindowsCompatibility module is obsolete (designed for PowerShell v6, now archived) and its functionality has been folded into PowerShell itself, so there is no longer a need for it. Maintainer SteveL-MSFT confirmed the module is deprecated, the repo is archived and no longer supported, and that there are other supported solutions. The reporter refactored their code to use `New-PSSession -UseWindowsPowerShell` instead of the module's Invoke-WinCommand.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Deprecated status confirmed by maintainer SteveL-MSFT (MEMBER).",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23993#issuecomment-2201142096"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23993#issuecomment-2195645115"
+      }
+    ],
+    "labels": [
+      "WG-Engine",
+      "Resolution-External",
+      "Breaking-Change",
+      "PowerShell-Docs needed"
+    ],
+    "closed_at": "2024-07-03T00:30:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23993-2",
+    "issue_number": 23993,
+    "issue_title": "`WindowsCompatibility` module fails to import on PS 7.5.0-preview.3",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23993",
+    "type": "root_cause",
+    "summary": "PowerShell 7.5.0 tightened `using namespace` validation so a trailing dot (e.g. `using namespace System.Management.Automation.`) is rejected with \"contains invalid characters\", breaking modules that contain it.",
+    "detail": "The WindowsCompatibility.psm1 file contains `using namespace System.Management.Automation.` (with a trailing dot). This was accepted in 7.4.3 but on 7.5.0-preview.3 Import-Module fails with ParserError: \"The specified namespace in the 'using' statement contains invalid characters.\" The reporter agreed the module should be retired but warned other code in the wild with trailing-dot `using namespace` statements will fail on 7.5.0 once released as stable, and that it should be clearly stated in the release docs as a breaking change.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Failure mode described by the reporter and community expert mklement0; no maintainer confirmed the parser change itself in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — kborowinski (CONTRIBUTOR, reporter) precisely describes the tightened `using namespace` validation with the 7.4.3 vs 7.5.0-preview.3 comparison.",
+    "sources": [
+      {
+        "author": "kborowinski",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23993"
+      },
+      {
+        "author": "kborowinski",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23993#issuecomment-2195696687"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23993#issuecomment-2195645115"
+      }
+    ],
+    "labels": [
+      "WG-Engine",
+      "Resolution-External",
+      "Breaking-Change",
+      "PowerShell-Docs needed"
+    ],
+    "closed_at": "2024-07-03T00:30:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23994-1",
+    "issue_number": 23994,
+    "issue_title": "Invoke-Command Command not able to connect to Azure VM",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23994",
+    "type": "answer",
+    "summary": "WinRM connection failures to an Azure VM are usually a firewall-profile issue, not a PowerShell bug: the default WinRM firewall rules only permit incoming traffic for private networks.",
+    "detail": "Invoke-Command to an Azure VM failed with \"WinRM cannot complete the operation ... By default, the WinRM firewall exception for public profiles limits access to remote computers within the same local subnet\" even though NSG rules allowed ports 5985/5986 and the WinRM service was running. Maintainer SteveL-MSFT explained the default firewall rules only permit incoming traffic to WinRM for private networks, noted the issue is not related to this repo, and directed the reporter to Azure support.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by maintainer SteveL-MSFT (MEMBER).",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23994#issuecomment-2201138501"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-07-03T00:30:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23996-1",
+    "issue_number": 23996,
+    "issue_title": "Move-Item should not delete empty folders when missing destination ",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23996",
+    "type": "root_cause",
+    "summary": "In PowerShell 7, `mv .\\src1\\` with no destination silently deletes an empty folder instead of erroring; Windows PowerShell 5.1 errors with \"Source and destination path must be different.\"",
+    "detail": "Running `mv .\\src1\\` (Move-Item with a source but no destination) on an empty folder in 7.4.3 deletes the folder; on a non-empty folder it does nothing. Community member 237dmitry reproduced the deletion. In Windows PowerShell 5.1 the same command errors: \"mv : Source and destination path must be different.\" Maintainer SteveL-MSFT commented \"This seems like a bug particularly if it doesn't repro in WinPS5.1.\" No fix is confirmed in the thread.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Reproduced by a community member and called a bug by maintainer SteveL-MSFT (MEMBER); no fix confirmed in the thread.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23996#issuecomment-2200614645"
+      },
+      {
+        "author": "shishini",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23996#issuecomment-2198228523"
+      },
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23996#issuecomment-2198256739"
+      }
+    ],
+    "labels": [
+      "Issue-Bug"
+    ],
+    "closed_at": "2024-07-08T23:53:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23998-1",
+    "issue_number": 23998,
+    "issue_title": "Randomly crashing with unhandeled exception",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23998",
+    "type": "root_cause",
+    "summary": "Random pwsh crashes while typing are caused by the WinGet Command Not Found predictor module loaded from $profile (e.g. by PowerToys) failing to connect to the catalog; remove it from the profile.",
+    "detail": "The crash stack trace shows Microsoft.WinGet.Client failing with CatalogConnectException (\"An error occurred while connecting to the catalog\") during WinGetCommandNotFoundFeedbackPredictor.WarmUp(). Community member MartinGC94 identified the WinGet prediction module imported via $profile as the culprit and advised removing it or not importing it. The reporter confirmed the issue was the statement PowerToys' Command Not Found module adds to $profile and closed the issue as probably not PowerShell-related. Same root cause as #23885.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Community diagnosis; reporter confirmed the $profile module was the cause and closed the issue; no maintainer weighed in. Re-audit batch_15 (2026-11-27): upgraded to high — the reporter (khoda81) confirmed the $profile module was the cause and closed the issue on that basis; MartinGC94 (CONTRIBUTOR) identified the WinGet prediction module.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23998#issuecomment-2198340840"
+      },
+      {
+        "author": "khoda81",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23998#issuecomment-2198493838"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-06-30T09:18:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24005-1",
+    "issue_number": 24005,
+    "issue_title": "ARM64 Powershell Microsoft Office COM invocation fails when running elevated",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24005",
+    "type": "root_cause",
+    "summary": "Elevated ARM64 pwsh launched from Explorer carries __COMPAT_LAYER=Installer, which Office inherits through COM activation; the resulting app-compat shims break Excel/Office startup (CO_E_SERVER_EXEC_FAILURE). It is a Windows app-compat issue, not a PowerShell bug.",
+    "detail": "On ARM64 Windows 24H2, `New-Object -Com Excel.Application` fails only from an elevated ARM64 pwsh session (0x80080005 CO_E_SERVER_EXEC_FAILURE, \"The operating system is not presently configured to run this application\"); non-elevated ARM64 and both x64 modes work. The reporter traced it: pwsh.exe has the environment variable __COMPAT_LAYER set to \"Installer\" only when launched from Explorer as elevated, and only on the ARM64 build (not present on x64 pwsh, nor when launched from an elevated ARM64 cmd.exe). The Excel process inherits the variable via COM instantiation and the problematic app-compat shims are added during CreateProcess. A standalone C++/C# COM test app did not reproduce the problem. The reporter closed the issue as a Microsoft app-compat shimming issue, tracked by Windows OS bug 52322413, and reached out to the Windows AppCompat team.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Thorough reporter investigation including a negative C++ control test; no maintainer weighed in.",
+    "sources": [
+      {
+        "author": "IRQL-NOT-LESS-OR-EQUAL",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24005#issuecomment-2212588888"
+      },
+      {
+        "author": "IRQL-NOT-LESS-OR-EQUAL",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24005#issuecomment-2214940931"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-07-08T18:52:48Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24005-2",
+    "issue_number": 24005,
+    "issue_title": "ARM64 Powershell Microsoft Office COM invocation fails when running elevated",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24005",
+    "type": "workaround",
+    "summary": "Before invoking Office COM objects from an elevated ARM64 pwsh session, remove the __COMPAT_LAYER environment variable from the pwsh process.",
+    "detail": "The reporter found that removing __COMPAT_LAYER from the pwsh.exe process before invoking the Office applications via COM works around the app-compat shimming failure (e.g. `Remove-Item Env:__COMPAT_LAYER`). The variable is only set when ARM64 pwsh is launched elevated from Explorer.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Reporter-verified workaround; no maintainer verification in the thread.",
+    "sources": [
+      {
+        "author": "IRQL-NOT-LESS-OR-EQUAL",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24005#issuecomment-2212588888"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-07-08T18:52:48Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24014-1",
+    "issue_number": 24014,
+    "issue_title": "Enter-PSSession with VMName gives cast error",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24014",
+    "type": "root_cause",
+    "summary": "Enter-PSSession -VMName fails with \"Unable to cast object of type 'System.String' to type 'VMState'\" on Server 2016 because the Hyper-V module can only be imported there via implicit remoting, which serializes the VM State enum to a string.",
+    "detail": "On Windows Server 2016 (build 14393), Enter-PSSession -VMName 'testvm' throws InvalidCastException in GetRunspaceForVMSession at the check `(VMState)results[0].Properties[\"State\"].Value != VMState.Running`. Maintainer jborean93 diagnosed it: the Hyper-V module shipped with Server 2016 is not compatible with newer .NET, so PowerShell 7 imports it through an implicit remoting session (`New-PSSession -UseWindowsPowerShell; Import-Module -Name Hyper-V -PSSession $winPS`), and the enum value is serialized to System.String instead of Microsoft.HyperV.PowerShell.VMState. The same command works in Windows PowerShell 5.1, which loads the module directly. He submitted PR #24032 to handle the implicit-remoting case more leniently; he had no Server 2016 host to test with, but it still works on Server 2022 where the module loads natively.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by maintainer jborean93 (COLLABORATOR), who also opened the fix PR #24032.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24014#issuecomment-2217321683"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24014#issuecomment-2217409827"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2024-08-01T18:19:48Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24014-2",
+    "issue_number": 24014,
+    "issue_title": "Enter-PSSession with VMName gives cast error",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24014",
+    "type": "workaround",
+    "summary": "On Server 2016, run Enter-PSSession -VMName from Windows PowerShell (which loads the Hyper-V module directly), or upgrade the OS to Server 2019 or later where the Hyper-V module is natively .NET-compatible.",
+    "detail": "Maintainer jborean93's advice: there is not much that can be done to work around the problem on Server 2016 itself, since it will not ship the updated Hyper-V module; use Windows PowerShell to call Enter-PSSession, or upgrade the Windows OS to Server 2019 where the Hyper-V module is natively compatible with the newer .NET versions used by PowerShell 7.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Workarounds given by maintainer jborean93 (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24014#issuecomment-2217321683"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2024-08-01T18:19:48Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24018-1",
+    "issue_number": 24018,
+    "issue_title": "Integer literals in function arguments in non-decimal base are treated as strings by `-f`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24018",
+    "type": "design_decision",
+    "summary": "Hex (non-decimal) integer literals passed to untyped function parameters are wrapped in [psobject], so -f sees a string; this was previously reported and declared by design (#17199).",
+    "detail": "In `function bin($n) { \"{0:b}\" -f $n }`, calling `bin 0x10` prints `0x10` instead of `10000`, even though `$n -is [int]` is true: the [psobject] wrapper makes the format operator treat the value as a string. Community expert mklement0 noted the problem had been reported before but was unfortunately declared by design (#17199), and that it is one of many problems related to incidental [psobject] wrappers (summarized in #5579; related array case #14355). The reporter accepted the references and closed the issue.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "By-design declaration cited from #17199 by community expert mklement0; no maintainer commented in this thread. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) definitively cites the by-design declaration (#17199), and the reporter MatejKafka (CONTRIBUTOR) confirms ('You're right').",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24018#issuecomment-2211843594"
+      },
+      {
+        "author": "MatejKafka",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24018#issuecomment-2212065384"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-07-07T00:22:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24018-2",
+    "issue_number": 24018,
+    "issue_title": "Integer literals in function arguments in non-decimal base are treated as strings by `-f`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24018",
+    "type": "workaround",
+    "summary": "Cast explicitly to [int] before formatting non-decimal literals: \"{0:b}\" -f [int]$n prints 10000 for 0x10.",
+    "detail": "The reporter's own repro shows the explicit cast works: `\"{0:b}\" -f [int]$n` prints `10000` while `\"{0:b}\" -f $n` prints `0x10` for `bin 0x10`.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Demonstrated in the reporter's own repro; no maintainer verification in the thread. Re-audit batch_15 (2026-11-27): upgraded to high — MatejKafka (CONTRIBUTOR, reporter) demonstrates the workaround in the issue-body repro with exact outputs (10000 vs 0x10).",
+    "sources": [
+      {
+        "author": "MatejKafka",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24018"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-07-07T00:22:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24021-1",
+    "issue_number": 24021,
+    "issue_title": "Environment variable `%PROGRAMFILES%` for `cmd` expanded incorrectly to `C:\\Program Files (x86)`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24021",
+    "type": "answer",
+    "summary": "%PROGRAMFILES% expanding to C:\\Program Files (x86) under pwsh means the 32-bit build of PowerShell was installed; install the 64-bit build.",
+    "detail": "In 7.4.3, `cmd /c \"echo %PROGRAMFILES%\"` from pwsh returned `C:\\Program Files (x86)` instead of `C:\\Program Files`, while 7.4.2 and plain cmd returned the correct value. Community member jhoneill asked whether the reporter had somehow installed the 32-bit instead of the 64-bit PowerShell; the reporter confirmed \"Yesss, that was the problem.\"",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Community diagnosis; reporter confirmed it was the cause. Re-audit batch_15 (2026-11-27): upgraded to high — the reporter (diogo-rossi) explicitly confirmed the diagnosis ('Yesss, that was the problem').",
+    "sources": [
+      {
+        "author": "jhoneill",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24021#issuecomment-2214189498"
+      },
+      {
+        "author": "diogo-rossi",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24021#issuecomment-2214391347"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-07-08T15:08:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24023-1",
+    "issue_number": 24023,
+    "issue_title": "Comandlet «Get-Location» in parentheses",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24023",
+    "type": "answer",
+    "summary": "Get-Location -Stack emits the whole PathInfoStack as one object, but (...) forces auto-enumeration in a pipeline, so an empty stack yields no input and Get-Member complains; in an expression, (...) does not auto-enumerate.",
+    "detail": "Get-Location -Stack is unusual: it emits an enumerable (PathInfoStack) as a whole instead of enumerating its elements one by one. Enclosing a command in (...) forces auto-enumeration in a pipeline, so `(Get-Location -Stack) | Get-Member` on an empty stack is equivalent to `@() | Get-Member` and Get-Member complains by design. In an expression context, `(...)` does NOT auto-enumerate: `(Get-Location -Stack) -is [Management.Automation.PathInfoStack]` returns $true. To check whether the stack is empty, use `(Get-Location -Stack).Count -eq 0`. To pipe the stack object itself, wrap it with the comma operator: `,(Get-Location -Stack) | Get-Member`. Auto-enumeration applies to IEnumerable types except strings, dictionaries (IDictionary, including hashtables) and System.Xml.XmlNode; System.Data.DataTable is also enumerated via its .Rows property. The reporter thanked mklement0 for the explanation.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Explained in detail by community expert mklement0; reporter confirmed the explanation was important to them; no maintainer weighed in. Re-audit batch_15 (2026-11-27): upgraded to high — mklement0 (CONTRIBUTOR) gives the definitive detailed explanation (auto-enumeration, expression vs pipeline, .Count check, comma operator); the reporter thanked him and confirmed its importance.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24023#issuecomment-2215504774"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24023#issuecomment-2216302721"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24023#issuecomment-2218542498"
+      },
+      {
+        "author": "iRon7",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24023#issuecomment-2226843210"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-07-17T03:57:40Z",
+    "timeline_fully_covered": true
+  }
+]

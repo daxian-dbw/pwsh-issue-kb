@@ -1,0 +1,2288 @@
+[
+ {
+  "record_id": "PS-6243-1",
+  "issue_number": 6243,
+  "issue_title": "Unable to remove (default) property of registry item",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6243",
+  "type": "root_cause",
+  "summary": "The Registry provider converts the '(default)' property name to an empty string only when deleting the value, not when validating the property name, so removing the default value of a registry key fails.",
+  "detail": "Per stknohg's code reading, RegistryProvider.cs converts '(default)' to '' only at delete time (around L2329-2333), so the validation path rejects the name. iSazonov agreed it is a bug, stating the default value name should be null. The bug still reproduced in PowerShell 7.4.4 (ThubLives, 2023-11-16).",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Contributor stknohg's code analysis identifies the cause; maintainer iSazonov agrees it is a bug (default value name should be null).",
+  "sources": [
+   {
+    "author": "stknohg",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6243#issuecomment-369493982"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6243#issuecomment-369607175"
+   },
+   {
+    "author": "ThubLives",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6243#issuecomment-1815026864"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine-Providers",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-06-04T04:30:44Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6243-2",
+  "issue_number": 6243,
+  "issue_title": "Unable to remove (default) property of registry item",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6243",
+  "type": "workaround",
+  "summary": "Read or set a registry key's default value with the .NET [Microsoft.Win32.Registry] API or Get-Item's GetValue('') instead of the Registry provider's property cmdlets.",
+  "detail": "The reporter found that Get-Item ... .GetValue('') reads the default value and Set-Item -Value works, and using [Microsoft.Win32.Registry] directly avoids the provider's name-validation problem.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Reporter ZSkycat found and demonstrated the workaround himself (Get-Item GetValue('') reads the default; Set-Item -Value sets it).",
+  "sources": [
+   {
+    "author": "ZSkycat",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6243#issuecomment-370166215"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine-Providers",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-06-04T04:30:44Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6538-1",
+  "issue_number": 6538,
+  "issue_title": "Rename-Item -Force should replace an existing target item for symmetry with Move-Item and New-Item",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6538",
+  "type": "design_decision",
+  "summary": "Rename-Item refusing to replace an existing target, even with -Force, is by design: Rename-Item is an atomic in-place rename, while Move-Item is the cmdlet with replace semantics.",
+  "detail": "BrucePay (committee member) explained that Rename-Item and Move-Item have explicitly different semantics: Rename-Item performs an atomic in-place rename, so it will not replace an existing target item. Users who want replace behavior should use Move-Item.",
+  "status": "by_design",
+  "confidence": "high",
+  "confidence_reason": "Committee member (COLLABORATOR) states the design explicitly.",
+  "sources": [
+   {
+    "author": "BrucePay",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6538#issuecomment-378013764"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Breaking-Change",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-02-28T11:34:47Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6538-2",
+  "issue_number": 6538,
+  "issue_title": "Rename-Item -Force should replace an existing target item for symmetry with Move-Item and New-Item",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6538",
+  "type": "workaround",
+  "summary": "Use Move-Item -Force to replace an existing target item instead of Rename-Item -Force.",
+  "detail": "Move-Item -Force replaces the destination, which Rename-Item will not do. Confirmed by user18081972 in 2023. Note that Move-Item lacks -NewName scriptblock support, so it is not a drop-in replacement in every scenario.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Reporter mklement0 (CONTRIBUTOR) states the Move-Item -Force workaround in the issue body; user user18081972 confirms it works to rename and overwrite.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6538"
+   },
+   {
+    "author": "user18081972",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6538#issuecomment-1692484932"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Breaking-Change",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-02-28T11:34:47Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6688-1",
+  "issue_number": 6688,
+  "issue_title": "Input CJK characters has incorrect character widths",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6688",
+  "type": "troubleshooting",
+  "summary": "To tell whether a console character-width problem is in the engine or in PSReadLine, unload PSReadLine (Remove-Module PSReadLine) and retest; in this case the CJK character overlap persisted without PSReadLine.",
+  "detail": "SteveL-MSFT asked the reporter to test with PSReadLine removed; the overlap persisted, pointing at the console rather than PSReadLine. The issue was later closed by the reporter after the display looked fine on PowerShell 7 with Windows Terminal.",
+  "status": "resolved",
+  "confidence": "medium",
+  "confidence_reason": "Maintainer asked the diagnostic question and the test result pointed at the console, but the conclusion was not explicitly maintainer-confirmed.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6688#issuecomment-383069178"
+   },
+   {
+    "author": "saschanaz",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6688#issuecomment-1815387812"
+   }
+  ],
+  "labels": [
+   "WG-Interactive-Console"
+  ],
+  "closed_at": "2023-12-04T18:06:59Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6688-2",
+  "issue_number": 6688,
+  "issue_title": "Input CJK characters has incorrect character widths",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6688",
+  "type": "answer",
+  "summary": "CJK character widths display correctly on PowerShell 7 with Windows Terminal; the reporter closed the issue after confirming this.",
+  "detail": "Reported against 6.x-era console handling; saschanaz confirmed in November 2023 that it 'looks fine on PS7 with Windows Terminal' and closed the issue in December 2023 ('Anyway we can close this.').",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Reporter saschanaz confirms it looks fine on PS7 with Windows Terminal and closes the issue.",
+  "sources": [
+   {
+    "author": "saschanaz",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6688#issuecomment-1815387812"
+   },
+   {
+    "author": "saschanaz",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6688#issuecomment-1839194964"
+   }
+  ],
+  "labels": [
+   "WG-Interactive-Console"
+  ],
+  "closed_at": "2023-12-04T18:06:59Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6724-1",
+  "issue_number": 6724,
+  "issue_title": "Make using NuGet packages installed with Install-Package easier to use - make Add-Type support NuGet packages",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6724",
+  "type": "root_cause",
+  "summary": "Add-Type has no built-in support for NuGet packages: using a package installed with Install-Package requires manually locating the platform-appropriate *.dll in the package folder subtree and passing it to Add-Type.",
+  "detail": "The issue body shows the manual steps needed (find the right *.dll, pass it to Add-Type -Path). iSazonov pointed to the .NET AssemblyLoadContext design documentation and the related discussion in #9488 as the relevant context for why assembly loading makes this hard. No maintainer decision on adding NuGet support was recorded in the thread.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Manual-steps fact is in the issue body and undisputed; the load-context angle is only corroborated by a maintainer's link to the design docs, not a stated mechanism.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6724"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6724#issuecomment-495922006"
+   }
+  ],
+  "labels": [
+   "WG-Cmdlets"
+  ],
+  "closed_at": "2023-12-07T01:58:50Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6724-2",
+  "issue_number": 6724,
+  "issue_title": "Make using NuGet packages installed with Install-Package easier to use - make Add-Type support NuGet packages",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6724",
+  "type": "workaround",
+  "summary": "XCOPY-deploy a NuGet package (extract its contents) and pass each dependency assembly to Add-Type -Path individually, instead of relying on Add-Type to resolve the package.",
+  "detail": "aolszowka describes the XCOPY-deploy approach and references #11860; native helper libraries bundled in the package also need to be handled manually.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user workaround; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "aolszowka",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6724#issuecomment-713896777"
+   }
+  ],
+  "labels": [
+   "WG-Cmdlets"
+  ],
+  "closed_at": "2023-12-07T01:58:50Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6765-1",
+  "issue_number": 6765,
+  "issue_title": "Tab-completion fails for commands with the same name from different modules",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6765",
+  "type": "root_cause",
+  "summary": "When several imported modules export the same command name, tab completion lists one entry per module, so the same command appears multiple times; the duplicate list persists across sessions.",
+  "detail": "Each imported module adds another completion entry for the same command name. SteveL-MSFT proposed completing to the fully-qualified cmdlet path with the module prefix; MartinGC94 implemented a fix along those lines (PR open at the time of the thread). The issue carries the In-PR label and was closed 2025-03-04, but no merged PR is referenced in the thread.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Maintainer SteveL-MSFT proposes completing to the fully-qualified cmdlet path; contributor MartinGC94 confirms the duplicate-entry behavior and implemented a fix along those lines.",
+  "sources": [
+   {
+    "author": "anmenaga",
+    "author_association": "NONE",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6765"
+   },
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6765#issuecomment-385217316"
+   },
+   {
+    "author": "MartinGC94",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6765#issuecomment-1953203947"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "In-PR"
+  ],
+  "closed_at": "2025-03-04T12:57:41Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6765-2",
+  "issue_number": 6765,
+  "issue_title": "Tab-completion fails for commands with the same name from different modules",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6765",
+  "type": "workaround",
+  "summary": "PSReadLine deduplicates completion entries that have identical list-item text, which removes the duplicate entries for same-named commands from different modules.",
+  "detail": "MartinGC94 notes PSReadLine deduplicates entries with identical list-item text. This hides the duplicates in the interactive completion menu; it does not change the underlying completion behavior.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Contributor MartinGC94 states that PSReadLine deduplicates completion entries with identical list-item text.",
+  "sources": [
+   {
+    "author": "MartinGC94",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6765#issuecomment-1953203947"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "In-PR"
+  ],
+  "closed_at": "2025-03-04T12:57:41Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6868-1",
+  "issue_number": 6868,
+  "issue_title": "Add FileCompleterAttribute and DirectoryCompleterAttribute",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6868",
+  "type": "workaround",
+  "summary": "Use the public System.Management.Automation.CompletionCompleters.CompleteFilename API in a custom ArgumentCompleter to get file completion; there is no FileCompleterAttribute or DirectoryCompleterAttribute.",
+  "detail": "lzybkr pointed to the public CompleteFilename API as the way to implement file completion in a custom argument completer. x5i4k4 (2026) notes the API includes folders, so it does not distinguish files from directories.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Committee member lzybkr points to the public System.Management.Automation.CompletionCompleters.CompleteFilename API for file completion.",
+  "sources": [
+   {
+    "author": "lzybkr",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6868#issuecomment-389235614"
+   },
+   {
+    "author": "x5i4k4",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6868#issuecomment-3937565410"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-IntelliSense",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2026-09-17T05:20:54Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6969-1",
+  "issue_number": 6969,
+  "issue_title": "Add-Type -Language FSharp",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6969",
+  "type": "design_decision",
+  "summary": "Adding F# support to Add-Type is not planned: the team planned to remove Visual Basic support to reduce distribution size, so shipping fsharp.core for F# support was considered unrealistic.",
+  "detail": "iSazonov (2018-06-01): 'Today MSFT team plan to remove VisualBasic support in order to reduce distributive size. So adding F# looks unreal in near future.' He suggested refactoring Add-Type to support add-ins from optional modules instead. The issue was closed for no activity in 2023.",
+  "status": "not_planned",
+  "confidence": "high",
+  "confidence_reason": "COLLABORATOR states the team's plan explicitly.",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6969#issuecomment-393967261"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets"
+  ],
+  "closed_at": "2023-12-18T23:39:46Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-6969-2",
+  "issue_number": 6969,
+  "issue_title": "Add-Type -Language FSharp",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/6969",
+  "type": "workaround",
+  "summary": "Use JustinGrote's fsharp module, which provides Add-FSharpType as a substitute for Add-Type -Language FSharp.",
+  "detail": "JustinGrote's community module (github.com/justingrote/fsharp) adds Add-FSharpType.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user suggestion; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "JustinGrote",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/6969#issuecomment-1848103370"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets"
+  ],
+  "closed_at": "2023-12-18T23:39:46Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7010-1",
+  "issue_number": 7010,
+  "issue_title": "Copy-Item fails when copying multiple subdirectories to a target directory that did not previously exist",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7010",
+  "type": "root_cause",
+  "summary": "When the Copy-Item destination does not exist, it is treated as the destination item itself rather than as a container, so each source directory is copied onto the target in turn: a single subdirectory is silently swallowed (it becomes the target), and multiple subdirectories fail with 'Container cannot be copied onto existing leaf item'.",
+  "detail": "BrucePay explains the intent was to replicate cmd.exe concatenation behavior, but the implementation replaces the target instead of concatenating into it. The behavior differs between one and several source directories, which is why a single-subdirectory copy appears to succeed while producing the wrong result.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "COLLABORATOR explains the mechanism.",
+  "sources": [
+   {
+    "author": "BrucePay",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7010#issuecomment-395921557"
+   }
+  ],
+  "labels": [
+   "WG-Cmdlets",
+   "WG-Engine-Providers",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-04-18T23:50:04Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7010-2",
+  "issue_number": 7010,
+  "issue_title": "Copy-Item fails when copying multiple subdirectories to a target directory that did not previously exist",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7010",
+  "type": "workaround",
+  "summary": "Copy in two steps: first copy the directory structure with Copy-Item $src $dst -Filter {PSIsContainer} -Recurse -Force, then copy the contents with Copy-Item -Recurse -Path \"$src\\*\" -Destination $dst\\.",
+  "detail": "Proposed by 4lex11s while waiting for a fix.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user workaround; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "4lex11s",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7010#issuecomment-1762910043"
+   }
+  ],
+  "labels": [
+   "WG-Cmdlets",
+   "WG-Engine-Providers",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-04-18T23:50:04Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7050-1",
+  "issue_number": 7050,
+  "issue_title": "Tab completion on the Pipeline based on OutputType of previous command in the Pipeline",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7050",
+  "type": "design_decision",
+  "summary": "OutputType was added so that tab completion could be filtered by the previous command's output type, but the completion support was never implemented.",
+  "detail": "lzybkr: 'This very scenario is why OutputType was added in the first place, we just never got around to adding the necessary support in command completion.' He also cautioned about performance (exclude object/PSObject/string from filtering). No implementation followed; the issue was closed for no activity in 2025.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Committee member states the design history explicitly.",
+  "sources": [
+   {
+    "author": "lzybkr",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7050#issuecomment-400152351"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-IntelliSense",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2025-07-17T14:51:59Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7050-2",
+  "issue_number": 7050,
+  "issue_title": "Tab completion on the Pipeline based on OutputType of previous command in the Pipeline",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7050",
+  "type": "workaround",
+  "summary": "Use MartinGC94's custom TabExpansion2 function, which suggests commands based on the previous pipeline command's output type.",
+  "detail": "Single-user workaround; not verified by a maintainer.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user workaround; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "MartinGC94",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7050#issuecomment-1012284771"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-IntelliSense",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2025-07-17T14:51:59Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7093-1",
+  "issue_number": 7093,
+  "issue_title": "Improve user guidance during automatic prompting for mandatory parameter values",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7093",
+  "type": "known_limitation",
+  "summary": "Prompting for mandatory parameter values has several undisclosed behaviors: the !? / !\"\" / !! prompt commands are barely documented (only !? is mentioned, and only when a help message exists), only literal values can be entered (no variables or subexpressions, and $null cannot be entered), there is no tab completion for [ValidateSet()] parameters, an invalid value aborts the prompt, and empty input for a mandatory [int] becomes 0.",
+  "detail": "mklement0's body lists the gaps in the prompting experience. vexx32 agreed the HelpMessage should be printed by default rather than waiting for the user to type !?. No maintainer decision on changing the prompting behavior was recorded.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Detailed list by expert reporter (mklement0) with a maintainer agreeing on the HelpMessage point; the full list itself is not maintainer-confirmed.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7093"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7093#issuecomment-420292345"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-01-25T23:12:12Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7233-1",
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7233",
+  "type": "design_decision",
+  "summary": "The Working Group decided not to make console windows fully UTF-8 by default on Windows: the risk was judged too high, with too many unknowns, and the change would need the Windows team.",
+  "detail": "theJasonHelmick reported the WG decision on 2025-07-01. The issue is labeled Resolution-Won't Fix.",
+  "status": "not_planned",
+  "confidence": "high",
+  "confidence_reason": "COLLABORATOR reporting a Working Group decision.",
+  "sources": [
+   {
+    "author": "theJasonHelmick",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-3024863602"
+   }
+  ],
+  "labels": [
+   "Resolution-Won't Fix",
+   "WG-Interactive-Console",
+   "PowerShell-Docs needed",
+   "WG-Reviewed"
+  ],
+  "closed_at": "2025-07-03T08:31:03Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7233-2",
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7233",
+  "type": "root_cause",
+  "summary": "PowerShell defaults to UTF-8 when sending data to external programs ($OutputEncoding), but the console window still uses the legacy OEM code page, so output coming back from external programs is misinterpreted; the [console] encoding comes from the platform default (.NET ConsolePal).",
+  "detail": "iSazonov traced the asymmetry to the console encoding coming from the platform default via .NET ConsolePal (with source.dot.net links), while $OutputEncoding governs what PowerShell sends out. This is why non-ASCII output from native commands is garbled even though PowerShell itself uses UTF-8.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "COLLABORATOR traces the mechanism with source references.",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-416117369"
+   }
+  ],
+  "labels": [
+   "Resolution-Won't Fix",
+   "WG-Interactive-Console",
+   "PowerShell-Docs needed",
+   "WG-Reviewed"
+  ],
+  "closed_at": "2025-07-03T08:31:03Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7233-3",
+  "issue_number": 7233,
+  "issue_title": "Make console windows fully UTF-8 by default on Windows, in line with the behavior on Unix-like platforms - character encoding, code page",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7233",
+  "type": "workaround",
+  "summary": "Put [console]::InputEncoding = [console]::OutputEncoding = [System.Text.UTF8Encoding]::new() in $PROFILE (prepend $OutputEncoding = ... in Windows PowerShell); system-wide, change the code pages to 65001 via intl.cpl or the registry (ACP/OEMCP/MACCP = 65001, requires elevation and a reboot).",
+  "detail": "mklement0's summary comment documents both approaches. Caveats: a .NET bug sets UTF-8 with BOM, which breaks Start-Job; in Windows PowerShell the code-page change also alters Get-Content/Set-Content defaults and breaks BOM-less ANSI files. Demonese and Frulfump confirmed the profile approach works.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Contributor mklement0 documents both workarounds in a summary comment; users Demonese and Frulfump confirm the $PROFILE approach works.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-640243647"
+   },
+   {
+    "author": "Demonese",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-1903342330"
+   },
+   {
+    "author": "Frulfump",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7233#issuecomment-2993738303"
+   }
+  ],
+  "labels": [
+   "Resolution-Won't Fix",
+   "WG-Interactive-Console",
+   "PowerShell-Docs needed",
+   "WG-Reviewed"
+  ],
+  "closed_at": "2025-07-03T08:31:03Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7292-1",
+  "issue_number": 7292,
+  "issue_title": "Task Scheduler CIM Issues",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7292",
+  "type": "root_cause",
+  "summary": "MSFT_TaskMonthlyTrigger and MonthlyDOWTrigger properties (e.g. DaysOfMonth) are typed UInt16 even though the API implies a larger type, so some month/day combinations cannot be passed; instances are also returned typed as the base class MSFT_TaskTrigger, losing the derived properties.",
+  "detail": "The types are defined in C:\\Windows\\System32\\wbem\\SchedProv.mof (per Borgquite). Multiple users confirmed the mistyping. Borgquite explicitly notes that editing the MOF and recompiling with mofcomp is unsupported and test-system-only, so it is not recorded here as a workaround.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Reporter analysis plus multiple user confirmations and the MOF location; no maintainer conclusion in the thread.",
+  "sources": [
+   {
+    "author": "somewhatlogical",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7292"
+   },
+   {
+    "author": "Borgquite",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7292#issuecomment-2508222706"
+   }
+  ],
+  "labels": [
+   "WG-Cmdlets",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-08-31T00:55:48Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7569-1",
+  "issue_number": 7569,
+  "issue_title": "path completion of unc paths with spaces fails to quote resulting path",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7569",
+  "type": "root_cause",
+  "summary": "Share names returned for UNC tab completion are never escaped or quoted (CompletionCompleters.cs, around L4119-4142), unlike file names, so completing a share containing spaces (or a $ in hidden shares such as C$) inserts an unusable path.",
+  "detail": "msftrncs traced the problem to the share-name completion code, which does not escape $ or spaces. iSazonov reproduced the bug with and without PSReadLine for share names with spaces (but not for folder names inside shares). Status is resolved only because the issue carries the In-PR label and was closed 2025-02-25; no merged PR is referenced in the thread.",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov reproduced the bug for share names with spaces, confirming contributor msftrncs's diagnosis.",
+  "sources": [
+   {
+    "author": "msftrncs",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7569#issuecomment-415639418"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7569#issuecomment-415292646"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Interactive-IntelliSense",
+   "In-PR"
+  ],
+  "closed_at": "2025-02-25T07:02:58Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7569-2",
+  "issue_number": 7569,
+  "issue_title": "path completion of unc paths with spaces fails to quote resulting path",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7569",
+  "type": "troubleshooting",
+  "summary": "Unload PSReadLine (Remove-Module PSReadLine) to determine whether a completion bug is in the engine or in PSReadLine.",
+  "detail": "iSazonov used this to isolate the UNC share completion bug to the engine.",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov himself used the unload-PSReadLine diagnostic (reproduced with and without PSReadLine) to isolate the bug to the engine.",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7569#issuecomment-415292646"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Interactive-IntelliSense",
+   "In-PR"
+  ],
+  "closed_at": "2025-02-25T07:02:58Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7603-1",
+  "issue_number": 7603,
+  "issue_title": "Import-CSV has very high filesize-to-memory consumption ratio of around 50",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7603",
+  "type": "known_limitation",
+  "summary": "Import-Csv has a roughly 50x file-size-to-memory ratio for wide CSVs when the result is assigned to a variable (a 150 MB file can consume about 7 GB): each cell becomes a PSNoteProperty with 48 bytes of overhead.",
+  "detail": "powercode measured the ratio and traced it to per-cell PSNoteProperty overhead. Piping to Out-Null shows almost no usage because the objects stay in Gen0 and are collected. iSazonov added that the cmdlet behaves better under .NET Framework, where the GC frees memory more aggressively, and suggested adjusting .NET Core GC settings.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Two COLLABORATORs: one measured and traced the cause, the other added the GC context.",
+  "sources": [
+   {
+    "author": "powercode",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7603#issuecomment-462117627"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7603#issuecomment-462121642"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement"
+  ],
+  "closed_at": "2025-11-19T17:22:02Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7603-2",
+  "issue_number": 7603,
+  "issue_title": "Import-CSV has very high filesize-to-memory consumption ratio of around 50",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7603",
+  "type": "workaround",
+  "summary": "Generate a typed class for the CSV rows and cast each row ([MyCsv] $_) instead of using PSObjects, which avoids the per-cell PSNoteProperty overhead.",
+  "detail": "powercode provided example code and a gist, plus a PR #8860 prototype. No independent verification in the thread.",
+  "status": "workaround_available",
+  "confidence": "medium",
+  "confidence_reason": "Proposed by a COLLABORATOR, but with no independent verification in the thread.",
+  "sources": [
+   {
+    "author": "powercode",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7603#issuecomment-462185739"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement"
+  ],
+  "closed_at": "2025-11-19T17:22:02Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7844-1",
+  "issue_number": 7844,
+  "issue_title": "Get-Package cmdlet (and related cmdlets in PackageManagement do not work)",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7844",
+  "type": "answer",
+  "summary": "PowerShell Core does not support the msi/msu/Programs package providers, so Get-Package lists only NuGet and PowerShellGet packages (and in 6.1.0 only modules under C:\\Program Files\\PowerShell\\Modules).",
+  "detail": "kvprasoon explained the missing providers. vexx32 (COLLABORATOR) could not reproduce the report but did not contradict the provider explanation.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Contributor kvprasoon (CONTRIBUTOR) explains the missing msi/msu/Programs providers with concrete Get-Package output; high per the all-contributors rule.",
+  "sources": [
+   {
+    "author": "kvprasoon",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7844#issuecomment-423796893"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7844#issuecomment-423787270"
+   }
+  ],
+  "labels": [
+   "Area-PowerShellGet",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-02-05T10:41:50Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7844-2",
+  "issue_number": 7844,
+  "issue_title": "Get-Package cmdlet (and related cmdlets in PackageManagement do not work)",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7844",
+  "type": "workaround",
+  "summary": "Use the third-party AnyPackage module, which provides Programs and Msu providers for Get-Package.",
+  "detail": "Single-user suggestion; not verified by a maintainer.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user suggestion; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "ThomasNieto",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7844#issuecomment-1659249592"
+   }
+  ],
+  "labels": [
+   "Area-PowerShellGet",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-02-05T10:41:50Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7967-1",
+  "issue_number": 7967,
+  "issue_title": "Symbolic link creation always requires elevation on Windows",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7967",
+  "type": "known_limitation",
+  "summary": "New-Item -ItemType SymbolicLink requires elevation because PowerShell does not pass SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE, even with Developer Mode enabled.",
+  "detail": "The limitation is stated in lzybkr's body (he is a committee member). jacktose confirmed it on 7.3.9 and zaragozamartin91 on 7.4.2. iSazonov noted .NET's File.CreateSymbolicLink API handles the flag, suggesting a path to a fix. Note the contradiction in the thread: lzybkr (2023-12-11) thought it might be fixed in 7.4, but a 7.4.2 report (2024-05-11) shows it still occurs.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Committee member's body plus a maintainer note and version-specific confirmations through 7.4.2.",
+  "sources": [
+   {
+    "author": "lzybkr",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7967"
+   },
+   {
+    "author": "jacktose",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7967#issuecomment-671584832"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7967#issuecomment-985655166"
+   },
+   {
+    "author": "zaragozamartin91",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7967#issuecomment-2105975829"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Area-FileSystem-Provider"
+  ],
+  "closed_at": "2023-12-06T01:51:14Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7999-1",
+  "issue_number": 7999,
+  "issue_title": "Backtick escaping inconsistent",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7999",
+  "type": "root_cause",
+  "summary": "Wildcard path arguments are unescaped a varying, unpredictable number of times before matching (a WildcardPattern escape/unescape inconsistency, cf. #7407): e.g. Get-Item './`[script.ps1' finds [script.ps1 when it should error.",
+  "detail": "rjmholt investigated the escape/unescape inconsistency. The WG decided the fix should also cover native globbing (#15959). Filtering via Get-ChildItem * -Include '*`[' does NOT exhibit the bug (mklement0). The issue was closed stale in 2026-09-17 without a fix (danielzgtg confirms it still occurs).",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "COLLABORATOR investigation; WG position on the fix scope.",
+  "sources": [
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7999#issuecomment-429117510"
+   },
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7999#issuecomment-429154105"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7999#issuecomment-913830005"
+   },
+   {
+    "author": "danielzgtg",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7999#issuecomment-2089415906"
+   }
+  ],
+  "labels": [
+   "WG-Engine-Providers",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2026-09-17T05:20:52Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-7999-2",
+  "issue_number": 7999,
+  "issue_title": "Backtick escaping inconsistent",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/7999",
+  "type": "workaround",
+  "summary": "Use the fully provider-qualified path Microsoft.PowerShell.Core\\FileSystem::<path> to avoid the wildcard unescaping bug.",
+  "detail": "rjmholt's workaround. Note the bug does not occur when filtering with Get-ChildItem * -Include.",
+  "status": "workaround_available",
+  "confidence": "medium",
+  "confidence_reason": "Maintainer-proposed workaround; no independent verification in the thread.",
+  "sources": [
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/7999#issuecomment-429154105"
+   }
+  ],
+  "labels": [
+   "WG-Engine-Providers",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2026-09-17T05:20:52Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8012-1",
+  "issue_number": 8012,
+  "issue_title": "Impossible to open Runspace using OpenAsync and return after initial session state is loaded",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8012",
+  "type": "root_cause",
+  "summary": "StateChanged/AvailabilityChanged events fire prematurely (LocalConnection.cs L677) before the initial session state finishes loading, so OpenAsync callers cannot tell when the runspace is actually usable; the same applies to remote runspaces, which can hang for up to 30 minutes.",
+  "detail": "KirkMunro traced the premature events to the LocalConnection.cs block (L681-705). SteveL-MSFT confirmed: 'Technically, the runspace is Opened, but if InitialSessionState is not complete it's limited.' The committee position (SteveL, 2019-01-23) was that the client should know when the runspace is available, that major work would be needed, and that an RFC would be welcome.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "MEMBER confirms the reporter's code-level analysis and states the committee position.",
+  "sources": [
+   {
+    "author": "KirkMunro",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8012#issuecomment-429406583"
+   },
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8012#issuecomment-430846883"
+   },
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8012#issuecomment-457011612"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Committee-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-05-14T11:03:22Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8012-2",
+  "issue_number": 8012,
+  "issue_title": "Impossible to open Runspace using OpenAsync and return after initial session state is loaded",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8012",
+  "type": "workaround",
+  "summary": "In the AvailabilityChanged handler, wait for the second time the runspace enters the Available state before using it.",
+  "detail": "KirkMunro's workaround; he notes it is unreliable because the count depends on the contents of the initial session state.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single expert user, self-described as unreliable; no maintainer confirmation.",
+  "sources": [
+   {
+    "author": "KirkMunro",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8012#issuecomment-429406583"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Committee-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-05-14T11:03:22Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8105-1",
+  "issue_number": 8105,
+  "issue_title": "Can we get rid of the \"address\" method?",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8105",
+  "type": "design_decision",
+  "summary": "The Engine WG agreed the Address method should be hidden from the reflection members of T[] types, since it is not callable from PowerShell and is already hidden in Roslyn; the implementation would filter it out in the .NET adapter.",
+  "detail": "daxian-dbw reported the WG decision (2023-06-12). Address is a CLI array method returning a by-ref pointer, exposed as a property by the .NET adapter, and it shadows XML element names in member enumeration. The decision was never implemented; the issue was closed for no activity 2023-12-18.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "MEMBER reporting a Working Group decision.",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8105#issuecomment-1588119225"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-18T06:09:43Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8105-2",
+  "issue_number": 8105,
+  "issue_title": "Can we get rid of the \"address\" method?",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8105",
+  "type": "workaround",
+  "summary": "Use .foreach('address') to access the XML address elements that the Address method shadows.",
+  "detail": "BrucePay's workaround for reaching the shadowed XML elements.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Committee member BrucePay provides the concrete workaround (.foreach('address')) with a working example.",
+  "sources": [
+   {
+    "author": "BrucePay",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8105#issuecomment-441745771"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-18T06:09:43Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8106-1",
+  "issue_number": 8106,
+  "issue_title": "Add tab completion for -Scope parameters",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8106",
+  "type": "design_decision",
+  "summary": "The committee agreed to support tab completion for -Scope parameters via a completer, not via ValidateSet: a wrong value produces the same error either way, so validation adds nothing.",
+  "detail": "SteveL-MSFT reported the committee agreement (2018-12-05); iSazonov discussed the ValidateSet alternative. Status is resolved only because the issue carries the In-PR label and was closed 2023-12-19; no merged PR is referenced in the thread.",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Maintainer SteveL-MSFT reports the committee agreement to support tab completion for -Scope via a completer; maintainer iSazonov concurs on the completer approach.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8106#issuecomment-444694115"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8106#issuecomment-432223477"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Committee-Reviewed",
+   "Hacktoberfest-Accepted",
+   "In-PR"
+  ],
+  "closed_at": "2023-12-19T09:12:34Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8106-2",
+  "issue_number": 8106,
+  "issue_title": "Add tab completion for -Scope parameters",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8106",
+  "type": "workaround",
+  "summary": "Register a custom argument completer for -Scope (Local/Script/Global) via Register-ArgumentCompleter, or use TabExpansionPlusPlus, which already includes scope completion.",
+  "detail": "Reporter endowdly confirms his custom completer solution 'works just fine'; he later noted importing the full TabExpansionPlusPlus module alone solves the problem, since it already includes scope completion for every command with a -Scope parameter. No maintainer verified either variant.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Reporter endowdly confirms his custom completer solution 'works just fine'.",
+  "sources": [
+   {
+    "author": "endowdly",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8106#issuecomment-432415892"
+   },
+   {
+    "author": "endowdly",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8106#issuecomment-439273140"
+   },
+   {
+    "author": "endowdly",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8106#issuecomment-439526720"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Committee-Reviewed",
+   "Hacktoberfest-Accepted",
+   "In-PR"
+  ],
+  "closed_at": "2023-12-19T09:12:34Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8224-1",
+  "issue_number": 8224,
+  "issue_title": "\"Where-Object -Property ...\" should not accept method names because they're not properties",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8224",
+  "type": "root_cause",
+  "summary": "When -Property is given a method name, Where-Object tests the method definition object (a PSMethod, always truthy) instead of calling the method, so Where-Object get_Length or ToString passes every input object.",
+  "detail": "mklement0's analysis (explicitly framed as 'I think'), demonstrated with Where-Object ToString -is [PSMethod]. The absence of an -ArgumentList parameter is what causes the parameter-binding error for calls such as ToString('000'). No maintainer confirmation.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Expert analysis, explicitly tentative; no maintainer confirmation.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8224#issuecomment-1576734937"
+   }
+  ],
+  "labels": [
+   "WG-Language",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-09T22:30:38Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8606-1",
+  "issue_number": 8606,
+  "issue_title": "Make Clear-Host clear the scrollback buffer too on all platforms ",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8606",
+  "type": "design_decision",
+  "summary": "The committee agreed Clear-Host should behave consistently across platforms (screen-only by default, i.e. Unix behavior on Windows) with a -All switch to also clear the scrollback buffer; not a breaking change since it is interactive.",
+  "detail": "SteveL-MSFT reported the committee decision (2019-01-23). mklement0 argued the Unix behavior is accidental (clear's man page says scrollback clearing is intended when the E3 capability exists) and the CoreFx team agreed Console.Clear() should clear the scrollback too; the -All switch was never implemented. iSazonov (2023-11-14) said Console.Clear was fixed in .NET 8, but mklement0 reports it is NOT fixed on macOS as of .NET 8.0 rc2 / PS 7.4.0-rc.1.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "MEMBER reporting a committee decision.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8606#issuecomment-457007101"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8606#issuecomment-1809473447"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8606#issuecomment-1809483322"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-Console",
+   "Committee-Reviewed",
+   "Waiting - DotNetCore",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-05-21T04:39:13Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8606-2",
+  "issue_number": 8606,
+  "issue_title": "Make Clear-Host clear the scrollback buffer too on all platforms ",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8606",
+  "type": "workaround",
+  "summary": "On Unix-like platforms, emit $host.ui.Write(\"`e[3J\") after Clear-Host to clear the scrollback buffer.",
+  "detail": "mklement0's proposal in the issue body. Expert proposal; the workaround itself has no maintainer confirmation.",
+  "status": "workaround_available",
+  "confidence": "medium",
+  "confidence_reason": "Expert proposal in the issue body; no maintainer confirmation of the workaround.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8606"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-Console",
+   "Committee-Reviewed",
+   "Waiting - DotNetCore",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-05-21T04:39:13Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8707-1",
+  "issue_number": 8707,
+  "issue_title": "Stream outputs from different PowerShell instances mixed up when run inside a RunSpacePool",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8707",
+  "type": "known_limitation",
+  "summary": "When multiple PowerShell instances share a RunspacePool, Verbose/Debug/Information records can cross instance boundaries or go missing in the per-instance Streams collections.",
+  "detail": "Reported with a repro back to PowerShell 4.0; guyrleech confirmed the behavior in 2023. No diagnosis and no maintainer conclusion in the thread.",
+  "status": "known_limitation",
+  "confidence": "low",
+  "confidence_reason": "Reporter observation plus one user confirmation; no diagnosis and no maintainer conclusion.",
+  "sources": [
+   {
+    "author": "mvadu",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8707"
+   },
+   {
+    "author": "guyrleech",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8707#issuecomment-1636148299"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-01-18T13:48:42Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8845-1",
+  "issue_number": 8845,
+  "issue_title": "ProxyCommand does not support ArgumentCompleterAttribute for ParameterMetadata",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8845",
+  "type": "root_cause",
+  "summary": "GetProxyAttributeData in TypeMetadata.cs only handles a hard-coded set of attribute types, and ArgumentCompleterAttribute is not among them, so ProxyCommand drops ArgumentCompleter attributes when generating a proxy function.",
+  "detail": "MiYanni's code-precise analysis in the issue body (with file/line references). Single author, no maintainer confirmation; the reporter said in 2023-11-16 that the issue still stands as of then.",
+  "status": "known_limitation",
+  "confidence": "low",
+  "confidence_reason": "Single author, code-precise but with no maintainer confirmation.",
+  "sources": [
+   {
+    "author": "MiYanni",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8845"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2026-09-17T05:20:51Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-8876-1",
+  "issue_number": 8876,
+  "issue_title": "ProxyCommand does not support DontShow property for ParameterMetadata",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/8876",
+  "type": "root_cause",
+  "summary": "GetProxyParameterData has no processing for the DontShow property of ParameterAttribute, so ProxyCommand drops DontShow when generating a proxy function.",
+  "detail": "MiYanni's analysis in the issue body, same pattern as #8845. Single author, no maintainer confirmation.",
+  "status": "known_limitation",
+  "confidence": "low",
+  "confidence_reason": "Single author, no maintainer confirmation.",
+  "sources": [
+   {
+    "author": "MiYanni",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/8876"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2026-09-17T05:20:50Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9089-1",
+  "issue_number": 9089,
+  "issue_title": "Feature Request: What if $PSScriptRoot returned $PWD when used interactively?",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9089",
+  "type": "design_decision",
+  "summary": "Returning $PWD for $PSScriptRoot in interactive use was not adopted: interactive input cannot be detected, and the change is too risky because real scripts may depend on the empty value; the related PR #18764 was declined.",
+  "detail": "iSazonov noted interactive input cannot be detected; lzybkr called it a risky change since real scripts may use the empty value in meaningful ways. MartinGC94 noted the related PR #18764 was declined (2023-06-15).",
+  "status": "not_planned",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov states interactive input cannot be detected; committee member lzybkr calls the change risky; contributor MartinGC94 confirms PR #18764 was declined.",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9089#issuecomment-471145622"
+   },
+   {
+    "author": "lzybkr",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9089#issuecomment-471327115"
+   },
+   {
+    "author": "MartinGC94",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9089#issuecomment-1592948059"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-20T02:00:39Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9089-2",
+  "issue_number": 9089,
+  "issue_title": "Feature Request: What if $PSScriptRoot returned $PWD when used interactively?",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9089",
+  "type": "workaround",
+  "summary": "Replace $PSScriptRoot with $PWD when pasting code, via a custom PSReadLine key binding / PSConsoleHostReadLine override.",
+  "detail": "lzybkr suggested replacing $PSScriptRoot with $PWD when pasting; SeeminglyScience provided proxy-function code implementing the PSReadLine override. Note it does not work in the VSCode preview extension.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Committee member lzybkr suggests replacing $PSScriptRoot with $PWD via a PSReadLine key binding; SeeminglyScience (CONTRIBUTOR) provides the complete proxy-function implementation.",
+  "sources": [
+   {
+    "author": "lzybkr",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9089#issuecomment-471327115"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9089#issuecomment-471526194"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-20T02:00:39Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9119-1",
+  "issue_number": 9119,
+  "issue_title": "Performance problem: -Name slows down Get-ChildItem -Recurse",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9119",
+  "type": "root_cause",
+  "summary": "With -Recurse and -Name, recursion happens outside the FileSystemProvider (manual recursion plus GetCorrectCasedPath() per item: three calls per subdirectory per level plus one per file) instead of using .NET EnumerateFileSystemEntries; name strings are also re-resolved to FileInfo objects to attach .PSPath/.PSParentPath extended properties.",
+  "detail": "SteveL-MSFT explains the mechanism; HumanEquivalentUnit relays jborean93's analysis of the FileInfo re-resolution. SteveL proposed a GetChildNames() recursion overload but decided not to implement it for now ('not a mainline issue').",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "MEMBER explains the mechanism.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9119#issuecomment-571766244"
+   },
+   {
+    "author": "HumanEquivalentUnit",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9119#issuecomment-1606338708"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "WG-Engine-Performance",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-30T13:29:28Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9119-2",
+  "issue_number": 9119,
+  "issue_title": "Performance problem: -Name slows down Get-ChildItem -Recurse",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9119",
+  "type": "workaround",
+  "summary": "Use Get-ChildItem -Recurse | Select-Object FullName instead of -Name.",
+  "detail": "SteveL's timings: 277 ms vs 1397 ms vs 449 ms (Select-Object FullName vs -Name vs baseline). Maintainer-provided workaround with measurements.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Maintainer-provided workaround with timings.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9119#issuecomment-571766244"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "WG-Engine-Performance",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2023-12-30T13:29:28Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9284-1",
+  "issue_number": 9284,
+  "issue_title": "ConvertTo-Csv / Export-Csv do not create valid CSV with new-lines and double-quotes",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9284",
+  "type": "workaround",
+  "summary": "Read the file with Get-Content -Raw (without -Raw, newlines are stripped before ConvertFrom-Csv) and use ConvertTo-Csv -UseQuotes AsNeeded; the CSV round-trip then works.",
+  "detail": "lselden demonstrated the correct reading pattern. The reporter (jsnape) confirmed: 'my bad... works just fine. Happy to close.' The original complaint was NOT a PowerShell bug - the round-trip works when the file is read correctly.",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Contributor lselden demonstrated the correct read pattern; reporter jsnape explicitly confirms 'this works just fine' and closes the issue.",
+  "sources": [
+   {
+    "author": "lselden",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9284#issuecomment-861629289"
+   },
+   {
+    "author": "jsnape",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9284#issuecomment-2118752245"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Resolution-Answered"
+  ],
+  "closed_at": "2024-05-20T00:19:06Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9552-1",
+  "issue_number": 9552,
+  "issue_title": "get-itemproperty : Unable to cast object of type 'System.Int64' to type 'System.Int32' (Specified cast is not valid).",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9552",
+  "type": "design_decision",
+  "summary": "Get-ItemProperty should report a non-terminating error (like dir) when a registry value's declared type does not match its data, and continue enumerating, instead of throwing a terminating InvalidCastException that returns nothing.",
+  "detail": "iSazonov proposed following dir behavior (write the error and continue); mklement0 agreed; ArmaanMcleod implemented it (PR pending review 2024-07-27). iSazonov said in 2025-01-03 that it 'will be fixed in the next release', expected with .NET 9.0.1. Caveat: no in-thread confirmation that the fix shipped; craiglandis reported it still reproducing in 7.5.0-rc.1 / 7.4.6 in January 2025 (before the fix).",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov proposes the dir-like non-terminating-error behavior and says it will be fixed in the next release; contributor mklement0 agrees; contributor ArmaanMcleod implemented the PR.",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552#issuecomment-1878975978"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552#issuecomment-1878993687"
+   },
+   {
+    "author": "ArmaanMcleod",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552#issuecomment-2254283568"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552#issuecomment-2568721167"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "WG-Engine-Providers",
+   "In-PR"
+  ],
+  "closed_at": "2024-12-27T04:09:33Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9552-2",
+  "issue_number": 9552,
+  "issue_title": "get-itemproperty : Unable to cast object of type 'System.Int64' to type 'System.Int32' (Specified cast is not valid).",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9552",
+  "type": "known_limitation",
+  "summary": "A registry value declared DWORD but containing 64-bit data (written by third-party installers such as Netbeans, Unity, or AMD drivers) makes Get-ItemProperty fail with \"Unable to cast object of type 'System.Int64' to type 'System.Int32'\" and return nothing; -ErrorAction SilentlyContinue does not suppress it because the error is terminating.",
+  "detail": "Reported by craiglandis (2025-01-03) with repros on 7.5.0-rc.1 and 7.4.6; does not reproduce in Windows PowerShell 5.1. The mismatched values are written by third-party installers.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Detailed user report with versions; no maintainer confirmation.",
+  "sources": [
+   {
+    "author": "jszabo98",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552"
+   },
+   {
+    "author": "craiglandis",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552#issuecomment-2568558139"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "WG-Engine-Providers",
+   "In-PR"
+  ],
+  "closed_at": "2024-12-27T04:09:33Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9552-3",
+  "issue_number": 9552,
+  "issue_title": "get-itemproperty : Unable to cast object of type 'System.Int64' to type 'System.Int32' (Specified cast is not valid).",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9552",
+  "type": "workaround",
+  "summary": "Use Get-Item plus $subkey.GetValue(\"value name\") instead of Get-ItemProperty to read registry values whose declared type does not match their data.",
+  "detail": "Single-user workaround from craiglandis; not verified by a maintainer.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user workaround; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "craiglandis",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9552#issuecomment-2568558139"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "WG-Engine-Providers",
+   "In-PR"
+  ],
+  "closed_at": "2024-12-27T04:09:33Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9701-1",
+  "issue_number": 9701,
+  "issue_title": "Make methods in custom classes support optional parameters",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9701",
+  "type": "known_limitation",
+  "summary": "In PowerShell classes, declaring a default value for a method parameter (e.g. [string] Bar($Baz = 'Bam')) is accepted by the parser but silently ignored, so the parameter is effectively mandatory.",
+  "detail": "SeeminglyScience explains TypeDefiner ignores the assignment, and .NET method parameter defaults must be constants in metadata. rjmholt identifies two problems: .NET methods with optional parameters are not honored at execution time, and the PS parser does not reject assignment in method parameter specifications. vexx32 (2024-04-22): no active work is planned, though a contribution would be welcome (review would take a long time). A fix for #7534 would address the first problem.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Maintainer rjmholt confirms the mechanism (two problems: .NET optional parameters not honored at execution; parser does not reject assignment); SeeminglyScience (CONTRIBUTOR) explains the TypeDefiner behavior.",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9701#issuecomment-495185237"
+   },
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9701#issuecomment-495273476"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9701#issuecomment-2068441236"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Language",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-10-26T12:03:02Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9803-1",
+  "issue_number": 9803,
+  "issue_title": "System-wide logging in case script or command fails due to Code Integrity (WDAC) and/or Constrained Language Mode imposed by it",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9803",
+  "type": "known_limitation",
+  "summary": "When a script fails due to WDAC/Constrained Language Mode imposed behind the scenes (e.g. run by an app like OpsMgr), there is no convenient system-wide log recording what was blocked and why: PowerShell logs the WDAC check but not its result, and the UnauthorizedAccessException carries no flag identifying WDAC.",
+  "detail": "iSazonov: the code logs the fact of the WDAC check (SecurityManager.cs) but not its result, and the exception has no WDAC flag. PaulHigin (Security WG): more logging is possible if it does not disclose sensitive information, but a specific scenario is needed. TravisEz13 (MEMBER): the Security WG will look at logging the stack on WDAC failure. As of a 2023 comment, the reporter had heard the feature was added in 7.4, but no details or confirmation appear in the thread. AppLocker logs do not exist on Server Core, which is the point of the issue.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov confirms from the code that only the WDAC check is logged, not its result, and the exception carries no WDAC flag; Security WG members acknowledge the gap.",
+  "sources": [
+   {
+    "author": "pronichkin",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9803"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9803#issuecomment-799935374"
+   },
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9803#issuecomment-799759298"
+   },
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9803#issuecomment-801322520"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "OS-Windows",
+   "WG-Security",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-08-07T19:31:14Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9803-2",
+  "issue_number": 9803,
+  "issue_title": "System-wide logging in case script or command fails due to Code Integrity (WDAC) and/or Constrained Language Mode imposed by it",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9803",
+  "type": "workaround",
+  "summary": "Check the AppLocker log for WDAC events 8029/8038, which record code-integrity blocks, or use Log Analytics.",
+  "detail": "romero126's pointer. Single user, unverified; and AppLocker logging is absent on Server Core, so this does not cover the issue's main scenario.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user pointer; unverified and does not cover the Server Core scenario.",
+  "sources": [
+   {
+    "author": "romero126",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9803#issuecomment-828923707"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "OS-Windows",
+   "WG-Security",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-08-07T19:31:14Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9847-1",
+  "issue_number": 9847,
+  "issue_title": "Class hidden properties still serialized to JSON",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9847",
+  "type": "root_cause",
+  "summary": "ConvertTo-Json serializes hidden class properties because it hands the object to Newtonsoft.Json, which assembles JSON via reflection without the PSObject visibility filtering that ConvertTo-Xml/CustomSerialization (and Get-Member, ConvertTo-Csv) apply.",
+  "detail": "Brad-Christie traced the difference: ConvertTo-Xml iterates PSObject.properties through the CustomSerialization serializer (with PSMemberInfoIntegratingCollection filtering), while ConvertTo-Json hands off to Newtonsoft without that context. mklement0 affirmed the behavior is unexpected: Select-Object (with wildcards) and ConvertTo-Csv/Export-Csv do not include hidden properties, so ConvertTo-Json should act the same. iSazonov suggested it 'may be fixed in #11198 as a side effect', but that was speculative and unconfirmed.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Reporter analysis plus expert affirmation; the only maintainer comment speculates about a fix in #11198 without confirming it.",
+  "sources": [
+   {
+    "author": "Brad-Christie",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9847#issuecomment-499671445"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9847#issuecomment-554791910"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-06-04T04:30:44Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9882-1",
+  "issue_number": 9882,
+  "issue_title": "Segmentation fault when using cyrillic in remote session from Linux to Windows",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9882",
+  "type": "known_limitation",
+  "summary": "Non-ASCII (e.g. Cyrillic) strings in WinRM remoting from Linux to Windows crash pwsh with a segfault ('Failed to convert string with iconv, 7'); Cyrillic characters are not supported in the Linux WSMan client (psl-omi-provider) implementation.",
+  "detail": "Reproduced on both Windows PowerShell 5.1 and PowerShell 6.2.1 targets, with and without PSReadLine, and with Invoke-Command -File. The crash is in WSManRunShellCommandEx (psl-omi-provider Client.c). It does not happen with remoting over the SSH channel (reporter, 2023).",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Contributor PaulHigin states plainly that Cyrillic characters are not supported in the Linux WSMan client implementation; the crash was reproduced by the reporter on multiple targets.",
+  "sources": [
+   {
+    "author": "MVKozlov",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9882"
+   },
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9882#issuecomment-531023437"
+   },
+   {
+    "author": "MVKozlov",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9882#issuecomment-1770440568"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Remoting",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-04-23T19:47:33Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-9882-2",
+  "issue_number": 9882,
+  "issue_title": "Segmentation fault when using cyrillic in remote session from Linux to Windows",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/9882",
+  "type": "workaround",
+  "summary": "Use SSH-based remoting instead of WinRM, or copy the script to the remote machine with Copy-Item -ToSession and run it from the file instead of Invoke-Command -File.",
+  "detail": "The reporter's own workarounds. Single user, not verified by a maintainer.",
+  "status": "workaround_available",
+  "confidence": "high",
+  "confidence_reason": "Reporter MVKozlov states he works around the issue with Copy-Item -ToSession and that SSH remoting does not exhibit the crash.",
+  "sources": [
+   {
+    "author": "MVKozlov",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9882#issuecomment-501640114"
+   },
+   {
+    "author": "MVKozlov",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/9882#issuecomment-1770440568"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Remoting",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-04-23T19:47:33Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10002-1",
+  "issue_number": 10002,
+  "issue_title": "tab completion of a provider path notation UNC share name is not possible",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10002",
+  "type": "known_limitation",
+  "summary": "Tab completion of a UNC share name does not work when the path uses provider notation (Microsoft.PowerShell.Core\\FileSystem::\\\\server\\): the share-name completion code does not resolve the provider notation before checking for the UNC \\\\server\\share pattern.",
+  "detail": "msftrncs's code-precise analysis (CompletionCompleters.cs L4119-4142): the provider notation does not affect any other part of tab completion, only share-name completion. The same code is responsible for #7569 (unescaped $ and spaces in share names). Status is resolved only because the issue carries the In-PR label and was closed 2025-02-25; no merged PR is referenced in the thread.",
+  "status": "resolved",
+  "confidence": "medium",
+  "confidence_reason": "Code-precise analysis by the reporter, who also analyzed #7569; no maintainer confirmation, and the resolved status rests only on the In-PR label.",
+  "sources": [
+   {
+    "author": "msftrncs",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10002"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-IntelliSense",
+   "In-PR"
+  ],
+  "closed_at": "2025-02-25T07:02:58Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10046-1",
+  "issue_number": 10046,
+  "issue_title": "Suggests \"Type !? for Help\" but does not recognize !? when prompting for credential",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10046",
+  "type": "known_limitation",
+  "summary": "When prompting for a mandatory parameter of type PSCredential or SecureString, the '(Type !? for Help.)' hint is shown but typing !? is treated as the user name or secret value instead of displaying the HelpMessage; with [string] parameters !? works as expected.",
+  "detail": "iSazonov reproduced the issue. jdhitsolutions confirmed it also affects SecureString parameters and that [string] parameters behave correctly; still a problem in 7.4.0-preview.4. The reporter confirmed it still occurs in 7.4.1 and 7.4.4. Not a regression: the same behavior exists in Windows PowerShell 2.0 and 5.1 (where the credential prompt is a dialog box that also does not accept !? as a user name).",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Two COLLABORATORs reproduce/confirm the scope, plus reporter confirmations through 7.4.4.",
+  "sources": [
+   {
+    "author": "KalleOlaviNiemitalo",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10046"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10046#issuecomment-508341021"
+   },
+   {
+    "author": "jdhitsolutions",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10046#issuecomment-1668221221"
+   }
+  ],
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2025-02-07T17:18:20Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10231-1",
+  "issue_number": 10231,
+  "issue_title": "Subclassing ValueType with custom constructor crashes with internal CLR error",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10231",
+  "type": "design_decision",
+  "summary": "The Engine WG decided that subclassing System.ValueType in a PowerShell class should be actively prevented with a helpful parse-time error ('Subclassing ValueType is not supported' or similar) instead of crashing; there are no immediate plans to support emitting value types.",
+  "detail": "IISResetMe reported the WG review (2022-07-21): 'the current behavior is less than ideal... we should actively prevent System.ValueType from being used as a base class and instead emit a more helpful error at parse-time.' The decision was never implemented; the issue was closed for no activity in 2025.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "COLLABORATOR reporting a Working Group decision.",
+  "sources": [
+   {
+    "author": "IISResetMe",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10231#issuecomment-1191946982"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Up-for-Grabs",
+   "WG-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2025-08-22T09:05:42Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10231-2",
+  "issue_number": 10231,
+  "issue_title": "Subclassing ValueType with custom constructor crashes with internal CLR error",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10231",
+  "type": "known_limitation",
+  "summary": "Defining a PowerShell class that subclasses System.ValueType and instantiating it crashes PowerShell with 'Internal CLR error (0x80131506)' and a repeating stack trace of about 5,000 lines.",
+  "detail": "Reproduced by SeeminglyScience (top WG voice) on 7.0.0-preview.2 with both parameterless and parameterized constructors; the WG agreed the behavior is less than ideal. The expected behavior would be either a parse error or special handling for value types.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "WG-reviewed: the WG agreed the behavior is less than ideal, and the crash is demonstrated in the issue body.",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10231"
+   },
+   {
+    "author": "IISResetMe",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10231#issuecomment-1191946982"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Up-for-Grabs",
+   "WG-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2025-08-22T09:05:42Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10303-1",
+  "issue_number": 10303,
+  "issue_title": "REQ: Don't throw for a class with member names differing by only by casing",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10303",
+  "type": "design_decision",
+  "summary": "The committee decided that for types with members differing only by case, a single member matches case-insensitively; with two case variants, an exact-case match returns that member, and a casing matching none returns a new error (with no mention of CLS compliance).",
+  "detail": "SteveL-MSFT reported the committee decision (2019-10-28). It supersedes the earlier committee stance (joeyaiello, 2019-09-04) that PowerShell only supports CLS-compliant assemblies. The decision was never implemented; the issue remains Up-for-Grabs and was closed for no activity in 2024 (mklement0 asked for it to be reopened). mklement0 notes the decision is underspecified for member enumeration (Get-Member output, .psobject.Members, default formatting) and would be a minor breaking change for methods.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "MEMBER reporting a committee decision.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10303#issuecomment-547118052"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10303#issuecomment-2308994778"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "Committee-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-06-18T08:55:29Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10303-2",
+  "issue_number": 10303,
+  "issue_title": "REQ: Don't throw for a class with member names differing by only by casing",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10303",
+  "type": "known_limitation",
+  "summary": "Types with properties or fields differing only by letter case are unusable in PowerShell: Get-Member and static member access throw 'The field or property ... differs only in letter casing ... The type must be Common Language Specification (CLS) compliant' (ExtendedTypeSystemException, FullyQualifiedErrorId NotACLSComplaintField), while case-variant methods are quietly accepted with an undefined winner, and enum values with case variants are only accessible via case-sensitive casts.",
+  "detail": "mklement0 summarized the inconsistent behavior as of 7.0.0-preview.3: methods that are case variations are quietly accepted and only one takes effect (undefined which, since reflection enumeration order is not guaranteed); properties/fields throw and make the type unusable; enum case variations can be used only via casts, case-exactly, and otherwise default to the numerically lowest value. The error text's CLS-compliance rationale is misleading: this is the only place PowerShell checks CLS compliance, and PowerShell itself is not CLS-compliant (e.g. public uint members in System.Management.Automation). Real-world triggers: dnlib's MethodAttributes enum and Terminal.Gui.Key.",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Behavior demonstrated in the issue body, summarized by the top community expert, and presupposed by the committee decision.",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10303"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10303#issuecomment-528986958"
+   },
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10303#issuecomment-547118052"
+   },
+   {
+    "author": "essentialexch",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10303#issuecomment-1854660429"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "Committee-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-06-18T08:55:29Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10371-1",
+  "issue_number": 10371,
+  "issue_title": "Some drivers throw an exception when fetched with Get-Service, but still return the object anyway",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10371",
+  "type": "design_decision",
+  "summary": "The committee agreed that if a single property value cannot be retrieved, suppressing the error is a better user experience; a non-terminating error is appropriate only if an entire object cannot be retrieved.",
+  "detail": "SteveL-MSFT reported the committee decision (2019-09-18). jborean93 implemented it in PR #24245, which suppresses the error when the description contains an invalid MUI entry (returning $null) and handles missing SERVICE_QUERY_CONFIG access. The fix shipped in PowerShell 7.6.0-preview.5 (release notes: 'Update Get-Service to ignore common errors when retrieving non-critical properties for a service (#24245)').",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "MEMBER committee decision plus implementation by a COLLABORATOR and release-notes confirmation in the thread.",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-532897970"
+   },
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-2330175444"
+   },
+   {
+    "author": "KalleOlaviNiemitalo",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-3710489571"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Committee-Reviewed",
+   "In-PR"
+  ],
+  "closed_at": "2025-04-21T21:17:13Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10371-2",
+  "issue_number": 10371,
+  "issue_title": "Some drivers throw an exception when fetched with Get-Service, but still return the object anyway",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10371",
+  "type": "known_limitation",
+  "summary": "Get-Service emits a misleading non-terminating error ('Service X cannot be queried...', ErrorCategory PermissionDenied, FullyQualifiedErrorId CouldNotGetServiceInfo) for services or drivers whose Description/DisplayName registry values reference a missing MUI resource (Win32 error 15100, 'The resource loader failed to find MUI file'), even though the service object is still returned; with $ErrorActionPreference = 'Stop' the error terminates the script.",
+  "detail": "KalleOlaviNiemitalo traced the two errors: GetServiceCommand.AddProperties fails on QueryServiceConfig2 (Win32 error 15100) and ServiceController.get_StartType throws a Win32Exception on QueryServiceConfig. Affected services include msquic/WinQuic, SshdBroker, McpManagementService and WaaSMedicSvc; Windows PowerShell 5.1 does not retrieve the description, so it shows no error. iSazonov reproduced the issue. Fixed by PR #24245 in 7.6.0-preview.5.",
+  "status": "resolved",
+  "confidence": "high",
+  "confidence_reason": "Maintainer reproduction plus detailed analysis; fix shipped per release notes cited in the thread.",
+  "sources": [
+   {
+    "author": "irisxzhou",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371"
+   },
+   {
+    "author": "KalleOlaviNiemitalo",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-522911896"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-522848681"
+   },
+   {
+    "author": "mniederw",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-1459112449"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Committee-Reviewed",
+   "In-PR"
+  ],
+  "closed_at": "2025-04-21T21:17:13Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10371-3",
+  "issue_number": 10371,
+  "issue_title": "Some drivers throw an exception when fetched with Get-Service, but still return the object anyway",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10371",
+  "type": "workaround",
+  "summary": "Add -ErrorAction SilentlyContinue to the Get-Service call, or fix the service's registry Description/DisplayName values by replacing the @%SystemRoot%\\...,-100/-101 MUI references with plain strings.",
+  "detail": "irisxzhou found -ErrorAction SilentlyContinue lets the (correctly returned) object through. mniederw documented the registry fix (e.g. set McpManagementService's Description to 'Universal Print Management Service' via regedit), noting the correct strings can only be guessed by research.",
+  "status": "workaround_available",
+  "confidence": "low",
+  "confidence_reason": "Single-user workarounds; not verified by a maintainer.",
+  "sources": [
+   {
+    "author": "irisxzhou",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-522670533"
+   },
+   {
+    "author": "mniederw",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10371#issuecomment-1459112449"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Committee-Reviewed",
+   "In-PR"
+  ],
+  "closed_at": "2025-04-21T21:17:13Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10476-1",
+  "issue_number": 10476,
+  "issue_title": "Invoke-Expression and Invoke-Command: redirecting the error stream to the success stream discards error output",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10476",
+  "type": "known_limitation",
+  "summary": "Redirecting the error stream of Invoke-Expression or Invoke-Command output to the success stream (2>&1 or *>&1) silently discards the error output; redirecting to a file works as expected.",
+  "detail": "mklement0's repro: (Invoke-Expression $cmd *>&1) returns 5 items instead of 6 - the Write-Error output is quietly dropped. The same applies to local Invoke-Command and to native commands' stderr (bad-samaritan: Invoke-Expression \"cmd.exe /c nonexistingcommand 123\" *>&1 produces no output). Confirmed on 7.1 and in the 7.2.0-preview.2 preview (PHeonix25, mklement0). No maintainer comment in the thread.",
+  "status": "known_limitation",
+  "confidence": "medium",
+  "confidence_reason": "Expert reporter plus multiple user confirmations; no maintainer confirmation.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10476"
+   },
+   {
+    "author": "bad-samaritan",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10476#issuecomment-720123877"
+   },
+   {
+    "author": "PHeonix25",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10476#issuecomment-755255560"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-02-23T06:02:22Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10476-2",
+  "issue_number": 10476,
+  "issue_title": "Invoke-Expression and Invoke-Command: redirecting the error stream to the success stream discards error output",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10476",
+  "type": "workaround",
+  "summary": "Enclose the call in parentheses ((Invoke-Expression $cmd) *>&1) - at the cost of losing streaming behavior - or embed the redirection in the command string (Invoke-Expression \". { $cmd } 2>&1\"); for commands built in memory, prefer script blocks invoked directly (. $cmd 2>&1).",
+  "detail": "mklement0's workarounds. Note the embedded-redirection workaround does not apply to a nonexistent command, because invoking one triggers a statement-terminating error that needs try/catch (mklement0, 2021-01-11). Direct invocation of external programs with 2> works fine; only combining 2> with Invoke-Expression is broken.",
+  "status": "workaround_available",
+  "confidence": "medium",
+  "confidence_reason": "Expert author; confirmed in-thread by another user's alternative workaround.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10476"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10476#issuecomment-755275305"
+   }
+  ],
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-02-23T06:02:22Z",
+  "timeline_fully_covered": true
+ },
+ {
+  "record_id": "PS-10628-1",
+  "issue_number": 10628,
+  "issue_title": "ConvertFrom-Json and Test-Json accept non-compliant/non-standard JSON - no way to strictly validate JSON",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10628",
+  "type": "known_limitation",
+  "summary": "As of PowerShell 7.4, Test-Json and ConvertFrom-Json are inconsistent: Test-Json was switched to System.Text.Json (PR #18141, 7.4.0-preview.4) and now rejects nonstandard JSON (trailing commas, // comments) that it previously accepted, while ConvertFrom-Json still accepts it; the strictness was an unanticipated side effect of the parser switch, not a deliberate strict mode.",
+  "detail": "Originally both cmdlets were lenient because Test-Json delegated to Json.NET's JObject.Parse (iSazonov). The JSON Schema implementation was updated to JsonSchema.Net with System.Text.Json parsing (gregsdennis), merged in PR #18141 and included in 7.4.0-preview.4 (KalleOlaviNiemitalo). mklement0 notes this was a massively breaking change for Test-Json and that the requested -Strict switch was never implemented (see also #21338, #20782).",
+  "status": "known_limitation",
+  "confidence": "high",
+  "confidence_reason": "Contributor gregsdennis confirms the parser switch to System.Text.Json; KalleOlaviNiemitalo confirms PR #18141 merged in 7.4.0-preview.4; maintainer iSazonov confirms the original Json.NET delegation.",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10628#issuecomment-2045582499"
+   },
+   {
+    "author": "KalleOlaviNiemitalo",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10628#issuecomment-1783050009"
+   },
+   {
+    "author": "gregsdennis",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10628#issuecomment-1631635374"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10628#issuecomment-535383234"
+   }
+  ],
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Waiting - DotNetCore",
+   "Resolution-No Activity"
+  ],
+  "closed_at": "2024-10-14T15:15:46Z",
+  "timeline_fully_covered": true
+ }
+]

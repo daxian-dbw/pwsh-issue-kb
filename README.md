@@ -1,0 +1,156 @@
+# PowerShell Issue 知识库（PS-KB）
+
+把 `PowerShell/PowerShell` 仓库里散落的 issue 知识（已解答的问题、未修复 issue 的
+workaround、design decision 解释）抽取出来，建成结构化、可检索、可引用的知识库。
+首要用途：查已有答案（新问题先找现成答案/绕法/定论）；其次：问答与研究。
+不是 duplicate triage（仓库已有 similar-issues-ai bot 做重复上报）。
+
+- **目标仓库**：`PowerShell/PowerShell`
+- **当前范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue，共 **1627 个**（不含 PR）
+- **状态（2026-11-28）**：2,027 条记录，覆盖 1,296 个 issue；正式评估 57/60（v2，
+  Recall@5 0.98、MRR 0.88）；MVP 网页版已上线；样本评估已退役。流程见 `docs/PIPELINE.md`。
+- **设计文档**：`docs/DESIGN.md`（架构、数据模型、抽取流程、检索设计、评估方法）
+
+## Quickstart
+
+```bash
+git clone <repo-url> powershell-kb
+cd powershell-kb
+
+# Docker（推荐）：同一个镜像到哪都能跑
+docker build -t ps-kb .
+docker run --rm ps-kb          # 冒烟测试：正式评估，应为 57/60
+
+# 或本地 Python 3.12（当前流水线只需标准库；依赖是向量 + API 阶段用的）
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+pip install -r requirements.txt
+python3 scripts/eval_formal.py   # 应为 57/60
+```
+
+贡献方式见 `CONTRIBUTING.md`。注意：任何地方都不要保存 token——GitHub PAT
+与 API key 只通过标准输入/环境变量传入，永不写进文件、日志或报告。
+
+## 目录结构
+
+```text
+powershell-kb/
+├── README.md                  # 本文件：项目说明 + 复用手册
+├── CONTRIBUTING.md            # 贡献指南：搭建、流水线、规则、评审
+├── Dockerfile                 # 可移植镜像：python:3.12-slim + torch CPU + 依赖；默认跑正式评估当冒烟测试
+├── requirements.txt           # 向量 + API 阶段依赖（当前流水线只需标准库）
+├── .gitignore / .dockerignore # 代码与数据分离：原始抓取数据不进 git、不进镜像
+├── docs/
+│   ├── DESIGN.md              # 详细设计文档（架构、数据模型、抽取、检索、评估、附录 C 权重规则）
+│   ├── PIPELINE.md            # 构建流水线：初建/重建/扩展通用流程
+│   └── BACKEND_DESIGN.md      # 后端与更新循环设计草稿（待定稿）
+├── scripts/                   # 全部可复用的程序（见下表）
+│   ├── fetch_issues.py        # HTML 抓取：索引 + 详情（无 token 时的备用路线）
+│   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
+│   ├── fetch_timeline.py      # REST API 抓取：每个 issue 的 timeline events（必抓项，需只读 PAT）
+│   ├── split_api.py           # 把 API 全量切成抽取分片
+│   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
+├── data/                      # 全部生成的数据（21 MB）
+│   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
+│   ├── issues_raw_sample.json # HTML 抓取的 311 个 issue 详情（正文 + 评论）
+│   ├── issues_raw_api.json    # API 抓取的全量详情（进行中；完成后含 1627 个 issue 的完整评论）
+│   ├── knowledge_base.json    # 合并后的知识库：346 条记录，覆盖 148 个 issue
+│   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
+│   ├── knowledge_batch_1..5.json  # 5 组抽取的原始产出（每组 30 个 issue）
+│   ├── slices/slice_1..5.json     # 抽取输入分片（150 个样本 issue）
+│   ├── api_slices/            # （全量抽取时生成）API 全量的抽取分片
+│   ├── eval_formal.json       # 正式评估集 v2：60 条（duplicate 25 / 问答 22 / 设计决策 11 / 应拒答 2）
+│   ├── fetch_report.md        # 第一阶段采集报告（含 GitHub 搜索 1000 条上限的发现）
+│   └── checkpoint_*.json      # 各脚本的断点续跑 checkpoint
+├── mvp/
+│   └── index.html             # MVP 检索页（查知识 / 新 issue 去重检查 / 1627 索引；本地搜索，无需服务器）
+├── raw/                       # HTML 抓取的原始页面（165 MB：311 个详情页 + 113 个列表页）
+│                              # 仅作溯源与 reparse 用；交接时可删，删后可用脚本重新抓取
+└── logs/                      # 各次抓取的日志
+```
+
+总大小约 187 MB，其中 `raw/` 占 165 MB。如需交接给别人：`raw/` 可以不带（脚本可重抓），
+其余部分约 22 MB。
+
+## 脚本一览（全部可直接复用）
+
+| 脚本 | 用途 | 依赖 | 典型命令 |
+|---|---|---|---|
+| `scripts/fetch_issues.py` | 无 token 时走 `github.com` HTML 抓索引与详情；1.5–2 秒间隔、断点续跑 | 标准库 + requests | `python3 scripts/fetch_issues.py index` / `details` / `all` / `reparse` |
+| `scripts/fetch_api.py` | **推荐**：走 REST API 抓 issue 全文 + **完整**评论（分页拉全），断点续跑 | 标准库（urllib） | 见下 |
+| `scripts/fetch_timeline.py` | 走 REST API 抓每个 issue 的 timeline events（`closed` / `cross-referenced` / `labeled`；**必抓项**，见 DESIGN.md §2.2 与附录 C.3），断点续跑 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_timeline.py` |
+| `scripts/fetch_pr_refs.py` | 搜索 API 按 issue 号找引用 PR（修复 PR 发现渠道，30 次/分钟；REST/GraphQL timeline 均不返回 cross-referenced 事件，见 DESIGN.md 附录 C.3） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_pr_refs.py` |
+| `scripts/check_prs.py` | 批量核对一批 PR 号的合入状态（state/merged/merged_at） | 标准库（urllib） | `echo <PAT> \| python3 scripts/check_prs.py <numbers.json>` |
+| `scripts/build_timeline_review.py` | 生成逐 issue 证据对照表（记录 status + 搜索 PR + timeline 关闭事件 + 自动标记 A/B/C/D） | 标准库 | `python3 scripts/build_timeline_review.py` |
+| `scripts/apply_timeline_changes.py` | 应用复核改动清单（含主审撤销规则与 sources_add 身份核对；只改 status/confidence/reason/summary/detail/sources） | 标准库 | `python3 scripts/apply_timeline_changes.py` |
+| `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
+| `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + `data/issues_index.json` 重新生成 `mvp/index.html` | 标准库 | `python3 scripts/build_mvp.py` |
+| `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
+
+## Token 的处理（重要）
+
+- 项目里**任何地方都没有保存 token**：脚本、数据、文档、日志里都没有。
+  `fetch_api.py` 只在启动时从标准输入读一行 token，仅保留在当次进程的内存里；
+  进程结束或机器重启后 token 即消失，下次运行需重新提供。
+- 只读 PAT 即可（fine-grained PAT，只需 `PowerShell/PowerShell` 的读权限）。
+  实测：认证后 core 限额 5000 次/小时；全量 1627 个 issue 约需 3000–3500 次调用。
+- 匿名调用 `api.github.com` 在本机共享出口 IP 上会被限流（403），不要用匿名方式跑 API 脚本。
+
+## 复用手册：抓取更早的已关闭 issue（例如 2023-11-27 之前）
+
+按以下顺序跑，不需要重写任何程序。注意两点前提：
+
+1. **GitHub 搜索单次查询最多返回 1000 条**，所以索引必须按关闭日期分段抓，
+   每段的 issue 数控制在 1000 以内（实测方法见 `data/fetch_report.md` 第 2 节）。
+2. `fetch_issues.py index` 会把结果**合并进** `data/issues_index.json`。
+   为新时间窗抓索引前，请先把现有索引备份改名（例如
+   `cp data/issues_index.json data/issues_index_2023-2026.json`），
+   否则两个时间窗会混进同一个文件。
+
+步骤（在 `~/workspace/powershell-kb` 下执行，`<A>..<B>` 换成实际日期段）：
+
+```bash
+# 1. 分段抓新时间窗的索引（每段 <1000 条；段与段按关闭日期衔接，不要重叠也不要留空）
+python3 scripts/fetch_issues.py index --query "is:issue is:closed closed:<A>..<B>"
+# 2. 把这次的新索引单独存一份（避免与旧索引混淆）
+cp data/issues_index.json data/issues_index_<A>_<B>.json
+# 3. 用 PAT 走 API 抓新时间窗的详情与完整评论（--index/--out 指定新文件）
+python3 scripts/fetch_api.py --index data/issues_index_<A>_<B>.json \
+    --out data/issues_raw_api_<A>_<B>.json < token.txt
+# 3b. 抓新时间窗的 timeline events（必抓项，与详情同一份 token；断点续跑靠 --out 文件本身）
+echo <PAT> | python3 scripts/fetch_timeline.py --index data/issues_index_<A>_<B>.json \
+    --out data/issues_timeline_api_<A>_<B>.json
+# 4. 切片（每片 100 个 issue；--src/--outdir 可指向新时间窗的文件）
+python3 scripts/split_api.py --src data/issues_raw_api_<A>_<B>.json \
+    --outdir data/api_slices_<A>_<B> 100
+# 5. 抽取：按 docs/DESIGN.md 第 3、4 章的记录格式与置信度规则，
+#    对每个分片抽取 knowledge record，写入 data/knowledge_batch_<窗>_N.json，
+#    再合并进 data/knowledge_base.json（去重 key：record_id）
+# 6. 重新生成 MVP 页并重跑评估
+python3 scripts/build_mvp.py
+python3 scripts/eval_formal.py
+```
+
+中断后续跑：`fetch_api.py`、`fetch_timeline.py` 与 `fetch_issues.py` 都是断点续跑的，
+重跑同一条命令会自动跳过已完成的部分（checkpoint 在 `data/checkpoint_*.json`，timeline 靠 `--out` 文件本身续跑）。
+
+## 数据格式要点
+
+- `issues_raw_api.json` / `issues_raw_sample.json`：每条一个 issue，
+  字段含 `number, title, body（Markdown 原文）, labels, state, state_reason,
+  author, created_at, closed_at, url, comments[]`，
+  每条评论含 `author, author_association, is_maintainer, created_at, url, body`。
+- `knowledge_base.json`：每条记录含 `record_id（PS-<issue号>-<序号>）, issue_number,
+  issue_title, issue_url, type（answer / workaround / design_decision / root_cause /
+  known_limitation / troubleshooting）, summary, detail, status, confidence（high/medium/low）,
+  confidence_reason, sources[]（作者 + 评论链接 + 是否 maintainer）, labels, closed_at,
+  timeline_fully_covered`。记录的 `summary/detail` 为英文（保留原文术语与代码）。
+- 抽取规则见 `docs/DESIGN.md` 第 3、4 章；评估方法见第 6 章。
+
+## 已知局限（截至 2026-11-27）
+
+- HTML 抓取的样本评论覆盖率 74.1%（长讨论串缺中间评论）；API 全量抓取完成后该缺口消失，
+  样本知识库届时会被全量知识库取代。
+- 样本偏向长讨论串（评论数 ≥15 的 issue），不代表 1627 条全貌；低评论 issue 的抽取产出率待全量验证
+  （1627 个 issue 中 1409 个只有 1–14 条评论，46 个 0 评论）。
+- MVP 目前是关键词检索（BM25 思路的简化版 + 停用词 + 最低分数阈值）；向量检索按设计文档下一阶段接入。
+  样本评估结论：16/20 通过，duplicate 8/8，Recall@5 0.88，MRR 0.78（详见 `data/eval_report.md`）。

@@ -1,0 +1,1649 @@
+[
+  {
+    "record_id": "PS-24718-1",
+    "issue_number": 24718,
+    "issue_title": "CTRL+backspace behavior is unexpected when `&&` is involved",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24718",
+    "type": "answer",
+    "summary": "Ctrl+Backspace in PowerShell is PSReadLine's BackwardKillWord function, which deletes by word characters, not by tokens; that is why `dotnet restore --force-evaluate &&` loses `-evaluate` instead of just `&&`.",
+    "detail": "The behavior is controlled by PSReadLine, specifically its BackwardKillWord function bound by default to Ctrl+Backspace. Without PSReadLine (e.g. pwsh -NoProfile -NonInteractive) only the `&&` token is removed, as in conhost.exe. The same behavior is tracked in the PSReadLine repo (PSReadLine#4275). The reporter replied 'This is a fantastic answer. Thanks!'",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the answer ('This is a fantastic answer. Thanks!') per DESIGN.md §3.5.",
+    "sources": [
+      {
+        "author": "surfingoldelephant",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24718#issuecomment-2564766031"
+      },
+      {
+        "author": "MartyIX",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24718#issuecomment-2565213923"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-31T17:11:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24718-2",
+    "issue_number": 24718,
+    "issue_title": "CTRL+backspace behavior is unexpected when `&&` is involved",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24718",
+    "type": "workaround",
+    "summary": "Bind Ctrl+Backspace to PSReadLine's ShellBackwardKillWord for token-based deletion, and persist the binding in $PROFILE.",
+    "detail": "Set-PSReadLineKeyHandler -Chord Ctrl+Backspace -Function ShellBackwardKillWord makes Ctrl+Backspace delete the whole `&&` token instead of part of the previous word. Add the Set-PSReadLineKeyHandler call to $PROFILE to persist it across sessions; a fully custom key handler is needed for further tweaks such as removing the trailing space.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the answer that contains this workaround ('This is a fantastic answer. Thanks!') per DESIGN.md §3.5.",
+    "sources": [
+      {
+        "author": "surfingoldelephant",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24718#issuecomment-2564766031"
+      },
+      {
+        "author": "MartyIX",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24718#issuecomment-2565213923"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-31T17:11:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24722-1",
+    "issue_number": 24722,
+    "issue_title": "Why doesn't PowerShell use my system's language pack?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24722",
+    "type": "answer",
+    "summary": "PowerShell 7 (Core) has not been localized, unlike Windows PowerShell 5.1, so its UI stays in English even on a zh-CN system; localization is tracked in #19860.",
+    "detail": "mklement0 explained that PowerShell 7 has not (yet?) been localized, unlike the legacy Windows PowerShell 5.1, and pointed to #666 and #19860. Maintainer kilasuit closed the issue as a duplicate of #19860. Note the body also pastes an unrelated CommandNotFound suggestion error (a null-values ArgumentNullException in the suggestion code), which was not addressed in the thread.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit confirmed the duplicate of #19860, and contributor mklement0 gave the explanation.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24722#issuecomment-2565369356"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24722#issuecomment-2599540308"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2025-01-19T10:07:44Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24740-1",
+    "issue_number": 24740,
+    "issue_title": "`Start-Transcript` throws when `$Transcript` is a `PSObject` wrapped `string`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24740",
+    "type": "workaround",
+    "summary": "When Start-Transcript fails with 'Unable to cast object of type PSObject to type System.String' after the documented $Transcript preference-variable example, cast the variable explicitly: $Transcript = [string]$Transcript.",
+    "detail": "The docs example #3 builds $Transcript with Join-Path from a '~' path; the resulting value is a PSObject-wrapped string and Start-Transcript cannot cast it. Adding `$Transcript = [string]$Transcript` after setting the variable fixes it; the reporter confirmed this works on both Windows and Linux. The issue also occurs only with '~' paths, not with UNC or full local paths.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the workaround works on Windows and Linux; contributor SeeminglyScience confirmed the mechanism.",
+    "sources": [
+      {
+        "author": "billkindle",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24740#issuecomment-2571721220"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24740#issuecomment-2571722633"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Up-for-Grabs",
+      "In-PR"
+    ],
+    "closed_at": "2025-02-07T17:23:07Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24740-2",
+    "issue_number": 24740,
+    "issue_title": "`Start-Transcript` throws when `$Transcript` is a `PSObject` wrapped `string`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24740",
+    "type": "root_cause",
+    "summary": "Start-Transcript does handle '~' paths; the failure is that the $Transcript preference variable's value is wrapped in a PSObject and the cmdlet code casts it directly instead of unwrapping it first.",
+    "detail": "SeeminglyScience pinpointed the code (StartTranscriptCmdlet.cs line 180) and proposed the fix `_outFilename = (string)PSObject.Base(value);`. The issue carries the In-PR label and was closed as completed, but the thread names no fixing PR or release version.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Contributor SeeminglyScience diagnosed the exact code location; the In-PR label and completed closure corroborate a fix.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24740#issuecomment-2571722633"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Up-for-Grabs",
+      "In-PR"
+    ],
+    "closed_at": "2025-02-07T17:23:07Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24744-1",
+    "issue_number": 24744,
+    "issue_title": "Tab-completion in custom provider adds spurious repeated path on non-container items",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24744",
+    "type": "root_cause",
+    "summary": "Tab completion in a custom provider offers completions under non-container items because the completer appends the child names returned by `gci <path>` to the base path even when the returned object is the base path itself.",
+    "detail": "The reporter traced it to CompletionCompleters.cs (lines 4825-4828): the child names of the output from `gci <path>` are appended to the base path even when the output is the exact same object as the base path. Because pathInfo is normalized to remove trailing separators, provider code cannot detect that the completer is enumerating a non-container item. Contributor MartinGC94 reproduced the behavior (e.g. `Int:/2/3/` completing to `Int:/2/3/3` although 3 is not a container). The issue carries the In-PR label and was closed as completed, but the thread names no fixing PR or version.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Contributor MartinGC94 reproduced and confirmed the behavior; the reporter diagnosed the exact code location.",
+    "sources": [
+      {
+        "author": "fsackur",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24744#issuecomment-2573846838"
+      },
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24744#issuecomment-2574183021"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Needs-Investigation",
+      "In-PR",
+      "WG-NeedsReview"
+    ],
+    "closed_at": "2025-02-26T12:01:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24744-2",
+    "issue_number": 24744,
+    "issue_title": "Tab-completion in custom provider adds spurious repeated path on non-container items",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24744",
+    "type": "workaround",
+    "summary": "A custom provider can work around the spurious tab-completion children by detecting that completion is running (via a stack-trace check for CommandCompletion.CompleteInput) and skipping WriteItemObject for non-container items while completing.",
+    "detail": "The reporter's workaround adds an IsTabCompleting() helper that regex-matches `System.Management.Automation.CommandCompletion.CompleteInput(` in Environment.StackTrace; GetItem returns early without calling WriteItemObject for non-container items when tab-completing. The reporter uses this workaround himself. Suggested engine-side fixes (filter `gci` output to exclude the base path itself, or discard results whose PSPath matches the provided path) were not confirmed implemented in the thread.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Workaround devised and used by the reporter himself (fsackur, NONE association, normal weight); no maintainer, contributor or other user confirmed the workaround works, and the source comment carries no reactions. Contributor MartinGC94 confirmed only the underlying bug, not the workaround. Downgraded high -> medium on audit (2026-11-27): a reporter's self-report of his own workaround is not an independent confirmation.",
+    "sources": [
+      {
+        "author": "fsackur",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24744#issuecomment-2573923166"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Needs-Investigation",
+      "In-PR",
+      "WG-NeedsReview"
+    ],
+    "closed_at": "2025-02-26T12:01:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24746-1",
+    "issue_number": 24746,
+    "issue_title": "[DSR] - Alpine 3.21 x64",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24746",
+    "type": "answer",
+    "summary": "Alpine 3.21 x64 packages for PowerShell are already published; the distribution support request was fulfilled.",
+    "detail": "Maintainer theJasonHelmick closed the DSR by confirming that x64 packages for Alpine are already published and pointed to the PowerShell Support Lifecycle page for Alpine. The DSR asked for a tar.gz package for Alpine 3.21 x64.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer theJasonHelmick confirmed the packages are published.",
+    "sources": [
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24746#issuecomment-4380576334"
+      }
+    ],
+    "labels": [
+      "WG-Maintainers-Build",
+      "Resolution-Fixed",
+      "Distribution-Request"
+    ],
+    "closed_at": "2026-05-05T15:11:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24749-1",
+    "issue_number": 24749,
+    "issue_title": "Out-GridView's text search doesn't work, and pressing enter in the text box closes it. `-PassThru` makes the shell hang",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24749",
+    "type": "root_cause",
+    "summary": "Out-GridView text search and filtering broke in PowerShell 7.5 because .NET removed BinaryFormatter, which Out-GridView relied on; a fix (PR #25497) was merged and expected in 7.5.3.",
+    "detail": "In 7.5.0-rc.1 and 7.5.0, typing a search query and pressing Enter closes the Out-GridView window instead of filtering, and using -PassThru can hang the shell; 7.4.6 did not have the bug. Maintainer iSazonov pointed to a possible fix in #14054 and later explained that the .NET team removed BinaryFormatter only in the latest version, which broke Out-GridView. Contributor mklement0 reported that fix PR #25497 was merged but not yet released, expected to land in 7.5.3 as well as in the next preview after 7.6.0-preview.4. Multiple reporters confirmed it was still broken in 7.5.0 and 7.5.2.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer iSazonov diagnosed the BinaryFormatter cause and pointed to the fix; contributor mklement0 confirmed PR #25497 was merged.",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-2624397450"
+      },
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-2795733996"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24749#issuecomment-3223821731"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "7.5-regression",
+      "WG-NeedsReview"
+    ],
+    "closed_at": "2025-05-13T00:10:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24756-1",
+    "issue_number": 24756,
+    "issue_title": "Wildcard completions in non-filesystem providers return incomplete results",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24756",
+    "type": "root_cause",
+    "summary": "Wildcard tab completion in non-filesystem providers returns incomplete results because of an early return in the completion code that skips evaluating completions for other resolved paths when any earlier resolved path contains no items.",
+    "detail": "The reporter (a contributor) demonstrated it with registry keys: `TabExpansion2 -inputScript 'Get-ChildItem -Path HKCU:\\AB?\\'` should include `HKCU:\\AB2\\Test` but returns empty, because an early return skips the remaining resolved paths once one of them contains no items. Body-only diagnosis: the thread has no discussion beyond a bot comment, and the issue carries the In-PR label, so the fix status is not verifiable from the thread.",
+    "status": "known_limitation",
+    "confidence": "low",
+    "confidence_reason": "Body-only diagnosis by the contributor reporter with no discussion or confirmation in the thread.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24756"
+      }
+    ],
+    "labels": [
+      "WG-Engine-Providers",
+      "In-PR",
+      "WG-NeedsReview"
+    ],
+    "closed_at": "2025-02-25T03:04:57Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24759-1",
+    "issue_number": 24759,
+    "issue_title": "New-WindowsImage cmdlet fails when running pwsh.exe on an ARM64 OS",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24759",
+    "type": "answer",
+    "summary": "New-WindowsImage is not maintained in the PowerShell/PowerShell repo (it is a Windows component); on an ARM64 machine the x64 pwsh cannot load the ARM64 wimgapi.dll, so use the ARM64 build of pwsh instead.",
+    "detail": "The reporter ran x64 pwsh on an ARM64 OS, where New-WindowsImage failed with error 8007000D because it loads C:\\Windows\\System32\\wimgapi.dll, an ARM64 DLL that cannot load into an x64 process. Maintainer jborean93 explained the cmdlet sits outside this repo and suggested the ARM64 pwsh and, for the underlying Windows question, the MS Feedback Hub. Maintainer kilasuit converted the issue to a discussion so others can keep discussing it.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 explained the scope and the cause; the reporter confirmed ARM64 pwsh works.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24759#issuecomment-2581026493"
+      },
+      {
+        "author": "mtniehaus",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24759#issuecomment-2581051965"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-18T05:13:33Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24759-2",
+    "issue_number": 24759,
+    "issue_title": "New-WindowsImage cmdlet fails when running pwsh.exe on an ARM64 OS",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24759",
+    "type": "workaround",
+    "summary": "On an ARM64 machine, run the ARM64 build of pwsh (not the x64 build) so that New-WindowsImage can load the ARM64 wimgapi.dll.",
+    "detail": "The reporter confirmed that New-WindowsImage works fine from the ARM64 pwsh, since it loads the ARM64 DLL into an ARM64 process.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the workaround works.",
+    "sources": [
+      {
+        "author": "mtniehaus",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24759#issuecomment-2581051965"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-18T05:13:33Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24760-1",
+    "issue_number": 24760,
+    "issue_title": "pwsh.exe ARM64 can be installed over pwsh.exe x64 using MSI, but the result doesn't work",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24760",
+    "type": "answer",
+    "summary": "The x64 and ARM64 PowerShell MSIs are independent products with different UpgradeCodes, and both install to C:\\Program Files\\PowerShell\\7; installing one over the other mixes DLL architectures and breaks pwsh.",
+    "detail": "rhubarb-geek-nz explained that the two MSIs are completely unrelated, will happily overwrite each other's files in the same directory, and show up as two entries in 'Add or Remove Programs'. The reporter confirmed he uninstalled both and installed only the one he needed. The x86 MSI installs to C:\\Program Files (x86)\\PowerShell\\7 instead.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the explanation by doing exactly what was suggested (uninstall both, install one); the behavior follows from the MSI design.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24760#issuecomment-2581462995"
+      },
+      {
+        "author": "mtniehaus",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24760#issuecomment-2581492931"
+      },
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24760#issuecomment-2581545892"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2025-07-03T08:31:09Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24760-2",
+    "issue_number": 24760,
+    "issue_title": "pwsh.exe ARM64 can be installed over pwsh.exe x64 using MSI, but the result doesn't work",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24760",
+    "type": "workaround",
+    "summary": "To run an additional PowerShell architecture side by side with the MSI-installed one, unpack a ZIP release in a separate location instead of installing a second MSI.",
+    "detail": "rhubarb-geek-nz noted that C:\\Program Files\\PowerShell\\7 belongs to the host machine's native architecture, so an extra architecture should live elsewhere, e.g. as an unpacked ZIP release. This part was not confirmed by the reporter in the thread.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Suggested by rhubarb-geek-nz (NONE association, normal weight) and not confirmed by the reporter or a maintainer in the thread.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24760#issuecomment-2581545892"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2025-07-03T08:31:09Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24762-1",
+    "issue_number": 24762,
+    "issue_title": "为什么Windows不集成最新版本的powershell？",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24762",
+    "type": "answer",
+    "summary": "PowerShell 7 is not shipped inbox with Windows, unlike Windows PowerShell 5.1; it must be downloaded and installed separately, which is why a fresh Windows install does not have the latest version.",
+    "detail": "Henrize pointed to the 'Windows PowerShell vs. PowerShell 7' section of the repo README and the 'What's New in PowerShell 7.4' article; kasini3000 linked the discussion 'Should PowerShell 7.x ship inbox in Windows?' (#24340), where the question is tracked. The reporter did not confirm in the thread, and the issue was closed by the bot as answered.",
+    "status": "by_design",
+    "confidence": "medium",
+    "confidence_reason": "Two independent users pointed to the same official sources (repo README and discussion #24340), but neither is a maintainer/contributor and the reporter never confirmed.",
+    "sources": [
+      {
+        "author": "Henrize",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24762#issuecomment-2582090840"
+      },
+      {
+        "author": "kasini3000",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24762#issuecomment-2582550400"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2025-07-03T08:31:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24780-1",
+    "issue_number": 24780,
+    "issue_title": "Latest metadata.json update introduced asset that does not exists/cannot be downloaded",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24780",
+    "type": "root_cause",
+    "summary": "The install-powershell.ps1 script broke because tools/metadata.json had its ReleaseTag updated to point at the preview release (7.6.0-preview.2) while the script expects ReleaseTag to be the latest stable release, so it built a download URL for a win-arm64 preview ZIP that did not exist yet.",
+    "detail": "The bad URL was https://powershellinfraartifacts-gkhedzdeaghdezhr.z01.azurefd.net/install/v7.6.0-preview2/PowerShell-7.6.0-preview.2-win-arm64.zip (404). ChlorideCull pinpointed that ReleaseTag pointed at the preview release, which broke the script for everyone, not just preview users. Contributor KyZy7 opened PR #24787 to revert ReleaseTag to v7.4.6, and maintainer jshigetomi tracked the PR and confirmed the issue should be fixed; the underlying cause was release-process timing (a release branch existed with no published release yet).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jshigetomi confirmed the diagnosis and the fix; contributor KyZy7 opened the revert PR.",
+    "sources": [
+      {
+        "author": "ChlorideCull",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24780#issuecomment-2592605828"
+      },
+      {
+        "author": "KyZy7",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24780#issuecomment-2593771996"
+      },
+      {
+        "author": "jshigetomi",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24780#issuecomment-2596366886"
+      }
+    ],
+    "labels": [
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2025-07-24T22:44:28Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24780-2",
+    "issue_number": 24780,
+    "issue_title": "Latest metadata.json update introduced asset that does not exists/cannot be downloaded",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24780",
+    "type": "workaround",
+    "summary": "To install PowerShell silently with install-powershell.ps1, pass -UseMSI -Quiet explicitly, e.g. Invoke-Expression \"& { $(Invoke-RestMethod 'https://aka.ms/install-powershell.ps1') } -UseMSI -Quiet\".",
+    "detail": "After the metadata fix, the script downloaded the MSI but opened the full GUI installer instead of installing silently, because the installer is shown by default unless -Quiet is given. Maintainer jshigetomi confirmed the -UseMSI -Quiet invocation works for silent installation on an elevated pwsh instance; the reporter accepted it ('Ok, guess I'll have to implement that').",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jshigetomi gave the working invocation and the reporter accepted it.",
+    "sources": [
+      {
+        "author": "jshigetomi",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24780#issuecomment-2596572857"
+      },
+      {
+        "author": "bassmanadam",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24780#issuecomment-2596398098"
+      }
+    ],
+    "labels": [
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2025-07-24T22:44:28Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24780-3",
+    "issue_number": 24780,
+    "issue_title": "Latest metadata.json update introduced asset that does not exists/cannot be downloaded",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24780",
+    "type": "design_decision",
+    "summary": "install-powershell.ps1 is not a documented or supported way to install PowerShell, and showing the GUI installer by default (unless -Quiet is passed) is intended behavior, not a bug.",
+    "detail": "Maintainer kilasuit explained that the script falls into a grey area ('your mileage may vary'): it is not a recommended install method, the -Quiet switch exists precisely for silent installs, and the script was never intended to silently install by default. He also noted the -LTS option he added is not yet available in the published script. The reporter had argued the script used to install silently, but the maintainers treated the GUI-by-default behavior as intended.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit stated the intended behavior and the unsupported status of the script.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24780#issuecomment-2599577771"
+      }
+    ],
+    "labels": [
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2025-07-24T22:44:28Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24793-1",
+    "issue_number": 24793,
+    "issue_title": "\"The term [...] is not recognized as a name of a cmdlet, function, script file, or executable program.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24793",
+    "type": "answer",
+    "summary": "On Linux, `\\Downloads\\jwlib\\install.ps1` is not a valid path: the backslash is not a path separator, so PowerShell reports 'term not recognized'. Use `Downloads/jwlib/install.ps1` or `~/Downloads/jwlib/install.ps1` instead.",
+    "detail": "The reporter tried to run a Windows MSIX sideloading script on Linux (Zorin OS) with a Windows-style backslash path. Contributor mklement0 explained the path problem and that the script is also not self-contained (it failed later on a missing Add-AppDevPackage.psd1), so the failure is not a PowerShell problem; he pointed to the Slack/Discord community and Stack Overflow / PowerShell.org for general PowerShell questions instead of this repo.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 gave the explanation; the behavior (backslash not being a separator on Linux) is by design.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24793#issuecomment-2595631922"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-16T13:27:31Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24796-1",
+    "issue_number": 24796,
+    "issue_title": "Remove-Computer ignores the Confirm parameter",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24796",
+    "type": "answer",
+    "summary": "Windows PowerShell 5.1 issues do not belong in the PowerShell/PowerShell repo; report them via the Windows Feedback Hub application instead, and note that 5.1 is no longer actively developed and gets security-critical fixes only.",
+    "detail": "Contributor mklement0 explained that this repo is for PowerShell 7, not Windows PowerShell (up to 5.1). The module in question (the one behind Remove-Computer) loads in PowerShell 7 only indirectly, via the Windows Compatibility Feature. He also noted the reporter's `-Confim` was a typo for `-Confirm`, which the reporter confirmed was a transcription artifact (air-gapped servers).",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 gave the routing guidance; the repo scope is by design.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24796#issuecomment-2597070218"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24796#issuecomment-2597144903"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-01-19T10:07:45Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24812-1",
+    "issue_number": 24812,
+    "issue_title": "Set alias for ThreadJob command(s)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24812",
+    "type": "answer",
+    "summary": "ThreadJob is a separate repository (PowerShell/ThreadJob); alias requests for Start-ThreadJob and other ThreadJob commands belong there, not in PowerShell/PowerShell, which only consumes the ThreadJob output.",
+    "detail": "Maintainer kilasuit marked the issue Resolution-External and asked the reporter to raise it in the ThreadJob repo, noting he was unsure who could transfer the issue. He added that aliases could be improved in tooling instead, e.g. a tooltip in the VS Code extension explaining a command, or a Get-ScriptExplanation function.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit stated the repo boundary.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24812#issuecomment-2599510484"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-01-20T05:28:56Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24827-1",
+    "issue_number": 24827,
+    "issue_title": "Inaccurate error reported when loading an empty PowerShell file",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24827",
+    "type": "answer",
+    "summary": "The misleading 'cannot be loaded because its operation is blocked by software restriction policies' error for an empty .ps1 file was environmental: remnants of an old, uninstalled security product on the reporter's machines, not a PowerShell bug.",
+    "detail": "The reporter showed that calling an empty .ps1 (or Import-Module on an empty .psm1, etc.) produced a Group Policy / software-restriction error. Contributor SeeminglyScience could not reproduce it and asked about WDAC/AppLocker policies; the reporter then confirmed it did not reproduce on a fresh Windows 10 22H2 VM and that the two affected machines had remnants of an old uninstalled security product. He closed the issue himself.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Contributor SeeminglyScience investigated and the reporter confirmed the environmental cause and closed the issue.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24827#issuecomment-2607976977"
+      },
+      {
+        "author": "surfingoldelephant",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24827#issuecomment-2669458804"
+      }
+    ],
+    "labels": [
+      "Needs-Repro"
+    ],
+    "closed_at": "2025-02-19T18:34:03Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24829-1",
+    "issue_number": 24829,
+    "issue_title": "Default ContentType of Invoke-WebRequest/RestMethod may be not intuitive",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24829",
+    "type": "design_decision",
+    "summary": "The Cmdlets working group declined to change the default ContentType for Invoke-WebRequest/Invoke-RestMethod -InFile to application/octet-stream: it is a breaking change for heavily used web cmdlets and not worth taking; instead the docs were clarified.",
+    "detail": "The proposal was to default -InFile uploads to application/octet-stream instead of application/x-www-form-urlencoded. Contributor mklement0 analyzed the breaking-change question (bucket 3 of the breaking-change contract) and found existing code relying on the current behavior, and noted that only POST actually defaults to form-urlencoded despite what the docs claimed. Maintainer SteveL-MSFT reported the WG decision (breaking change, not worth it) and created docs bug MicrosoftDocs/PowerShell-Docs#11773; docs author sdwheeler confirmed the docs were updated in PR #11774, clarifying that PUT with -InFile does not define the content-type and it must be specified if required. This is an Issue-Enhancement issue, so only design_decision / known_limitation / workaround records were extracted.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Maintainer SteveL-MSFT reported the WG decision; docs author sdwheeler confirmed the docs fix.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24829#issuecomment-2637566881"
+      },
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24829#issuecomment-2638159658"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-02-07T03:44:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24834-1",
+    "issue_number": 24834,
+    "issue_title": "Restoring `$PSStyle.OutputRendering` on exiting a custom `Out-Default` function doesn't work",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24834",
+    "type": "answer",
+    "summary": "Restoring $PSStyle.OutputRendering to 'Host' in a custom Out-Default end block only appears not to work: checking the value itself runs Out-Default again, and Out-Default also runs for assignments and redirections, so the end block has not completed yet when the value is read.",
+    "detail": "The reporter's custom Out-Default temporarily set OutputRendering to Ansi and restored it to Host in the end block, but the check still showed Ansi. Contributor SeeminglyScience verified with Enter-PSHostProcess and reflection that the value is reverted, and explained the timing: when you run `$PSStyle.OutputRendering -eq 'Host'`, Out-Default is added to that pipeline too, so the end block has not finished when the value is read. The fix is to defer changing the output rendering until the process block runs (which does not happen for assignments and redirections). The reporter accepted the explanation and closed the issue.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Contributor SeeminglyScience diagnosed and verified the mechanism; the reporter accepted it and closed the issue.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24834#issuecomment-2607707175"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24834#issuecomment-2610119845"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-23T15:29:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24838-1",
+    "issue_number": 24838,
+    "issue_title": "Verb, StrictModeVersion and Scope Argument completers don't handle single/double quotes for parameter text completion",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24838",
+    "type": "root_cause",
+    "summary": "The Verb, StrictModeVersion and Scope argument completers do not handle quoted input because, unlike other completers, they do not use HandleDoubleAndSingleQuote when completing parameter text.",
+    "detail": "The reporter (a contributor) showed that e.g. `Set-StrictMode -Version 'Lat` does not complete to `'Latest'` while the unquoted form does. The Interactive Console working group discussed it and agreed it should be fixed (maintainer theJasonHelmick). The issue carries the In-PR label and was closed as completed, but the thread names no fixing PR or release version.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer theJasonHelmick confirmed the WG agreement that it should be fixed; the reporter diagnosed the exact cause.",
+    "sources": [
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24838#issuecomment-2608284534"
+      },
+      {
+        "author": "ArmaanMcleod",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24838"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "In-PR",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-02-01T09:52:54Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24847-1",
+    "issue_number": 24847,
+    "issue_title": "`-replace` treats `$_` in the replacement string as \"this\" and pastes the original string back into itself",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24847",
+    "type": "answer",
+    "summary": "In `-replace`, `$_` in the replacement string is a .NET regex substitution element meaning 'the entire input string', not the PowerShell automatic variable; it is working as intended. Escape a literal `$` as `$$`.",
+    "detail": "The reporter was surprised that `-replace 'placeholder', $lines` pasted the original string back wherever the replacement contained `$_`. Contributor mklement0 explained that the substitution operand is interpreted by the .NET regex engine, whose syntax is documented in 'Substitutions in Regular Expressions'; `$_` includes the entire input string, and `$` is the only metacharacter in substitutions, escaped as `$$` (e.g. `'food' -replace 'oo', '$$_'` gives `f$_d`, or programmatically `'$_'.Replace('$', '$$')`). jhoneill added examples showing that in double-quoted strings interpolation happens first, so single quotes or backtick-escaping are needed for the regex engine to see the `$`. The reporter replied 'Thank you all for detailed answers. It's clear now.'",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 gave the explanation and the reporter confirmed it resolved the question.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24847#issuecomment-2610095734"
+      },
+      {
+        "author": "jhoneill",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24847#issuecomment-2610841166"
+      },
+      {
+        "author": "constup",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24847#issuecomment-2611089581"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2025-01-23T21:50:35Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24848-1",
+    "issue_number": 24848,
+    "issue_title": "DSC `Configuration keyword is not supported on ARM64 processors` despite using x86_64 pwsh",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24848",
+    "type": "answer",
+    "summary": "The 'Configuration keyword is not supported on ARM64 processors' error also fired for the x64 build of pwsh running under Rosetta on ARM Macs; it was a bug, fixed by PR #24852.",
+    "detail": "The reporter used the x86_64 pwsh-preview binary on an Apple M3 Mac (Rosetta) with FullLanguage mode, yet parsing `Configuration MyConfig {}` still failed with the ARM64 error. Maintainer daxian-dbw closed the issue with 'Fixed by #24852'. The thread gives no further root-cause detail.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer daxian-dbw stated the fix (PR #24852).",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24848#issuecomment-2679736732"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-02-24T21:52:28Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24863-1",
+    "issue_number": 24863,
+    "issue_title": "Unable to open using Scoop installation",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24863",
+    "type": "root_cause",
+    "summary": "pwsh 7.5.0 crashing at startup with `CLR: Assert failure ... !AreShadowStacksEnabled() || UseSpecialUserModeApc()` is a .NET 9 CET (Control-Flow Enforcement Technology) assertion that fails on older, unpatched Windows builds; the fix is to update Windows.",
+    "detail": "The crash (also seen with the Scoop install) is related to CET enablement in .NET 9 (dotnet/docs#42600, dotnet/runtime#108589): some older Windows versions had CET bugs that were fixed by servicing updates. Contributor fMichaleczek diagnosed it and asked for exact OS versions; maintainer daxian-dbw confirmed it is an assertion failure in .NET due to outdated Windows versions and pointed to the .NET issue. Reporters confirmed the pattern (e.g. failing on 10.0.19045.2846, working on 10.0.19045.5487).",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Maintainer daxian-dbw confirmed the .NET CET cause; contributor fMichaleczek diagnosed it first.",
+    "sources": [
+      {
+        "author": "fMichaleczek",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24863#issuecomment-2613265631"
+      },
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24863#issuecomment-3221786156"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-08-25T21:21:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24863-2",
+    "issue_number": 24863,
+    "issue_title": "Unable to open using Scoop installation",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24863",
+    "type": "troubleshooting",
+    "summary": "A similar-looking 7.5.0 startup crash (Fatal error. Internal CLR error. 0x80131506) caused by an outdated SentinelOne agent is a different issue (#24878) from the CET shadow-stack assert failure; do not conflate the two.",
+    "detail": "Contributor fMichaleczek redirected two reporters whose stack traces showed the Internal CLR error (0x80131506) to #24878, explaining that their error is the SentinelOne problem, not the CET problem. The CET assert failure mentions `!AreShadowStacksEnabled() || UseSpecialUserModeApc()` and threads.cpp, while the SentinelOne crash shows the 0x80131506 CLR error during module loading.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Contributor fMichaleczek made the distinction in the thread, twice.",
+    "sources": [
+      {
+        "author": "fMichaleczek",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24863#issuecomment-2678776000"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-08-25T21:21:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24864-1",
+    "issue_number": 24864,
+    "issue_title": "PowerShell Snap Not Updated to 7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24864",
+    "type": "answer",
+    "summary": "The PowerShell snap is now maintained by Canonical, which took ownership of both the PowerShell and PowerShell Preview snaps; version 7.5 was uploaded to the Snap Store after the transfer.",
+    "detail": "The reporter asked why the snap was still on 7.4.6 while Homebrew was already on 7.5.0. Maintainer kilasuit explained the snap lives in the separate PowerShell-Snap repo. The reporter later confirmed Canonical took ownership and uploaded 7.5, quoting Canonical's message and linking the dev-blog announcement and canonical/powershell-snaps.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the resolution (Canonical uploaded 7.5); maintainer kilasuit confirmed the snap's separate ownership.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24864#issuecomment-2614637922"
+      },
+      {
+        "author": "juvtib",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24864#issuecomment-2672289777"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-02-20T18:08:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24864-2",
+    "issue_number": 24864,
+    "issue_title": "PowerShell Snap Not Updated to 7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24864",
+    "type": "answer",
+    "summary": "The Microsoft Store build of PowerShell lags behind the MSI releases because the Store uses the MSIX installer, which had not been released yet when 7.5.0 shipped; the Store and MSI installs are expected to be usable side by side.",
+    "detail": "Maintainer kilasuit explained that the MSIX installer had not yet been released, so the Store could not be updated, and that it is expected that the Store and MSI installs work side by side (as do the ZIP installs). The reporter of the Store part of the thread accepted the explanation.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit explained the MSIX lag and the side-by-side expectation.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24864#issuecomment-2614637922"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-02-20T18:08:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24865-1",
+    "issue_number": 24865,
+    "issue_title": "7.4.7 (LTS version) MSI parameter DISABLE_TELEMETRY seems not to work",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24865",
+    "type": "answer",
+    "summary": "The DISABLE_TELEMETRY MSI parameter does work: the reported failure was caused by a typo in the command (`DISABLE_TELEMTRY`), and with the correct spelling the POWERSHELL_TELEMETRY_OPTOUT environment variable is set as documented.",
+    "detail": "The reporter's command used `DISABLE_TELEMTRY=1` (missing the second E) and the MSI log said 'Ignoring disallowed property DISABLE_TELEMETRY'. Maintainer iSazonov spotted the typo; maintainer StevenBucher98 could not reproduce it and verified that `msiexec /i PowerShell-7.4.7-win-arm64.msi /qb DISABLE_TELEMETRY=1` sets $env:POWERSHELL_TELEMETRY_OPTOUT to 1. The reporter then said he could no longer reproduce it.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Two maintainers verified the correct behavior; the reporter confirmed he could no longer reproduce it.",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24865#issuecomment-2612922892"
+      },
+      {
+        "author": "StevenBucher98",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24865#issuecomment-2616435428"
+      },
+      {
+        "author": "ThiloL",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24865#issuecomment-2618578968"
+      }
+    ],
+    "labels": [
+      "WG-Maintainers-Build",
+      "Needs-Repro"
+    ],
+    "closed_at": "2025-01-28T10:20:52Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24869-1",
+    "issue_number": 24869,
+    "issue_title": "Conda does not run as expected on PowerShell 7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24869",
+    "type": "root_cause",
+    "summary": "Conda broke on PowerShell 7.5.0 because .NET 9 changed empty-string environment variables to be settable instead of unsetting them, so conda's activation script left $env:_CE_M / $env:_CE_CONDA as empty strings and conda received an empty COMMAND argument.",
+    "detail": "Maintainer jborean93 explained that .NET 9 now allows setting an env var to an empty string, which PowerShell inherits, and that the conda script needs `$env:FOO = $null` rather than `$env:FOO = ''` when unsetting variables (conda fixed this in conda PR #14246). The reporter closed the issue as a conda problem, not a PowerShell one. Conda 25.1.1 (2025-01-28) shipped the fix, per a later comment in the thread.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 diagnosed the .NET 9 behavior change and the conda-side fix.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24869#issuecomment-2613919979"
+      },
+      {
+        "author": "crclz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24869#issuecomment-2745025843"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-01-26T05:59:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24869-2",
+    "issue_number": 24869,
+    "issue_title": "Conda does not run as expected on PowerShell 7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24869",
+    "type": "workaround",
+    "summary": "Until conda is updated, clear the stale conda environment variables before invoking conda, e.g. with a profile function that sets $env:_CE_M and $env:_CE_CONDA to $null and then calls Invoke-Conda; alternatively stay on PowerShell 7.4.x.",
+    "detail": "drtingli shared a profile function Invoke-CleanConda that clears `$Env:_CE_M = $Env:_CE_CONDA = $null` before calling `Invoke-Conda @args`, removes the default conda alias, and then uses Invoke-CleanConda in place of conda. The reporter also linked a workaround in conda#14292. No maintainer or contributor confirmed this particular workaround in the thread.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Workaround shared by drtingli (NONE association, normal weight); not confirmed by a maintainer, contributor or the reporter in the thread.",
+    "sources": [
+      {
+        "author": "drtingli",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24869#issuecomment-2625708821"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-01-26T05:59:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24873-1",
+    "issue_number": 24873,
+    "issue_title": "ExperimentalFeature, PSEdition, Noun and JoinItem Argument completers don't handle single/double quotes for parameter text completion",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24873",
+    "type": "root_cause",
+    "summary": "The ExperimentalFeature, PSEdition, Noun and JoinItem argument completers do not handle quoted parameter text because they do not route through the shared GetMatchingResults logic that calls HandleDoubleAndSingleQuote; the #24839 refactoring was expected to fix them together.",
+    "detail": "This is a follow-up to #24838 (Verb, StrictModeVersion and Scope completers). The reporter (a contributor) kept the issue separate because the earlier issue includes refactoring work that makes fixing these older completers simpler, and because a single PR covering all completers would be big and hard to review. Body-only diagnosis: the thread has no maintainer or other discussion, and no fix is confirmed in the thread.",
+    "status": "known_limitation",
+    "confidence": "low",
+    "confidence_reason": "Body-only diagnosis by the contributor reporter with no discussion or confirmation in the thread.",
+    "sources": [
+      {
+        "author": "ArmaanMcleod",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24873"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-IntelliSense"
+    ],
+    "closed_at": "2025-04-21T04:48:34Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24875-1",
+    "issue_number": 24875,
+    "issue_title": "PSVersionTable OS is Incorrect",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24875",
+    "type": "answer",
+    "summary": "$PSVersionTable.OS shows 'Microsoft Windows 10.0.26100' on Windows 11 because Windows 11's version number is still 10.0.x; the OS field reports the technical version, not the marketing name.",
+    "detail": "The reporter thought $PSVersionTable was wrong because Get-ComputerInfo showed Windows 11 Enterprise while $PSVersionTable.OS said Windows 10. He then found himself that the OS version still starts with '10.' and closed the issue ('Nevermind. Apparently the OSVersion still starts with 10. Very unintuitive.'). scriptingstudio added that OsName and OsVersion are different things: the version is the technical version, the name is just a name (as with MS Office, where the technical version is 16 for the 2016/2019/2021/2024/365 names).",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the explanation himself and closed the issue ('Nevermind... Very unintuitive.').",
+    "sources": [
+      {
+        "author": "Joe-Zer0",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24875#issuecomment-2614501117"
+      },
+      {
+        "author": "scriptingstudio",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24875#issuecomment-2614503382"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-26T16:46:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24877-1",
+    "issue_number": 24877,
+    "issue_title": "FileSignatureInfo.GetFromFileStream fails for .ps1 files when ran from Windows Service under gMSA account",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24877",
+    "type": "answer",
+    "summary": "Microsoft.Security.Extensions is a thin wrapper over undocumented Windows APIs with no public repository, so FileSignatureInfo failures for .ps1 files under a gMSA service account cannot be debugged from the PowerShell side; the reporter's case was most likely certificate propagation/timing.",
+    "detail": "The reporter called FileSignatureInfo.GetFromFileStream / Get-AuthenticodeSignature from a Windows service (.NET Framework 4.8) under a gMSA account: .exe/.dll files worked, .ps1 files silently failed to read the signature (no error thrown). Maintainer jborean93 explained the nuget is a thin wrapper over an unmanaged DLL using undocumented Windows APIs, that there is no public repo for it, and that the PowerShell team created the nuget and are its main users, so this repo is the best place to ask; he asked for the exact return value, whether the script has non-ASCII characters, and whether the gMSA can read the script. The reporter concluded it was probably certificate propagation/timing and closed the issue.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 explained the wrapper and its limits; the reporter accepted the timing explanation and closed the issue.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24877#issuecomment-2616660459"
+      },
+      {
+        "author": "ysiivan",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24877#issuecomment-2616979982"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-28T04:05:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24878-1",
+    "issue_number": 24878,
+    "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24878",
+    "type": "root_cause",
+    "summary": "The PowerShell 7.5.0 startup crash 'Fatal error. Internal CLR error. (0x80131506)' is caused by an outdated SentinelOne agent interfering with .NET 9 module loading; this issue is a duplicate of #24435.",
+    "detail": "The reporter identified the issue as a duplicate of #24435 and noted he has SentinelOne active. Dozens of users confirmed the same crash with SentinelOne installed, and many confirmed that updating the SentinelOne agent to version 24.1.5.277 fixed it. Some users on SonicWall-managed SentinelOne releases (e.g. 23.4.4.223) could not update and still crashed. The crash happens during module loading (GetExportedTypes / AnalyzePSSnapInAssembly) and the process exits with code 3221225477 (0xc0000005).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the duplicate of #24435 and confirmed updating SentinelOne to 24.1.5.277 fixed it; many users independently confirmed the same cause and fix. Marc013's fix report is a substantive self-reported fix carrying +1=6 (reactions_review.md threshold).",
+    "sources": [
+      {
+        "author": "Marc013",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2614943764"
+      },
+      {
+        "author": "Marc013",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2621164963"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2025-01-27T06:32:00Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24878-2",
+    "issue_number": 24878,
+    "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24878",
+    "type": "workaround",
+    "summary": "If pwsh 7.5.0 crashes at startup with the Internal CLR error (0x80131506) and SentinelOne is installed, update the SentinelOne agent to version 24.1.5.277 (self-managed release); if the agent cannot be updated, downgrade to PowerShell 7.4.7.",
+    "detail": "Multiple users confirmed that updating the SentinelOne agent to 24.1.5.277 fixed the crash for both pwsh 7.5.0 and 7.6.0-preview.2. Users on SonicWall-managed releases (23.4.4.223) reported the update did not help them, and downgrading to 7.4.7 worked around it. One user noted `pwsh -NonInteractive` does not trigger the crash.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the SentinelOne update fixed it; many users independently confirmed the same fix. Marc013's fix report (+1=6, substantive self-reported fix) meets the reactions-review threshold; the OddMathisenNOV +1=6 comment supports only the -NonInteractive observation in the detail, not the main workaround.",
+    "sources": [
+      {
+        "author": "Marc013",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2621164963"
+      },
+      {
+        "author": "TatianaL-QA",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2626935355"
+      },
+      {
+        "author": "OddMathisenNOV",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2716886443"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2025-01-27T06:32:00Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24882-1",
+    "issue_number": 24882,
+    "issue_title": "I'm getting a \"This installation package is not supported by this processor type\" error",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24882",
+    "type": "answer",
+    "summary": "MSI error 0x80070661 'This installation package is not supported by this processor type' means the wrong-architecture installer was downloaded; downloading the correct x64 (or ARM64) installer fixes it.",
+    "detail": "The reporter tried to install PowerShell 7.5.0 on an HP Z2 with an i9 processor and got 0x80070661 from both the .MSI and .EXE. He then reported that he had downloaded the wrong installer and that the correct installer worked fine.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed he downloaded the wrong installer and the correct one worked.",
+    "sources": [
+      {
+        "author": "Rod-at-DOH",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24882#issuecomment-2616853979"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2025-01-27T20:53:34Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24886-1",
+    "issue_number": 24886,
+    "issue_title": "IsInterface does not work on types, versus Windows PowerShell where it does",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24886",
+    "type": "root_cause",
+    "summary": "In PowerShell 7.5, `[string].IsInterface` (and similar type properties) silently returns $null because PowerShell fails to discover the property through reflection in .NET 9 (dotnet/runtime#98533); the fix was expected in .NET 10 / PowerShell 7.6.",
+    "detail": "The reporter showed `[string].IsInterface` returning nothing in pwsh while Windows PowerShell returned False. Contributor mklement0 traced it to dotnet/runtime#98533: because PowerShell fails to discover the .IsInterface property through reflection in .NET 9, type-information objects do not expose it, and accessing a non-existent property quietly evaluates to $null (verifiable with `Set-StrictMode -Version 2; [string].IsInterface`). Contributor xtqqczze later reported the .NET fix had landed in dotnet/runtime#118749 and asked for the issue to be reopened to track resolution for the 7.6 milestone.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 diagnosed the .NET 9 reflection cause; contributor xtqqczze confirmed the .NET fix landed.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24886#issuecomment-2619763539"
+      },
+      {
+        "author": "xtqqczze",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24886#issuecomment-3221494509"
+      },
+      {
+        "author": "xtqqczze",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24886#issuecomment-3223928691"
+      }
+    ],
+    "labels": [
+      "Waiting - DotNetCore",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2025-08-22T09:05:41Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24886-2",
+    "issue_number": 24886,
+    "issue_title": "IsInterface does not work on types, versus Windows PowerShell where it does",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24886",
+    "type": "workaround",
+    "summary": "When a type property such as IsInterface is missing in PowerShell 7.5, call the getter method directly: `[string].get_IsInterface()`.",
+    "detail": "The reporter worked around the missing property with `$type.get_IsInterface()`, and contributor mklement0 suggested the more concise `[string].get_IsInterface()`.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 confirmed the concise workaround; the reporter used it himself.",
+    "sources": [
+      {
+        "author": "User1785604260",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24886#issuecomment-2619784485"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24886#issuecomment-2619833611"
+      }
+    ],
+    "labels": [
+      "Waiting - DotNetCore",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2025-08-22T09:05:41Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24891-1",
+    "issue_number": 24891,
+    "issue_title": "System.Management.Automation 7.5.0 package on nuget has net9 as a dependency",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24891",
+    "type": "answer",
+    "summary": "System.Management.Automation 7.5.0 targets .NET 9, so it cannot be installed into a .NET 8 project; each PowerShell version pairs with its .NET version (7.4.x with .NET 8, 7.5.x with .NET 9; 7.6.x was expected at the time to pair with .NET 10).",
+    "detail": "The reporter could not install the latest System.Management.Automation NuGet package into a .NET 8 project because it requires .NET 9. kasini3000 showed the dependency difference between the 7.4.7 and 7.5.0 packages on nuget.org, and jhoneill added that for any given .NET version you must develop with the associated PowerShell version and cannot upgrade only part of the stack.",
+    "status": "by_design",
+    "confidence": "medium",
+    "confidence_reason": "Explained consistently by two users (both NONE association, normal weight) with links to the NuGet package pages, but no maintainer/contributor confirmation and no reporter confirmation in the thread.",
+    "sources": [
+      {
+        "author": "kasini3000",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24891#issuecomment-2621014898"
+      },
+      {
+        "author": "jhoneill",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24891#issuecomment-2621094177"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2025-01-30T12:40:20Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24892-1",
+    "issue_number": 24892,
+    "issue_title": "Connect-PnPOnline with certificate and certificate password not working",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24892",
+    "type": "answer",
+    "summary": "The Connect-PnPOnline certificate failure is a PnP.PowerShell implementation issue, not a PowerShell one: constructing the certificate directly with `[X509Certificate2]::new($pfxPath, $pfxPassword, 'EphemeralKeySet')` works, while the PnP helper fails to read the .pfx.",
+    "detail": "The reporter found Connect-PnPOnline with a certificate and password worked in 7.4.6 but failed in 7.5.0 with 'The specified certificate could not be read' (CryptographicException: Access denied, from X509CertificateLoader.ImportPfx). Maintainer jborean93 asked how the certificate was created and suggested testing the direct X509Certificate2 construction; the reporter confirmed that works, so the problem is in PnP.PowerShell's CertificateHelper.GetCertificateFromPath.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 ran the diagnostic; the reporter confirmed the direct construction works, localizing the bug to PnP.PowerShell.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24892#issuecomment-2622198865"
+      },
+      {
+        "author": "patrup",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24892#issuecomment-2623868586"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-07-02T22:24:13Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24894-1",
+    "issue_number": 24894,
+    "issue_title": "PowerShell 7.5.0 – No longer able to install as a `dotnet tool`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24894",
+    "type": "answer",
+    "summary": "PowerShell 7.5.0 cannot be installed as a .NET global tool with the .NET 8 SDK: it requires .NET 9 (9.0.102), otherwise the install fails with 'Settings file DotnetToolSettings.xml was not found in the package'.",
+    "detail": "The reporter found `dotnet tool install --global PowerShell` failing on 7.5.0 while 7.4.7 installed fine with the .NET 8 SDK. 237dmitry suggested upgrading dotnet to 9.0.1; the reporter confirmed it is installable with 9.0.102, and noted the error message should ideally say so explicitly.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the install works with .NET 9.0.102.",
+    "sources": [
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24894#issuecomment-2621976568"
+      },
+      {
+        "author": "FineWolf",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24894#issuecomment-2621990457"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-29T15:39:52Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24894-2",
+    "issue_number": 24894,
+    "issue_title": "PowerShell 7.5.0 – No longer able to install as a `dotnet tool`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24894",
+    "type": "workaround",
+    "summary": "To install PowerShell as a dotnet global tool, first install the .NET 9 SDK (e.g. with the dotnet-install script), then run `dotnet tool install --global PowerShell` and add ~/.dotnet/tools to PATH.",
+    "detail": "SamErde shared a script (Install-PowerShellAsDotNetTool.ps1) that downloads dotnet-install.ps1, installs the STS channel into ~/.dotnet, installs the PowerShell tool globally, and appends the tools folder to PATH. The script was not confirmed by anyone else in the thread.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Shared by a single user (NONE association, normal weight) with no confirmation in the thread.",
+    "sources": [
+      {
+        "author": "SamErde",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24894#issuecomment-2654185997"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2025-01-29T15:39:52Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24895-1",
+    "issue_number": 24895,
+    "issue_title": "Add UUID v7 support to `New-Guid`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24895",
+    "type": "design_decision",
+    "summary": "The Cmdlets working group decided New-Guid should move to generating UUID v7: users of New-Guid only want a GUID and do not care about the technical version, and users who need v4 can call [Guid]::NewGuid() or [Guid]::CreateVersion7() directly; the change was implemented in PR #27033.",
+    "detail": "The proposal was to add UUID v7 support to New-Guid, since .NET 9 added [Guid]::CreateVersion7(). Maintainer iSazonov initially argued v4 is strong crypto and other versions belong in community modules, and later objected on security grounds, citing RFC 9562 section 8 ('If UUIDs are required for use with any security operation ... then UUIDv4 SHOULD be utilized'). Maintainer SteveL-MSFT then reported the WG decision to move to v7, with docs to be updated to reflect the change, plus examples showing how to call the .NET APIs for specific versions. Contributor SufficientDaikon submitted PR #27033 changing New-Guid to use Guid.CreateVersion7(). This is an Issue-Enhancement issue, so only design_decision / known_limitation / workaround records were extracted.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer SteveL-MSFT reported the WG decision; contributor SufficientDaikon submitted the implementing PR. Maintainer iSazonov's security objection is noted in the detail.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24895#issuecomment-3407260502"
+      },
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24895#issuecomment-3424583426"
+      },
+      {
+        "author": "SufficientDaikon",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24895#issuecomment-4063865393"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Up-for-Grabs",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2026-06-26T16:25:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24897-1",
+    "issue_number": 24897,
+    "issue_title": "Anaconda 兼容性问题",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24897",
+    "type": "answer",
+    "summary": "The Anaconda/PowerShell 7.5.0 activation problem is fixed in conda 25.1.1: update conda and re-run `conda init` to update the PowerShell profile.",
+    "detail": "The reporter (in Chinese) found conda renamed to Invoke-Conda and unusable after upgrading to PowerShell 7.5.0. crclz reported that updating conda to the newest version and running `conda init` fixed it, citing the conda 25.1.1 (2025-01-28) release notes: 'Fix PowerShell activation/deactivation to properly unset $env:_CE_M and $env:_CE_CONDA environment variables'. This matches the root cause diagnosed in #24869 (.NET 9 empty-string env vars).",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Reported by a single user (NONE association, normal weight), but it states a specific released fix version and is corroborated by the #24869 thread.",
+    "sources": [
+      {
+        "author": "crclz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24897#issuecomment-2745024769"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2025-01-29T16:06:55Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24898-1",
+    "issue_number": 24898,
+    "issue_title": "MemberwiseClone is missing after upgrade to powershell 7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24898",
+    "type": "known_limitation",
+    "summary": "PowerShell 7.5 classes cannot call protected internal base methods such as Object.MemberwiseClone(): .NET 9 changed MemberwiseClone() from protected to protected internal, and PowerShell's method binder only accepts IsFamily, so the method is not found.",
+    "detail": "The reporter found `$this.MemberwiseClone()` failing in 7.5.0 with 'does not contain a method named MemberwiseClone' (also reported in #24139). Contributor mawosoft demonstrated the cause with a minimal repro: a protected internal method (FamORAssem) is not callable from a PS class while a protected one (Family) is, and guessed PowerShell checks MethodAttributes too restrictively. Contributor SeeminglyScience confirmed and pinpointed the check in Binders.cs (line 5779), saying it (and probably every other IsFamily instance) needs to be expanded to `IsFamily | IsFamilyOrAssembly`, and marked the issue up for grabs; maintainer iSazonov pointed to the test file. A Stack Overflow workaround was linked by iRon7 but its content is not in the thread. This is an Issue-Enhancement issue, so the finding is recorded as known_limitation rather than root_cause.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Contributor mawosoft demonstrated the cause and contributor SeeminglyScience confirmed the exact code location.",
+    "sources": [
+      {
+        "author": "mawosoft",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24898#issuecomment-2745973010"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24898#issuecomment-2748765971"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Up-for-Grabs",
+      "7.5-regression"
+    ],
+    "closed_at": "2025-05-12T21:30:14Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24902-1",
+    "issue_number": 24902,
+    "issue_title": "`Console.CancelKeyPress` event to intercept Ctrl+C works on Windows, but not Unix-like platforms",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24902",
+    "type": "design_decision",
+    "summary": "The Engine working group will not fix Console.CancelKeyPress on Unix-like platforms without a particularly compelling use case; suggested alternatives are implementing Cmdlet.StopProcessing or using Console.TreatCtrlCAsInput.",
+    "detail": "The reporter showed that a CancelKeyPress handler that cancels Ctrl+C works on Windows but the process still terminates on Unix, even though the same code works in a plain .NET application. Maintainer iSazonov noted two signals are registered for the event. Contributor SeeminglyScience reported the Engine WG discussion: they would need a particularly compelling use case to investigate whether it is fixable, and suggested StopProcessing or TreatCtrlCAsInput depending on the real-world use case.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Contributor SeeminglyScience relayed the Engine WG decision (WG summary comments carry high weight regardless of author).",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24902#issuecomment-3070674260"
+      }
+    ],
+    "labels": [
+      "Resolution-Won't Fix",
+      "WG-Engine",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-07-15T20:02:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24903-1",
+    "issue_number": 24903,
+    "issue_title": "Windows 11 Terminal error: A new release is available v7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24903",
+    "type": "answer",
+    "summary": "'A new PowerShell stable release is available: v7.5.0' at terminal startup is an update notification, not an error; opt out by defining the POWERSHELL_UPDATECHECK environment variable with value Off before starting PowerShell.",
+    "detail": "The reporter installed PowerShell from the Microsoft Store, was still on 7.4.6, and saw the update notification on every terminal start, which he mistook for an error. Contributor mklement0 explained it is a notification and how to opt out (see about_Update_Notifications). Saeverix added that the real issue is the Microsoft Store version not being updated to 7.5.0 yet, which matches the MSIX lag explained in #24864.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 gave the explanation.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24903#issuecomment-2624903251"
+      },
+      {
+        "author": "Saeverix",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24903#issuecomment-2625231450"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2025-02-01T01:44:33Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24904-1",
+    "issue_number": 24904,
+    "issue_title": "StackOverflowException when PSReadLine is imported inside another imported module",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24904",
+    "type": "root_cause",
+    "summary": "Importing PSReadLine via `using module` inside another module creates a nested-module loop during tab completion, recursing in GetExportedTypeDefinitions until a StackOverflowException crashes the session.",
+    "detail": "Maintainer daxian-dbw explained: tab completion is triggered by PSReadLine, so all module loading involved later uses the PSReadLine module's SessionState as the TargetSessionState. When loading test.psm1, Import-Module assumes it will be loaded into PSReadLine's SessionState and adds `test` as a nested module of PSReadLine; but `test` also has PSReadLine as its nested module, so a loop forms. The issue carries the In-PR label and was closed as completed, but the thread names no fixing PR or release version.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer daxian-dbw diagnosed the exact mechanism.",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24904#issuecomment-2625479948"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "In-PR"
+    ],
+    "closed_at": "2025-02-18T18:18:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24904-2",
+    "issue_number": 24904,
+    "issue_title": "StackOverflowException when PSReadLine is imported inside another imported module",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24904",
+    "type": "workaround",
+    "summary": "Do not use `using module` for plain module importing: use Import-Module instead, which does not trigger loading at parse time; if PSReadLine itself must be loaded explicitly in a script module, use `Import-Module -Global` so it loads into the global session state.",
+    "detail": "Maintainer daxian-dbw advised that `using module` is for exporting PowerShell class definitions from a module, and parsing a script triggers module loading because the script depends on those class types; Import-Module does not load at parse time, so tab completion, script analysis and similar non-execution operations will not trigger the loop. The reporter confirmed the explanation makes sense for his compiler scenario.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Maintainer daxian-dbw gave the guidance.",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24904#issuecomment-2628007156"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "In-PR"
+    ],
+    "closed_at": "2025-02-18T18:18:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24908-1",
+    "issue_number": 24908,
+    "issue_title": "Indexed `$PSItem`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24908",
+    "type": "design_decision",
+    "summary": "Indexed $PSItem (e.g. $_[1] for the parent pipeline's current item) was rejected: $_ can already be an enumerable passed through the pipeline as a whole, so indexing it would be a breaking change; the reporter agreed and closed the issue.",
+    "detail": "The proposal was to let `$PSItem[n]` refer to the current item of each parent call (read-only, 0-based), to avoid -PipelineVariable or manual variables in nested pipelines. Contributor mklement0 pointed out that passing enumerables as a whole through the pipeline is possible, e.g. `, (1..3) | ForEach-Object { $_[0] }`, so indexing would break it. The reporter (iRon7) agreed ('This idea doesn't hold', giving `@(1,2),@(3,4) | ForEach-Object { $_[0] }` as an example) and closed the issue. This is an Issue-Enhancement issue, so only design_decision / known_limitation / workaround records were extracted.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Contributor mklement0 gave the breaking-change reason and the reporter agreed and closed the issue.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24908#issuecomment-2628616247"
+      },
+      {
+        "author": "iRon7",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24908#issuecomment-2628838146"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2025-02-01T07:57:05Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24919-1",
+    "issue_number": 24919,
+    "issue_title": "Anaconda Wrong behaviour in Powershell 7.5.0",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24919",
+    "type": "answer",
+    "summary": "The Anaconda failure on PowerShell 7.5.0 is fixed by updating conda to 25.1.1 or later (`conda install conda=25.1.1`).",
+    "detail": "The reporter found conda misbehaving after migrating to PowerShell 7.5.0 even after `conda init powershell`. EastMonster replied that conda 25.1.1 fixed the problem and to try `conda install conda=25.1.1`. This matches the fix reported in #24897 and the root cause in #24869 (conda 25.1.1 properly unsets $env:_CE_M and $env:_CE_CONDA).",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Reported by a single user (NONE association, normal weight), but it names a specific released fix version and is corroborated by the #24869 and #24897 threads.",
+    "sources": [
+      {
+        "author": "EastMonster",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24919#issuecomment-2629001747"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2025-02-01T16:19:33Z",
+    "timeline_fully_covered": true
+  }
+]

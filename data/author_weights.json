@@ -1,0 +1,158 @@
+{
+  "community_expert": [
+    {
+      "comments_in_corpus": 1040,
+      "github": "jborean93",
+      "name": "Jordan Borean",
+      "note": "User-named. COLLABORATOR in this corpus (199 comments with that association); Ansible/WinRM expert. Also counts as maintainer-tier by association.",
+      "verified": "user-named + corpus (2026-11-27)"
+    },
+    {
+      "comments_in_corpus": 199,
+      "github": "mklement0",
+      "name": "Michael Klement",
+      "note": "User-named ('Michael Clement'). Not a repo collaborator by association, but the most prolific human commenter in the corpus (1,040 comments); long-standing community authority on PowerShell behavior. Strong corroboration, but maintainer confirmation is still required for confidence=high.",
+      "verified": "user-named + corpus (2026-11-27)"
+    }
+  ],
+  "created": "2026-11-27",
+  "maintainers": {
+    "committee": [
+      {
+        "github": "BrucePay",
+        "name": "Bruce Payette"
+      },
+      {
+        "github": "HemantMahawar",
+        "name": "Hemant Mahawar"
+      },
+      {
+        "github": "SteveL-MSFT",
+        "name": "Steve Lee"
+      },
+      {
+        "github": "joeyaiello",
+        "name": "Joey Aiello"
+      },
+      {
+        "github": "lzybkr",
+        "name": "Jason Shirk"
+      }
+    ],
+    "emeritus_or_former": [
+      "anmenaga",
+      "iSazonov"
+    ],
+    "observed_in_corpus": {
+      "COLLABORATOR": [
+        "BrucePay",
+        "IISResetMe",
+        "JamesWTruher",
+        "TobiasPSP",
+        "doctordns",
+        "iSazonov",
+        "jborean93",
+        "jdhitsolutions",
+        "jshigetomi",
+        "kilasuit",
+        "nohwnd",
+        "powercode",
+        "rjmholt",
+        "rkeithhill",
+        "theJasonHelmick",
+        "vexx32",
+        "vors"
+      ],
+      "MEMBER": [
+        "SteveL-MSFT",
+        "adityapatwardhan",
+        "anamnavi",
+        "andyleejordan",
+        "daxian-dbw",
+        "TravisEz13",
+        "TylerLeonhardt"
+      ],
+      "note": "All 25 logins whose comments carry author_association MEMBER/COLLABORATOR in the 1,250-issue API corpus (2,045 of 9,061 comments, 22.6%). GitHub itself assigns the association, so this is the empirical maintainer set for extraction; doc lists above are the authoritative cross-check."
+    },
+    "repo_maintainers_doc_2019": [
+      "adityapatwardhan",
+      "anmenaga",
+      "daxian-dbw",
+      "iSazonov",
+      "TravisEz13"
+    ],
+    "source": "docs/community/governance.md (PowerShell Committee, read 2026-11-27) + 2019 TU Delft report on repo maintainers + author_association in the fetched corpus. The repo's own Repository Maintainers README (docs/maintainers/README.md) could not be fetched (browser timeout 2026-11-27); re-check it when the list needs refreshing."
+  },
+  "rules": [
+    "Maintainer comments (author_association MEMBER/COLLABORATOR/OWNER, or author in the maintainer lists) get high weight. A design_decision, root_cause or answer is confidence=high only when a maintainer confirms it.",
+    "Verification nuance (found 2026-11-27 in batch_01): Committee members lzybkr and joeyaiello appear with author_association CONTRIBUTOR in old threads, because GitHub's association reflects repo role, not Committee membership. For the high-confidence check, an author in the committee/maintainer lists counts as a maintainer even when their association is CONTRIBUTOR. All 6 such records in batch_01 (PS-2290-2, PS-3173-2, PS-3582-1, PS-3866-1, PS-4068-1, PS-5558-1) are compliant on this basis; PS-16696-1 in batch_04 was NOT (sources were NONE/CONTRIBUTOR non-maintainers) and was downgraded high -> medium. (Superseded 2026-11-27: the user confirmed sdwheeler is trustworthy, so PS-16696-1 was restored to high.)",
+    "Working-group summary comments get high weight regardless of author: a comment that states a WG outcome ('working group', 'WG decided/agreed/reviewed', 'the Engine WG ...') or any comment on an issue carrying a WG-Reviewed / WG-Engine / WG-Cmdlets label by a WG participant. In the corpus, 345 comments mention the working group / WG-; the most frequent WG voices are SeeminglyScience (55), theJasonHelmick (37), SteveL-MSFT (30), kilasuit (22), iSazonov (21). SeeminglyScience is NOT a repo collaborator by association in this corpus, but is the top WG voice, so he is weighted by behavior, not by title.",
+    "Community-expert comments (mklement0, jborean93) get high weight as corroboration. They do not by themselves lift a record to confidence=high; a maintainer confirmation is still required.",
+    "When opinions conflict, maintainer statements win; if a maintainer overturns an earlier community conclusion, record the maintainer's version as current and note the overturn in the record.",
+    "Bot comments carry no knowledge weight and are never a source: microsoft-github-policy-service[bot] (stale-issue close notices), similar-issues-ai[bot], and similar automation.",
+    "Do NOT promote authors to expert tier on comment count alone. High-volume commenters not verified above (e.g. rhubarb-geek-nz 361, 237dmitry 326, jhoneill 208, MartinGC94 120, iRon7 97) stay at normal weight until a maintainer or the user confirms their standing.",
+    "sdwheeler (Sean Wheeler, PowerShell docs) is user-confirmed trustworthy (2026-11-27): his replies carry high weight and his confirmation can lift a record to confidence=high, like a maintainer's. Applied 2026-11-27: PS-16696-1 restored medium -> high; PS-19301-3, PS-19645-1, PS-20435-1 (WG outcomes relayed by sdwheeler) upgraded medium -> high. NOT upgraded: PS-15409-1 (he disagrees with maintainer iSazonov on whether the stream can be rewound - a genuine disagreement stays medium), PS-16941-2 (record bundles his verified workaround with an unconfirmed SeeminglyScience workaround - stays medium), PS-10983-3 (workaround praised but not independently verified by maintainer - stays medium).",
+    "ALL non-bot contributors are high weight (user decision 2026-11-27): any commenter whose author_association is CONTRIBUTOR (i.e. someone who has contributed to the PowerShell repo) carries high weight, and their confirmation of a conclusion can lift a record to confidence=high, like a maintainer's. This supersedes the earlier 'community experts cannot alone lift to high' limitation for mklement0 and SeeminglyScience (both are CONTRIBUTOR in this corpus) and the 'do not promote on comment count' caution for MartinGC94 (CONTRIBUTOR). It does NOT cover: bots (microsoft-github-policy-service[bot] carries CONTRIBUTOR association but stays zero weight, never a source), and it does NOT promote NONE-association commenters (e.g. rhubarb-geek-nz, 237dmitry, jhoneill stay normal weight unless the user confirms them). A record is upgraded only when a contributor's comment actually confirms that record's conclusion; merely participating, asking a question, or disagreeing does not upgrade it. Applied from 2026-11-27: batches 01-10 under re-audit, wave 3+ workers instructed to apply it."
+  ],
+  "rules_enhancement": {
+    "counts": {
+      "in_1627_index": 362,
+      "in_fetched_1250": 302,
+      "sample_kb_records_from_them": 89
+    },
+    "decision": "Extract Issue-Enhancement issues LAST (after Issue-Bug / Issue-Question), and from them extract only design_decision / known_limitation / workaround records. Skip pure feature-request discussion with no conclusion.",
+    "rationale": "The user expected enhancement issues to contain little existing-feature knowledge, but the sample says otherwise: 89 of 346 sample records (26%) came from Issue-Enhancement issues, including the Export-Csv milliseconds (#19536), Get-ItemProperty cast (#9552) and Get-Process -Current (#26950) records. Their value is mostly 'why not / what instead' knowledge (28 design_decision, 23 workaround, 20 answer in the sample), not feature specs. Blanket-skipping them would lose about a quarter of the sample knowledge base, so the rule is deprioritize + restrict record types, not exclude.",
+    "wg_overlap": 204
+  },
+  "wg_voices_top": [
+    {
+      "comments": 55,
+      "github": "SeeminglyScience"
+    },
+    {
+      "comments": 37,
+      "github": "theJasonHelmick"
+    },
+    {
+      "comments": 30,
+      "github": "SteveL-MSFT"
+    },
+    {
+      "comments": 22,
+      "github": "kilasuit"
+    },
+    {
+      "comments": 21,
+      "github": "iSazonov"
+    },
+    {
+      "comments": 20,
+      "github": "TobiasPSP"
+    },
+    {
+      "comments": 18,
+      "github": "JamesWTruher"
+    },
+    {
+      "comments": 18,
+      "github": "jdhitsolutions"
+    },
+    {
+      "comments": 17,
+      "github": "mklement0"
+    },
+    {
+      "comments": 16,
+      "github": "rkeithhill"
+    }
+  ],
+  "trusted_non_maintainers": [
+    {
+      "github": "sdwheeler",
+      "name": "Sean Wheeler",
+      "role": "PowerShell documentation author/maintainer (Microsoft Learn PowerShell docs)",
+      "note": "User-confirmed 2026-11-27: a trustworthy person; his replies carry high weight. His confirmation can lift a record to confidence=high, like a maintainer confirmation. He is a CONTRIBUTOR in the repo (docs work; e.g. he fixed the #16696 aka.ms redirect himself), not a MEMBER/COLLABORATOR.",
+      "verified": "user decision 2026-11-27"
+    }
+  ]
+}

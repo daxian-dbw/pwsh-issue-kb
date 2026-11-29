@@ -1,0 +1,23 @@
+[
+  {
+    "record_id": "PS-27346-1",
+    "issue_number": 27346,
+    "change": {
+      "status": "known_limitation",
+      "confidence_reason": "Body-only analysis by the reporter jshigetomi (COLLABORATOR); detailed mechanism with code references but no in-thread confirmation, so medium per the batch_30 body-only precedent. 2026-11-27 timeline/PR 复核：引用的 #26565 是导致回归的 PR（2025-12-12 已合入），并非修复 PR；串内无修复 PR、无 Resolution-Fixed 标签、无修复确认，搜索亦未发现 Fix #27346 的 PR，故 status 改为 known_limitation。"
+    },
+    "reason": "记录的 resolved 没有任何一条 C.3 证据支撑：唯一引用的 PR #26565 是导致回归的 PR（2025-12-12 已合入），而非修复 PR；记录 detail 自己也写明“no fixing PR named in-thread”；issue 只有 Issue-Bug 标签、无 Resolution-Fixed 标签；报告者 jshigetomi 关闭 issue 时未留任何说明评论；搜索 API 未发现任何 Fix #27346 的 PR。串内只有一个修复方向（“always add psHomeModulePath”），按 C.3 应为 known_limitation。",
+    "evidence": "PR #26565 'Refactor the module path construction code' 已合入 2025-12-12（pr_merged_check.json），是回归来源而非修复；记录原文 'the issue was closed as completed with no fixing PR named in-thread'（knowledge_base.json PS-27346-1 detail）；搜索 API 对 #27346 返回 0 个引用 PR（issues_pr_refs_api.json）；issue 标签仅 Issue-Bug，无 Resolution-Fixed。"
+  },
+  {
+    "record_id": "PS-27969-1",
+    "issue_number": 27969,
+    "change": {
+      "status": "resolved",
+      "confidence_reason": "Engine WG conclusion relayed by SeeminglyScience (CONTRIBUTOR, top WG voice); reporter provided the code-level analysis. Fix confirmed by PR #28141 (Fix #27969, merged 2026-10-09).",
+      "detail": "A scalar PSObject wrapping a string (e.g. 'test-value' | Select-Object -Unique) passed to a binary cmdlet parameter of type System.Collections.Specialized.StringCollection fails with 'Unable to cast object of type System.Management.Automation.PSObject to type System.String', while the same value cast to [string[]] or multiple pipeline results succeed. The reporter's source analysis: ParameterBinderBase.EncodeCollection() handles list and scalar inputs inconsistently - the list-input branch unwraps each element, but the scalar-input branch does not unwrap currentValue before calling IList.Add(). The Engine WG discussed this and presumes it is due to StringCollection not implementing IList, so the parameter binder assumes it accepts any type; the WG recommends moving away from StringCollection if possible, agrees it should be fixed, and recommends special-casing StringCollection so ETS members are preserved otherwise. Fixed by PR #28141 ('Treat `StringCollection` as a list collection with the `String` element type', body 'Fix #27969'), merged 2026-10-09; maintainer daxian-dbw closed the issue one second after the merge, and the issue carries the Resolution-Fixed label."
+    },
+    "reason": "B 标记属实：搜索 API 找到的 PR #28141 正文写明 Fix #27969，标题与本 issue 主题完全吻合，已于 2026-10-09 合入，maintainer daxian-dbw 在合入后 1 秒关闭本 issue；issue 另带 Resolution-Fixed 标签。记录原 detail 末句称串内无修复 PR、fix 状态存疑，现已由搜索渠道补齐，故 status 改为 resolved 并同步修正 detail 与 confidence_reason。",
+    "evidence": "PR #28141 'Treat `StringCollection` as a list collection with the `String` element type'，body 'Fix #27969'，merged_at 2026-10-09T16:37:49Z（issues_pr_refs_api.json）；issue 于 2026-10-09T16:37:50Z 由 daxian-dbw 关闭，标签含 Resolution-Fixed。"
+  }
+]

@@ -1,0 +1,448 @@
+{
+ "rows": [
+  {
+   "query": "pwsh crashes on startup in 7.5 preview 5",
+   "expected": 24435,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=3 top5=[25530, 28131, 24435, 25541, 28131]"
+  },
+  {
+   "query": "Export-Csv should include milliseconds for DateTime",
+   "expected": 19536,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[19536, 19536, 19536, 21607, 25836]"
+  },
+  {
+   "query": "Get-ItemProperty cannot cast Int64 registry DWORD to Int32",
+   "expected": 9552,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[9552, 9552, 14264, 9552, 14264]"
+  },
+  {
+   "query": "Select-Object -ExpandProperty updates source PSCustomObjects",
+   "expected": 21308,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[21308, 21308, 25509, 25509, 17953]"
+  },
+  {
+   "query": "Invoke-RestMethod multipart form-data filename encoding non-ascii",
+   "expected": 19456,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[19456, 19456, 21604, 21386, 21386]"
+  },
+  {
+   "query": "Get-Content leaks memory even when discarding output",
+   "expected": 20892,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[20892, 20892, 26137, 24282, 10476]"
+  },
+  {
+   "query": "Select-Object -Unique collapses distinct PSCustomObjects",
+   "expected": 17953,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[17953, 17953, 17953, 26923, 21308]"
+  },
+  {
+   "query": "Show request payload with verbose in Invoke-RestMethod",
+   "expected": 23879,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[23879, 25492, 19378, 24350, 25739]"
+  },
+  {
+   "query": "return inside a function block writes all output to pipeline",
+   "expected": 17836,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[17836, 20739, 21610, 26672, 26672]"
+  },
+  {
+   "query": "ProgressAction parameter doesn't work on script functions",
+   "expected": 21074,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[21074, 20657, 26579, 21074, 21445]"
+  },
+  {
+   "query": "Tab expansion no longer converts tildes to full paths in 7.4",
+   "expected": 20750,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[20750, 27098, 27112, 20750, 27098]"
+  },
+  {
+   "query": "JSONC no longer works after 7.4.0",
+   "expected": 20782,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[20782, 20782, 20930, 21317, 24202]"
+  },
+  {
+   "query": "PowerShell crashes on startup showing update notification in Chinese",
+   "expected": 28131,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[28131, 28131, 28131, 25530, 28298]"
+  },
+  {
+   "query": "Start-Process does not populate exit code with NoNewWindow",
+   "expected": 20400,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=3 top5=[5421, 5421, 20400, 21149, 20400]"
+  },
+  {
+   "query": "Get-ChildItem -Recurse treats literal paths like wildcards",
+   "expected": 5699,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[5699, 5699, 28485, 28485, 24361]"
+  },
+  {
+   "query": "ConvertTo-Csv Export-Csv invalid CSV with newlines and quotes",
+   "expected": 9284,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[9284, 25836, 25820, 26569, 25836]"
+  },
+  {
+   "query": "pwsh stuck on launch 7.2",
+   "expected": 17558,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[17558, 25505, 16803, 20980, 16803]"
+  },
+  {
+   "query": "PowerShell 7 preview 5 takes way too long to launch",
+   "expected": 10983,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[10983, 10983, 10983, 10983, 27348]"
+  },
+  {
+   "query": "Import-Csv has very high memory consumption",
+   "expected": 7603,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[7603, 25736, 25736, 7603, 26137]"
+  },
+  {
+   "query": "Backtick escaping inconsistent",
+   "expected": 7999,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[7999, 7999, 25509, 24361, 16306]"
+  },
+  {
+   "query": "Add-AppxPackage DependencyPath string array not handled in PS7",
+   "expected": 18708,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[18708, 18708, 26738, 28511, 26077]"
+  },
+  {
+   "query": "Get-Date UFormat inconsistencies vs Linux strftime",
+   "expected": 4750,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[4750, 25543, 24170, 24102, 19723]"
+  },
+  {
+   "query": "Write-Verbose throws error for unassigned variable or empty array",
+   "expected": 4832,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[4832, 4832, 26738, 16941, 25114]"
+  },
+  {
+   "query": "Test-Json fails for valid JSON",
+   "expected": 13318,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[13318, 13318, 13318, 10628, 21471]"
+  },
+  {
+   "query": "New-Item symbolic link target with brackets fails",
+   "expected": 6232,
+   "kind": "duplicate",
+   "pass": true,
+   "detail": "rank=1 top5=[6232, 6232, 25187, 25187, 16171]"
+  },
+  {
+   "query": "Why does Export-Csv drop milliseconds?",
+   "expected": 19536,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[19536, 19536, 19536, 21607, 25836]"
+  },
+  {
+   "query": "What causes PowerShell 7.5 preview 5 to crash on startup?",
+   "expected": 24435,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=2 top5=[25530, 24435, 28131, 25775, 10983]"
+  },
+  {
+   "query": "How do I work around Select-Object -Unique collapsing PSCustomObjects?",
+   "expected": 17953,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[17953, 17953, 17953, 26923, 21308]"
+  },
+  {
+   "query": "Why was the fix for the return-leaks-output bug reverted?",
+   "expected": 17836,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[17836, 20803, 25419, 25205, 24956]"
+  },
+  {
+   "query": "Which version gets the ProgressAction fix?",
+   "expected": 21074,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=2 top5=[26579, 21074, 20657, 21445, 21074]"
+  },
+  {
+   "query": "Why does Get-Content appear to leak memory?",
+   "expected": 20892,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=2 top5=[26137, 20892, 24282, 20892, 23965]"
+  },
+  {
+   "query": "How can I read a registry value Get-ItemProperty cannot cast?",
+   "expected": 9552,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[9552, 9552, 9552, 16812, 16812]"
+  },
+  {
+   "query": "Why does Get-ChildItem -Recurse match literal paths as wildcards?",
+   "expected": 5699,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=2 top5=[28485, 5699, 5699, 28485, 26550]"
+  },
+  {
+   "query": "Why is Export-Csv output invalid when fields contain newlines?",
+   "expected": 9284,
+   "kind": "qa",
+   "pass": false,
+   "detail": "rank=None top5=[19754, 5974, 25836, 21607, 24570]"
+  },
+  {
+   "query": "Why does PowerShell 7 preview 5 take so long to launch?",
+   "expected": 10983,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[10983, 10983, 10983, 10983, 26673]"
+  },
+  {
+   "query": "Why does Import-Csv use so much memory?",
+   "expected": 7603,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=3 top5=[25736, 25736, 7603, 26137, 13907]"
+  },
+  {
+   "query": "What broke tab expansion of tildes in 7.4?",
+   "expected": 20750,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[20750, 27112, 27098, 27098, 20750]"
+  },
+  {
+   "query": "Why did JSONC stop working after 7.4?",
+   "expected": 20782,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[20782, 20782, 25735, 25735, 24389]"
+  },
+  {
+   "query": "Why does Start-Process not set the exit code with NoNewWindow?",
+   "expected": 20400,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=4 top5=[5421, 5421, 21149, 20400, 25262]"
+  },
+  {
+   "query": "Why does pwsh crash on startup under zh-Hans update notification?",
+   "expected": 28131,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[28131, 28131, 28131, 25530, 28298]"
+  },
+  {
+   "query": "How do we stop the stale-issue bot closing real issues?",
+   "expected": 21406,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=2 top5=[20693, 21406, 20693, 25735, 20791]"
+  },
+  {
+   "query": "Why is Get-Service treating -Name like -DisplayName?",
+   "expected": 21312,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[21312, 21312, 21312, 10371, 10371]"
+  },
+  {
+   "query": "What does the Engine working group say about the bigint multiplication bug?",
+   "expected": 21341,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[21341, 21341, 21341, 20989, 18826]"
+  },
+  {
+   "query": "Why does Join-Path -ChildPath not accept an array?",
+   "expected": 21367,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[21367, 21367, 20011, 20011, 20011]"
+  },
+  {
+   "query": "How to work around Invoke-RestMethod OutFile PassThru not writing to file?",
+   "expected": 15409,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[15409, 21082, 21081, 3898, 21386]"
+  },
+  {
+   "query": "Why don't web cmdlets store payload in a variable?",
+   "expected": 23879,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[23879, 3829, 12023, 12023, 24283]"
+  },
+  {
+   "query": "Why was the return-leaks-output behavior marked wontfix?",
+   "expected": 17836,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[17836, 21045, 20651, 23826, 27774]"
+  },
+  {
+   "query": "Why should Get-ItemProperty report non-terminating errors per key?",
+   "expected": 9552,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[9552, 19500, 9552, 19662, 9552]"
+  },
+  {
+   "query": "Why is Get-ChildItem -Recurse literal-as-wildcard by design?",
+   "expected": 5699,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=5 top5=[24220, 28485, 9119, 28485, 5699]"
+  },
+  {
+   "query": "Why was the automatic variable for current process path declined?",
+   "expected": 26950,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[26950, 26950, 26950, 24079, 27606]"
+  },
+  {
+   "query": "Why was Get-Process -Current preferred over a new automatic variable?",
+   "expected": 26950,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[26950, 26950, 26950, 24079, 27606]"
+  },
+  {
+   "query": "Why is Export-Csv millisecond precision a known limitation?",
+   "expected": 19536,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[19536, 19536, 19536, 21607, 25836]"
+  },
+  {
+   "query": "Why is there no clean way to write to stderr?",
+   "expected": 25072,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[25072, 25072, 27544, 15409, 20845]"
+  },
+  {
+   "query": "Why is the stale-issue bot allowed to close issues after 6 months of inactivity?",
+   "expected": 20693,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[20693, 20693, 18315, 21197, 21406]"
+  },
+  {
+   "query": "Why doesn't PowerShell support sudo for cmdlets?",
+   "expected": 3232,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[3232, 3232, 3232, 21100, 26638]"
+  },
+  {
+   "query": "Why is symbolic link creation requiring elevation on Windows?",
+   "expected": 7967,
+   "kind": "decision",
+   "pass": true,
+   "detail": "rank=1 top5=[7967, 25187, 16171, 26377, 21055]"
+  },
+  {
+   "query": "Does PowerShell support Ctrl+Z to suspend the current process like bash?",
+   "expected": 3229,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[3229, 26950, 3229, 3229, 26950]"
+  },
+  {
+   "query": "Can I run PowerShell on Haiku OS?",
+   "expected": null,
+   "kind": "abstain",
+   "pass": false,
+   "detail": "top hits: [(26555, 'high', 12.8), (24585, 'medium', 12.7), (24875, 'high', 11.9)]"
+  },
+  {
+   "query": "Does PowerShell run on z/OS mainframes?",
+   "expected": null,
+   "kind": "abstain",
+   "pass": false,
+   "detail": "top hits: [(26555, 'high', 12.8), (24585, 'medium', 12.7), (24875, 'high', 11.9)]"
+  },
+  {
+   "query": "Set-Location PWD not passed to child processes on Linux",
+   "expected": 26921,
+   "kind": "qa",
+   "pass": true,
+   "detail": "rank=1 top5=[26921, 26921, 13854, 9089, 13854]"
+  }
+ ],
+ "summary": {
+  "n": 60,
+  "passed": 57,
+  "recall_at_5": 0.9827586206896551,
+  "mrr": 0.878448275862069,
+  "by_kind": {
+   "duplicate": {
+    "passed": 25,
+    "n": 25
+   },
+   "qa": {
+    "passed": 21,
+    "n": 22
+   },
+   "decision": {
+    "passed": 11,
+    "n": 11
+   },
+   "abstain": {
+    "passed": 0,
+    "n": 2
+   }
+  }
+ }
+}

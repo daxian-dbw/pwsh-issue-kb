@@ -1,0 +1,181 @@
+# 知识库构建流水线（PIPELINE）
+
+> 2026-11-28 写入。记录构建 PowerShell Issue 知识库的标准流程：初建、重建、
+> 扩展到新时间窗（例如三年前至今的全部已关闭 issue）都走同一套流程。
+> （初版曾命名为“重建复现说明”，2026-11-28 按用户意见改名：它不只是重建
+> 用的，重建只是其中一种应用。）
+
+## 复现性说明
+
+- **内容上一字不差地复刻：做不到。** 抽取是 LLM 做的，同一串讨论重跑一次，
+  分几条记录、每条怎么写、边界怎么判都会变；很多关键修正是逐条拍板的个案，
+  不在流程里，只在核查报告和记忆里。
+- **同等质量、同一套结论的库：可以重建。** 抓取、切分、合并、核查脚本全是
+  确定性的，规则文档是冻结的 spec，正式评估是验收门。重建的目标不是逐字
+  相同，而是结论等价、评估分数不变。
+
+## 基线（2026-11-28）
+
+- 语料：1,627 个已关闭 issue（2023-11-27 至 2026-11-26），11,588 条评论。
+- 知识库：2,027 条记录，覆盖 1,296 个 issue；置信度 high 1,628 / medium 284 /
+  low 115；状态 resolved 420 / known_limitation 479 / workaround_available 568 /
+  by_design 355 / not_planned 205。
+- 检索：BM25（Okapi，k1=1.2，b=0.75），正式评估 **57/60（95%），Recall@5 0.98，
+  MRR 0.88**。评估只测检索，不测单条记录的内容忠实度。
+
+## 冻结的规范（各轮必须用同一版）
+
+- `docs/DESIGN.md`：§2.2 采集策略、§3 数据模型与置信度标准（§3.5）、§4 抽取
+  流程、§5 检索设计、§6 评估方法。
+- `docs/DESIGN.md` 附录 C：作者权重规则；附录 C.3 全部口径澄清，包括：
+  提问者确认的边界、resolved 分档线、Enhancement + Resolution-Fixed 可出
+  answer、contributor 未验证 workaround 上限 medium、引用到的 PR 只核对事实性
+  状态、三通道互补规则、按记录类型判定 status、troubleshooting/answer 窄口径、
+  按证据缺口按需触发核查、GraphQL `ClosedEvent.closer` 优先、fix 验证标准句式。
+- `data/author_weights.json`：maintainer / trusted 非 maintainer / contributor
+  权重表（含 sdwheeler 与全员非 bot contributor 高权重）。
+- `data/eval_formal.json`：60 个 case 的正式评估集（验收门）。
+
+## 五轮流程（2026-11-27 实际走过的）
+
+### 第 0 轮：抓取（确定性）
+
+- 索引：`scripts/fetch_issues.py`，按关闭日期分 5 段抓（GitHub 搜索上限 1000
+  条，必须分段），结果 `data/issues_index.json`。
+- 正文 + 全量评论：`scripts/fetch_api.py`（token 从 stdin 读，不落盘），REST
+  分页，每 25 个 issue 存一次断点，可断点续抓。结果
+  `data/issues_raw_api.json`（1,627 个 issue、11,588 条评论）。
+- 切片：`scripts/split_api.py`，按 issue 号排序切成 33 片（每片 50 个），
+  `data/api_slices/slice_01..33.json`。
+- 点赞：`scripts/fetch_reactions.py`，结果 `data/comment_reactions.json`
+  （11,585/11,588 条评论；3 条顽固拿不到）。
+- Timeline：`scripts/fetch_timeline.py`，结果 `data/issues_timeline_api.json`
+  （31,909 条事件）。REST timeline 给得出关闭者与时间、标签历史，给不出
+  "closed in #PR"（全库 1,814 个 closed 事件 commit 字段全空）。
+
+### 第 1 轮：抽取（非确定性——差异的主要来源）
+
+- 33 个并行 worker，各按 DESIGN.md §3 的规则抽一片，写
+  `data/knowledge_full_batch_01..33.json`。14 字段 schema，record_id
+  `PS-<issue>-<seq>`，summary/detail 用英文，出处给精确评论链接，绝不编造
+  issue 号。
+- 合并：`scripts/merge_batches.py`，校验唯一性、14 字段、无空来源、无 bot
+  来源，写 `data/knowledge_base.json`。首次合并：2,019 条、1,289 个 issue、
+  338 个零记录 issue。
+
+### 第 2 轮：置信度复核（半确定性：规则定，逐条判断不定）
+
+- 01–11 批复核：按 contributor / sdwheeler / 提问者确认规则升级，253 升、0 降。
+- Reactions 复核：28 条候选逐条读原文，9 升；PS-10983-3 由用户决定升 high。
+  规则：单一来源评论 +1 ≥ 5、内容实质、确实确认结论；票数不累加；玩笑、抱怨、
+  情绪评论不算来源。报告 `data/reactions_review.md`。
+- batch_15 复核：34 条 medium，17 升。报告 `data/reaudit_batch_15.md`。
+
+### 第 3 轮：全量 AI 核查（非确定性）
+
+- 7 组覆盖 33 批，逐条对照切片原文，338 个零记录 issue 全部复查；共改 364 条
+  记录（降级 17、升级 5）。抓到的最重错误：编造引文/报错/命令、结论颠倒、
+  hedging 当确认、双引号内意译当逐字引文。各组报告 `data/audit_batch_*.md`。
+- 用户随后拍板四条口径（见附录 C.3），并补录 8 条漏记（路由类）。
+
+### 第 4 轮：PR / Timeline 核查（确定性脚本 + 人工裁决）
+
+- PR 状态横扫：`scripts/verify_pr_status.py`，125 条候选、121 个引用逐个调
+  API 核对。净改 2 条 status + 2 处归因修正。报告 `data/pr_status_sweep.md`。
+- Timeline / PR 复核：`scripts/fetch_pr_refs.py`（搜索 API，390 个 resolved
+  相关 issue，184 个引用、144 已合入）+ `scripts/check_prs.py`（98 个被引用
+  PR 的合入状态）+ `scripts/build_timeline_review.py`（176 个标记 issue）。
+  176 个标记逐条裁决，改动 14 条记录（5 条 status、8 条措辞、1 条 detail 改写）。
+  报告 `data/timeline_pr_sweep.md`（含主审复核修正第八节）、改动清单
+  `data/timeline_pr_changes.json`、对照表 `data/timeline_pr_review.json`。
+- 关键方法结论（已两次证伪、一次证实）：
+  - REST timeline 与 GraphQL `timelineItems` 都不返回 `CrossReferencedEvent`。
+  - 修复 PR 的发现此前走搜索 API（`q=<issue 号> type:pr`）。
+  - **GraphQL `ClosedEvent.closer` 直接给得出"closed in #PR"**（2026-11-28
+    用户给临时 PAT 实测：#26277→#26291、#27969→#28141、#14054→#25497，
+    均为已合入；#14054 首次关闭为 stale-bot、closer 为 null，以最后一次
+    关闭为准）。核查优先走 closer，搜索 API 退为兜底。验证脚本
+    `scripts/test_closer.py`。
+- 核查触发规则（2026-11-27 晚用户决定）：按证据缺口按需触发，不批量抓取。
+  带 Resolution-Fixed 标签且串内确认不了合入的才验证；其他 issue 仅当串内
+  提到已修复但不明确时才按需验证。
+
+### 第 5 轮：措辞统一与验收
+
+- Fix 验证标准句式：`Fix confirmed by PR #<N> (merged <YYYY-MM-DD>).`，
+  接在原有 confidence_reason 之后；已用其他措辞写明的，不必改写。
+  2026-11-28 执行 4 条（PS-14054-1/-3、PS-8106-1、PS-9552-2），脚本
+  `scripts/apply_fix_wording.py`，改前备份
+  `data/knowledge_base_pre_fix_wording.json`。
+- 验收：`scripts/eval_formal.py` 重跑，须保持 57/60、Recall@5 0.98、MRR 0.88。
+
+## 扩展到新时间窗（主要应用）
+
+以扩展到三年前至今的全部已关闭 issue 为例（即抓取 2023-11-27 之前已关闭的
+issue），步骤与初建相同，只是输入换成新时间窗：
+
+1. 冻结规则：用同一版 DESIGN.md、author_weights.json、eval_formal.json。
+2. 抓取新时间窗：`scripts/fetch_api.py` 按关闭日期分段抓（GitHub 搜索上限
+   1000 条，必须分段；先备份 `data/issues_index.json`，见 README 复用手册），
+   再抓 reactions、timeline；新切片、新批次编号顺延（record_id 含 issue 号，
+   跨时间窗不会冲突）。
+3. 抽取、复核、核查：同一 brief、同一规则、同一脚本（第 1–4 轮）。
+4. **合并是增量的，不要直接替换旧库。** 新批次合并进
+   `data/knowledge_base.json`（`scripts/merge_batches.py`）；已有的记录不动，
+   只新增新时间窗的记录。
+5. 跑 `scripts/eval_formal.py` 当验收门：57/60、Recall@5 0.98、MRR 0.88
+   不变，视为质量等价；新时间窗的 case 可后续补进评估集。
+6. 刷新 MVP：`scripts/build_mvp.py`；网页版 Space 随之刷新。
+
+## 重建（同一时间窗推倒重来）
+
+与扩展走同一套流程，区别只在第 4 步：**不要直接替换旧库。** 以现有
+`data/knowledge_base.json` 为金标准，逐条 diff 做 reconciliation：只合并不
+一致的地方，逐条裁决，不盲目覆盖；再跑评估当验收门。
+
+## 哪里会不一致（预期差异点）
+
+- 记录措辞与拆分粒度：同一串讨论，重跑可能拆成不同条数、不同写法。
+- 边界判断：workaround vs answer、known_limitation vs resolved 的临界 case。
+- 置信度：medium/high 边界的个案判断。
+- 以下个案决定重跑不会自动重现（只存在于核查报告、DESIGN.md C.3 与记忆里，
+  须人工复核时对照）：PS-10983-3 升 high、PS-26277-1 两次反转、PS-26458-1
+  恢复 resolved、8 条路由类补录、PS-27346-1 降级、A 组 7 条 workaround 翻转
+  被主审撤销。
+- 结论层面大体一致，尤其是 high 置信度、有 maintainer 确认或合入 PR 背书
+  的核心记录。
+
+## 已知缺口（重建时不要当成 bug 修掉，要带着走）
+
+- 8 个 issue 各缺 1–2 条评论（评论被删，API 拿不到）：#11147、#12784、
+  #21318、#23993、#25261、#25300、#25461、#25588。
+- 3 条评论拿不到 reactions：ID 1841947014、1501096095、2719200109。
+- 36 条 resolved 记录在 confidence_reason 里提到 PR 号但未写合入日期，其中
+  有修复 PR、回归来源 PR、跨仓库 PR，须逐条核对后才能统一措辞（2026-11-28
+  未做）。
+- 约 22 条漏记候选尚未定夺（审计组提出的、除已补录 8 条之外的）。
+- 正式评估三处旧账未定：Ctrl+Z、PWD 应拒答用例的期望值，#13129 的去留。
+- 无显式 "Fix #N" 的修复 PR（如 #19742 的 #26120）对串内、timeline、搜索
+  三个渠道均不可见。
+
+## 数据文件清单
+
+抓取输出（原始快照，勿改）：`data/issues_index.json`、
+`data/issues_raw_api.json`、`data/api_slices/`、`data/comment_reactions.json`、
+`data/issues_timeline_api.json`、`data/issues_pr_refs_api.json`、
+`data/pr_status_check.json`、`data/pr_merged_check.json`（内含跨仓库同号误查，
+勿直接复用）、`data/issues_crossrefs_api_graphql_empty.json`（阴性结果留档）。
+
+衍生文件：`data/knowledge_full_batch_01..33.json`、
+`data/knowledge_base.json`（金标准）、
+`data/knowledge_base_pre_timeline_sweep.json`、
+`data/knowledge_base_pre_fix_wording.json`、各核查报告与改动清单（见上）、
+`data/eval_formal.json` / `data/eval_formal_result.json` /
+`data/eval_formal_report.md`。
+
+脚本：`scripts/` 下全部保留（含 `fetch_api.py`、`split_api.py`、
+`fetch_reactions.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`check_prs.py`、
+`verify_pr_status.py`、`build_timeline_review.py`、`apply_timeline_changes.py`、
+`merge_batches.py`、`bm25.py`、`eval_formal.py`、`build_mvp.py`、
+`apply_fix_wording.py`、`test_closer.py`）。Token 只经 stdin 传给进程，
+绝不写入任何文件、日志与记忆。

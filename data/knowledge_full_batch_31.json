@@ -1,0 +1,1191 @@
+[
+  {
+    "record_id": "PS-27346-1",
+    "issue_number": 27346,
+    "issue_title": "Test failures from module-path refactor PR #26565: tests 103778 / 103842 / 108309 fail on ZIP/TAR/portable distribution lanes",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27346",
+    "type": "root_cause",
+    "summary": "PR #26565 module-path refactor regressed $PSHOME/Modules in PSModulePath on portable (ZIP/TAR) distributions; ReleaseAutomationTest tests 103778/103842/108309 fail",
+    "detail": "PR #26565 rewrote ModuleIntrinsics.GetModulePath, replacing AddToPath with UpdatePath (HashSet dedup). In the \"process exists\" branch, when hklmMachineModulePath is non-empty, systemModulePathToUse is the HKLM path and psHomeModulePath ($PSHOME/Modules) is never added to the process PSModulePath. The new test 103778/103842 asserts $PSHOME/Modules is already present at IndexOf > 0 in $env:PSModulePath, but on portable distributions it lands at position 0, so the assertion fails. Test 108309 (WinCompat process must not inherit PowerShell-Core-specific paths) passed on the 7.6.0-rc.1 baseline and now fails, so it is a real product-side regression, not just a test artifact. Suggested product-side fix: always add psHomeModulePath in addition to the HKLM path (UpdatePath already dedups). Caveat: this is a body-only analysis by the reporter (COLLABORATOR jshigetomi); no in-thread confirmation, and the issue was closed as completed with no fixing PR named in-thread.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Body-only analysis by the reporter jshigetomi (COLLABORATOR); detailed mechanism with code references but no in-thread confirmation, so medium per the batch_30 body-only precedent.",
+    "sources": [
+      {
+        "author": "jshigetomi",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27346"
+      }
+    ],
+    "labels": [
+      "Issue-Bug"
+    ],
+    "closed_at": "2026-04-23T19:38:43Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27348-1",
+    "issue_number": 27348,
+    "issue_title": "Powershell (preview) says there's an update, but cannot find it",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27348",
+    "type": "answer",
+    "summary": "The update notification in a preview build refers to the stable release; winget finds no Preview upgrade because there is no newer preview yet",
+    "detail": "mklement0: the notification is about a _stable_ release, whereas the winget command asks for a _preview_ release, and there was no 7.7.0 preview yet. It makes sense to upgrade from a preview version to the stable release of that version, e.g. 7.6.0-rc.1 -> 7.6.0. kilasuit (closing as Resolution-Answered): if you run stable and preview side by side you get this message, which is clear in its wording; the notification can be turned off with the documented environment variable, but there is no way for the notification to show only depending on which release you are running. Note: the reporter disagreed after the close (different package names; not running side by side), but the maintainer close stands.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) explained the stable-vs-preview distinction and kilasuit (COLLABORATOR) confirmed it when closing as Resolution-Answered.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27348#issuecomment-4316434395"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27348#issuecomment-4467921956"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-05-16T19:44:30Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27370-1",
+    "issue_number": 27370,
+    "issue_title": "PS7 should revert to defaults if it can't load user powershell.config.json",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27370",
+    "type": "root_cause",
+    "summary": "pwsh fails to start when powershell.config.json cannot be read (e.g. OneDrive cloud provider not running yet); it should fall back to defaults with a warning instead",
+    "detail": "Race condition at machine start: OneDrive is not running yet, but pwsh starts and tries to read C:\\Users\\...\\OneDrive - Microsoft\\Documents\\PowerShell\\powershell.config.json. The read fails with IOException \"The cloud file provider is not running\", surfacing as PSInvalidOperationException \"PowerShell has stopped working because of a security issue: Cannot read the configuration file\". Expected behavior (per the reporter, maintainer SteveL-MSFT): PS7 starts, perhaps with a warning that it is using defaults (including $profile). Caveat: body-only report by maintainer SteveL-MSFT; closed as completed, no fixing PR named in-thread.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Body-only report by maintainer SteveL-MSFT (MEMBER); no in-thread confirmation, so medium per the batch_30 body-only precedent.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27370"
+      }
+    ],
+    "labels": [
+      "Issue-Bug"
+    ],
+    "closed_at": "2026-09-18T21:12:00Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27376-1",
+    "issue_number": 27376,
+    "issue_title": "There is a problem loading the background image",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27376",
+    "type": "answer",
+    "summary": "A background image not loading in the Microsoft Store build is a Windows Terminal feature, not a PowerShell issue; report it in microsoft/terminal",
+    "detail": "kilasuit (COLLABORATOR): the background image is a feature of Windows Terminal and should be raised there.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR) routed the issue to Windows Terminal.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27376#issuecomment-4342373968"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-04-29T09:22:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27377-1",
+    "issue_number": 27377,
+    "issue_title": "Remove ValidateNotNullOrEmpty for Format cmdlets",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27377",
+    "type": "workaround",
+    "summary": "When the -Property value for a Format cmdlet may be $null, use splatting instead of passing $null to -Property",
+    "detail": "Passing $null to Format-Table -Property now errors: \"Cannot validate argument on parameter 'Property'. The argument is null or empty.\" Workaround from mklement0: build a splatting hashtable only when a value exists, e.g. `if ((Get-Date).Day -eq 29) { $format = @{ Property = \"Three\",\"Two\" } } else { $format = $null }; $out | Format-Table @format`. Caveat: the reporter's own workaround of substituting \"*\" is not equivalent to omitting the (positionally bound) -Property parameter for types that have predefined formatting data. The reporter confirmed the splatting workaround (\"Thanks! This is good point.\").",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the splatting workaround and the reporter confirmed it.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27377#issuecomment-4343614694"
+      },
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27377#issuecomment-4344572112"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2026-05-04T17:29:47Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27389-1",
+    "issue_number": 27389,
+    "issue_title": "Allow early termination of process block",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27389",
+    "type": "workaround",
+    "summary": "To stop a pipeline early from a process block, use a steppable pipeline wrapping Select-Object -First 1 (Stop-Pipeline), which throws PipelineStoppedException upstream",
+    "detail": "TobiasPSP (COLLABORATOR) suggested implementing early termination with the existing architecture: a Stop-Pipeline function that runs `Select-Object -First 1` through a steppable pipeline, relying on the PipelineStoppedException that travels upstream and terminates upstream cmdlets gracefully. The reporter confirmed this resolves the special case of `break` in ForEach-Object, but noted it still skips end-block evaluation, which is the feature actually wanted (an end block behaving like finally). The issue was closed as a duplicate of #3821 by maintainer SteveL-MSFT.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "TobiasPSP (COLLABORATOR) provided the Stop-Pipeline implementation; the reporter confirmed it resolves the ForEach-Object case.",
+    "sources": [
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27389#issuecomment-4500294776"
+      },
+      {
+        "author": "x5i4k4",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27389#issuecomment-4504862492"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2026-05-22T11:53:00Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27390-1",
+    "issue_number": 27390,
+    "issue_title": "Get-WinEvent -ListLog does not handle exceptions properly",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27390",
+    "type": "root_cause",
+    "summary": "Get-WinEvent -ListLog catches every exception including PipelineStoppedException, so Select-Object -First 1 cannot stop the pipeline and errors are spammed",
+    "detail": "Running `Get-WinEvent -ListLog * | Select-Object -First 1` emits a long stream of errors (\"To access the 'Windows PowerShell' log start PowerShell with elevated user rights. Error: The pipeline has been stopped.\"). Cause (per contributor MartinGC94, in the issue body): Get-WinEvent catches every exception at GetEventCommand.cs L550, so PipelineStoppedException never bubbles up to stop the pipeline. Fix: only catch the errors expected from the underlying API, or filter out PipelineStoppedException. Caveat: body-only analysis by the reporter (CONTRIBUTOR); closed as completed, no fixing PR named in-thread.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Body-only root-cause analysis by the reporter MartinGC94 (CONTRIBUTOR); no in-thread confirmation, so medium per the batch_30 body-only precedent.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27390"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-05-05T19:56:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27391-1",
+    "issue_number": 27391,
+    "issue_title": "Unable to upgrade via winget",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27391",
+    "type": "answer",
+    "summary": "winget reporting no PowerShell upgrade is caused by the known delay in the new version being listed in winget; the update notification now has a one-week delay",
+    "detail": "sdwheeler suggested `winget install --id Microsoft.PowerShell --source winget --installer-type wix`. kilasuit (closing as Resolution-Answered): this was most likely due to the known delay in PowerShell being listed in winget, and since the issue was raised a delay was added to the Update Notification so that it will not show for a week, which should stop issues like this one being raised. Note: Karl-WE replied after the close that he does not see this as solved and asked for more detail on the closing.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR) confirmed the winget-listing delay explanation when closing; sdwheeler (trusted non-maintainer) gave the install command.",
+    "sources": [
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27391#issuecomment-4372898912"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27391#issuecomment-4616089553"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-03T19:40:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27393-1",
+    "issue_number": 27393,
+    "issue_title": "Assertion failed when looking up parameter help message",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27393",
+    "type": "root_cause",
+    "summary": "Tab-completing Get-WinEvent - in a debug build hits an assertion because the ListLogParamHelp resource string is missing; the assertion is working as intended",
+    "detail": "In a debug build, typing `Get-WinEvent -<Ctrl+Space>` kills the process: \"Assertion failed. Lookup failure: baseName GetEventResources resourceId ListLogParamHelp\" in ResourceManagerCache.GetResourceString, reached from CompletionCompleters.TryGetParameterHelpMessage. jborean93 (COLLABORATOR): the assertion is doing its job; the defined string is missing and should be fixed rather than bypassing the assertion in debug builds, so there is an incentive to fix it. MartinGC94 (CONTRIBUTOR) agreed and corrected the issue: the ListLogParamHelp resource appears to be missing and should be added. Caveat: closed as completed, no fixing PR named in-thread.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR) confirmed the mechanism and the fix direction; MartinGC94 (CONTRIBUTOR, reporter) agreed and updated the issue.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27393#issuecomment-4369942240"
+      },
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27393#issuecomment-4370802081"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-05-06T17:11:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27402-1",
+    "issue_number": 27402,
+    "issue_title": ".NET Collections Add() performance regression in PowerShell 7",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27402",
+    "type": "root_cause",
+    "summary": ".NET collection .Add() is much slower in PowerShell 7 than in 5.1 because of the AMSI notification performed on each .NET method call",
+    "detail": "jborean93 (COLLABORATOR): the slowdown is most likely due to the AMSI notification done on each .NET method call; the overhead is slight per call but becomes noticeable over thousands of iterations. There is nothing you can do to disable it aside from compiling your own PowerShell package with the notification removed. AMSI exists so antivirus products can hook into .NET functions and inspect literal values. Measured: 1,000,000 List[int].Add calls take ~6s on 7.6.1 vs 0.13s on 5.1. Note: `+=` is faster than .Add() for smaller collections after the 7.5 optimization, but past hundreds of thousands of iterations .Add() becomes quicker again, though still slower than Windows PowerShell.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR) diagnosed the AMSI mechanism with measurements.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27402#issuecomment-4394009106"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27402#issuecomment-4399903612"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-05-14T17:14:36Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27402-2",
+    "issue_number": 27402,
+    "issue_title": ".NET Collections Add() performance regression in PowerShell 7",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27402",
+    "type": "workaround",
+    "summary": "Collect pipeline output into a variable instead of using .Add() or += on a list",
+    "detail": "jborean93 (COLLABORATOR): it has always been cheapest to just collect the output rather than use `+=` or `.Add()` on a list, e.g. `$out = foreach ($var in $object) { Some-Cmdlet $var }`. Conditional addition works inside @(), e.g. `@(1; 2; if ($someFlag) { 3 })`. TLDR from the same comment: direct assignment is always the most efficient way, but if you truly need to add, use .Add() on a List; for collections over ~100,000 items .Add() is quicker than +=; for even larger collections with speed problems, use C# via Add-Type or a dedicated project. The only case where output collection falls flat is adding to/removing from multiple lists in one statement, since output can only be collected into one.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR) gave the output-collection pattern with examples.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27402#issuecomment-4394009106"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27402#issuecomment-4399903612"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-05-14T17:14:36Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27457-1",
+    "issue_number": 27457,
+    "issue_title": "WinForms OpenFileDialog crashes [process exited with code 3221226505 (0xc0000409)] in 7.5.5 (regression from 7.5.4)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27457",
+    "type": "answer",
+    "summary": "WinForms OpenFileDialog freeze/crash (exit code 0xc0000409) is a WinForms issue tracked in dotnet/winforms#13832, not a PowerShell repo issue; it is not generally reproducible",
+    "detail": "SeeminglyScience (CONTRIBUTOR): the code for that class is not in this repo; dotnet/winforms#13832 describes the same issue, so track it there. mklement0 (CONTRIBUTOR): he does not see the symptom in 7.6.1, 7.7.0-preview.1 or 7.5.5, even without having run the code in Windows PowerShell beforehand, so it appears not to be a general problem but something specific to the reporter's machine. The reporter had found that running the commands in Windows PowerShell 5.1 first made it work, but later reported that workaround stopped working. The exit code 0xC0000409 is ERROR_STACK_BUFFER_OVERRUN.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR) routed the issue to dotnet/winforms#13832 and mklement0 (CONTRIBUTOR) confirmed it is not generally reproducible.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27457#issuecomment-4512151155"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27457#issuecomment-4503710065"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-05-23T03:00:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27489-1",
+    "issue_number": 27489,
+    "issue_title": "Version number not reported in Win11 Installed Apps description",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27489",
+    "type": "root_cause",
+    "summary": "Microsoft Store installs of PowerShell omitted the version number in the Windows 11 Installed Apps description; fixed (reporter confirmed)",
+    "detail": "Store-installed PowerShell 7.6.1 showed only \"Microsoft | 08.05.2026\" in Installed Apps instead of \"7.6.1 | Microsoft | 08.05.2026\". kilasuit (COLLABORATOR): he believes this is due to installing from the Microsoft Store; on looking at other Store apps, some show the version and some do not, so this looks like something that may need to be fixed as part of how PowerShell is published to the Store. The reporter confirmed the Store install and later confirmed \"It's fixed\" (2026-11-13). Confidence is medium because kilasuit's diagnosis was hedged (\"I believe\", \"looks like\"), though the fix itself is reporter-confirmed.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "kilasuit (COLLABORATOR) diagnosed a Store-publishing cause (hedged wording) and the reporter confirmed the fix; medium because the causal claim itself was hedged.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27489#issuecomment-4616514624"
+      },
+      {
+        "author": "MD-78",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27489#issuecomment-6851323547"
+      }
+    ],
+    "labels": [
+      "Review - Maintainer"
+    ],
+    "closed_at": "2026-11-13T11:20:45Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27502-1",
+    "issue_number": 27502,
+    "issue_title": "TimeZone.Tests can break due to timezone aliases",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27502",
+    "type": "root_cause",
+    "summary": "TimeZone.Tests breaks because time zones can have aliases, so selecting by StandardName can return an array instead of a single entry",
+    "detail": "The test \"Call Get-TimeZone using Name param and singe item\" (TimeZone.Tests.ps1 L106-L111) has a logic error: on the reporter's Linux machine with tzdata 2026b, the first time zone is \"American Samoa Standard Time\", which exists in two forms, Pacific/Midway and Pacific/Pago_Pago, both with that standard name, so the selection returns an array and the test fails with \"Expected 'American Samoa Standard Time', but got @('American Samoa Standard Time', 'American Samoa Standard Time')\". The report also notes the test misspells \"single\" as \"singe\". Caveat: body-only report by a NONE user, no in-thread confirmation; closed as completed, no fixing PR named in-thread.",
+    "status": "resolved",
+    "confidence": "low",
+    "confidence_reason": "Body-only report by a NONE user with no in-thread confirmation, so low per the batch_28 body-only precedent.",
+    "sources": [
+      {
+        "author": "ChrisTX",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27502"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-08-10T19:07:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27508-1",
+    "issue_number": 27508,
+    "issue_title": "[Bug] French Localization defaults to CP850 instead of UTF-8, causing  replacement character corruption in console output",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27508",
+    "type": "answer",
+    "summary": "PowerShell will not default console encoding to UTF-8; the proposal (#7233, 2018) was declined; use system-wide code page 65001 if desired, knowing it can break legacy programs",
+    "detail": "mklement0 (CONTRIBUTOR): as for defaulting to UTF-8, see proposal #7233 from 2018, which was declined. One option is to switch the whole system to code page 65001 (UTF-8), but note that doing so can break legacy programs and scripts. As for the reported symptom: it is not the console that misinterprets the output stream — PowerShell uses a Unicode WinAPI function to print to the console, so [Console]::OutputEncoding does not come into play there. Misinterpretation happens either when PowerShell sends data to an external program in a different encoding than the program expects (controlled with $OutputEncoding) or when PowerShell decodes data received from an external program based on the wrong encoding (controlled with [Console]::OutputEncoding).",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the declined-proposal answer and the encoding-mechanism explanation.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27508#issuecomment-4525291014"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-06-17T17:55:13Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27543-1",
+    "issue_number": 27543,
+    "issue_title": "$PSNativeCommandUseErrorActionPreference does not work when error stream is discarded",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27543",
+    "type": "answer",
+    "summary": "$PSNativeCommandUseErrorActionPreference only controls whether a NativeCommandExitException error is emitted on a non-zero exit code; whether it surfaces is governed by $ErrorActionPreference, so discarding stderr suppresses it",
+    "detail": "mklement0 (CONTRIBUTOR): PowerShell reflects the exit code of the most recently executed native program in $LASTEXITCODE irrespective of $PSNativeCommandUseErrorActionPreference. The purpose of that preference variable is to emit a non-terminating error immediately after an external program signals failure via a non-zero exit code. As with any PowerShell error, whether it surfaces (visibly) is governed by $ErrorActionPreference, so the error can be silenced or suppressed with the usual techniques. That is, the exit code decides whether the error is emitted, but redirecting stderr away (2>$null, 2>err.log, 2>&1 to a discarded target) suppresses it. Note: the emitted error is non-terminating despite its name (see #18368). The reporter accepted the explanation (\"I see, it's a mechanism works on both cmdlet and executables, I didn't know that, TIL\").",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) explained the mechanism; the reporter explicitly accepted it.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27543#issuecomment-4586712165"
+      },
+      {
+        "author": "sharpchen",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27543#issuecomment-4589035335"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-06-01T02:09:51Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27544-1",
+    "issue_number": 27544,
+    "issue_title": "STDOUT inherits the color of STDERR after redirection",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27544",
+    "type": "design_decision",
+    "summary": "With 2>&1, stderr lines are wrapped in ErrorRecord instances by design, which is why stdout appears to inherit stderr color; changing it would be a breaking change",
+    "detail": "mklement0 (CONTRIBUTOR): by redirecting stderr to stdout via 2>&1, the stderr lines are — by design — wrapped in [System.Management.Automation.ErrorRecord] instances (the same type used for native PowerShell errors), and what you see is the default rendering of such instances. Changing this behavior now would be a breaking change. The advantage of wrapping stderr lines is that stdout-originated and stderr-originated lines can be separated after the fact, e.g. `($stdout, $stderr) = (sh -c 'echo stdout; echo stderr >&2' 2>&1).Where({ $_ -is [string] }, 'Split')`.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) stated the by-design behavior and the breaking-change rationale.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27544#issuecomment-4586664152"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27544#issuecomment-4588652134"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-09-25T04:51:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27548-1",
+    "issue_number": 27548,
+    "issue_title": "Inconsistent warning colorization with Azure CLI",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27548",
+    "type": "answer",
+    "summary": "PowerShell does not color stderr output (except in remoting or with 2>&1) and does not color stdout lines by keyword; inconsistent Azure CLI warning colors are an Azure CLI matter",
+    "detail": "mklement0 (CONTRIBUTOR): PowerShell itself neither colors stderr output (except in remoting sessions, where stderr is routed via PowerShell's error stream, or if you explicitly route stderr via 2>&1) nor tries to conditionally color stdout lines based on keywords — only writing to PowerShell's error and warning streams results in colored output. Verify with `cmd /c 'echo ERROR: one >&2 & echo WARNING: two'` — both lines print in the default foreground color. kilasuit (COLLABORATOR, closing as Resolution-External): tools like az cli do not have the same kinds of streams, and this would need to be fixed in az cli so PowerShell can display these with the expected colorization. The reporter thanked mklement0 and said he would update the Azure CLI issue.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the coloring explanation and kilasuit (COLLABORATOR) confirmed the external ruling when closing.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27548#issuecomment-4595963415"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27548#issuecomment-4615985370"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-03T19:26:17Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27551-1",
+    "issue_number": 27551,
+    "issue_title": "Duplicated loading bars after resizing window",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27551",
+    "type": "answer",
+    "summary": "Duplicated progress bars when resizing the window come from Dism.exe, an external Windows program, not PowerShell; report via Windows Feedback Hub",
+    "detail": "mklement0 (CONTRIBUTOR): the problem is inside Dism.exe, an external (native) program that ships with Windows, unrelated to PowerShell; the Windows Feedback Hub is the right place to report it. The reporter confirmed the same behavior occurs in cmd and Windows PowerShell, and only when squeezing the window to a very small size. kilasuit (COLLABORATOR): this is not a PowerShell issue; although he first thought it could be a conhost issue, it replicated in Windows Terminal as well, and he agrees with mklement0 that this is not something this repo can fix.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) identified Dism.exe as the source and kilasuit (COLLABORATOR) agreed when closing.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27551#issuecomment-4595877836"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27551#issuecomment-4597107726"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-01T22:47:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27559-1",
+    "issue_number": 27559,
+    "issue_title": "`xdg-open`, in `repos.fyralabs.com/terra44/powershell-0:7.6.2-1.fc44`, in `warp-terminal-preview`, causes `code-insiders` to fail to resolve the shell environment, due to an unexpected exit code of `null` (and `SigAbrt`).",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27559",
+    "type": "root_cause",
+    "summary": "The xdg-open SIGABRT that broke VS Code shell-environment resolution in Warp terminal was a Warp bug (warpdotdev/warp#13646), not a PowerShell issue",
+    "detail": "SeeminglyScience (CONTRIBUTOR): this would be better handled by vscode or some other component involved; most of the time, when something only repros under a stack of apps on top of PowerShell, the issue needs to be fixed in the higher layer. The reporter later confirmed that warpdotdev/warp#13646 demonstrates Warp was the problem in the end.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR) pointed at the higher layer and the reporter confirmed Warp PR #13646 shows Warp was the problem.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27559#issuecomment-4733588394"
+      },
+      {
+        "author": "0009-0009-1013-986X",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27559#issuecomment-4974459124"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-19T21:35:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27561-1",
+    "issue_number": 27561,
+    "issue_title": "怎么修改默认路径?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27561",
+    "type": "answer",
+    "summary": "An elevated pwsh session defaults to C:\\Windows\\System32 because that is Windows behavior for launching elevated processes, not PowerShell behavior; there is no registry setting controlling it",
+    "detail": "mklement0 (CONTRIBUTOR): if you use the Windows Shell to launch an elevated process (\"Run as Administrator\"), you invariably get System32 as the working directory in a conhost window, whether or not Windows Terminal is the default terminal; this is system-level behavior independent of which shell you launch (cmd.exe and either PowerShell edition alike). Options to control the startup directory: in Windows Terminal, set the starting directory in the pwsh profile settings; persistently, create a .lnk shortcut configured to \"Run as administrator\" with a \"Start in:\" directory; ad hoc, use WinKey+R with `pwsh -wd <dir>` plus Ctrl+Shift+Enter for elevation; from an existing session, `Start-Process -Verb RunAs pwsh` keeps the caller's directory (add -WorkingDirectory to change it). Note: launching Windows PowerShell via Start-Process invariably lands in System32. kilasuit (COLLABORATOR, closing): he checked and found there is no single registry setting that can control this behavior, as it is intentionally not exposed and is by design in Windows.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the full answer and kilasuit (COLLABORATOR) confirmed there is no registry setting when closing.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27561#issuecomment-4675499881"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27561#issuecomment-4775330392"
+      }
+    ],
+    "labels": [
+      "Resolution-By Design",
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-23T03:31:55Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27566-1",
+    "issue_number": 27566,
+    "issue_title": "[Microsoft.Dism.*] types not \"preloaded\" - causing inconsistent behavior being on left side of operators",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27566",
+    "type": "answer",
+    "summary": "A [type] literal on the LHS of an operator fails if its assembly is not loaded yet, because the LHS is always evaluated first; running the cmdlet first implicitly loads the assembly — by design",
+    "detail": "mklement0 (CONTRIBUTOR): using a type literal such as [Microsoft.Dism.Commands.FeatureState] only works if the assembly hosting the type has already been loaded. By contrast, running a cmdlet can involve implicit loading of assemblies — here, Get-WindowsOptionalFeature implicitly loads Microsoft.Dism.PowerShell.dll. The LHS of a binary operator is always evaluated first, so `[Microsoft.Dism.Commands.FeatureState]::Enabled -eq (Get-WindowsOptionalFeature ...).State` fails instantly with \"Unable to find type\" and the RHS never gets evaluated; in the reversed order, the cmdlet runs first, the assembly is loaded, and the type reference succeeds. The reporter accepted the explanation and closed the thread as \"no changes planned\".",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the by-design explanation; the reporter accepted it.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27566#issuecomment-4634501526"
+      },
+      {
+        "author": "shtanma",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27566#issuecomment-4691339618"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-06-12T12:40:39Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27566-2",
+    "issue_number": 27566,
+    "issue_title": "[Microsoft.Dism.*] types not \"preloaded\" - causing inconsistent behavior being on left side of operators",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27566",
+    "type": "workaround",
+    "summary": "To put an enum value on the LHS of an operator, use its string representation or import the module first; a DISM type accelerator was considered too low-impact to build",
+    "detail": "mklement0 (CONTRIBUTOR): a workaround is to use the string representation, e.g. `'Enabled' -eq (Get-WindowsOptionalFeature -Online -FeatureName 'VirtualMachinePlatform').State`, though you must spell the symbolic name correctly yourself — a misspelling silently yields $false. SeeminglyScience (CONTRIBUTOR): most folks use the string representation and/or place the enum value on the RHS anyway, so the impact of a dedicated accelerator would be pretty low for the effort involved (it would need a mirrored enum of code the team does not control, with custom conversion paths); he recommends one of the workarounds above or ensuring the module is imported prior to that statement.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the string-representation workaround and SeeminglyScience (CONTRIBUTOR) endorsed the workarounds over building an accelerator.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27566#issuecomment-4634501526"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27566#issuecomment-4684408046"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-06-12T12:40:39Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27568-1",
+    "issue_number": 27568,
+    "issue_title": "Feature Request: RTL (Arabic/Hebrew) text support in PowerShell console",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27568",
+    "type": "answer",
+    "summary": "RTL (Arabic/Hebrew) text support must come through the console, tracked in microsoft/terminal#538; it is not something the PowerShell repo can implement",
+    "detail": "kilasuit (COLLABORATOR) asked for confirmation that RTL support in conhost is not something the PowerShell repo can manage. DHowett confirmed: \"Yes, RTL support will need to come through the console. We are tracking this in https://github.com/microsoft/terminal/issues/538\". Confidence is medium because DHowett carries NONE association in this repo, even though he is a Windows Terminal maintainer and the confirmation is direct.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "DHowett (NONE association, Windows Terminal maintainer) confirmed RTL must come through the console; medium because his association in this repo is NONE.",
+    "sources": [
+      {
+        "author": "DHowett",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27568#issuecomment-4921256072"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27568#issuecomment-4915253715"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-07-09T03:41:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27578-1",
+    "issue_number": 27578,
+    "issue_title": "Bbehavior with PowerShell 7 in a Docker Container Server 2022",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27578",
+    "type": "answer",
+    "summary": "pwsh -Command producing no output in a Server 2022 container on a Server 2025 host is a Hyper-V isolation issue across products; open a support case with Windows containers",
+    "detail": "TravisEz13 (MEMBER): \"As this is a hyper-v isolation issue across products, please open a support case with Windows containers.\"",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "TravisEz13 (MEMBER) ruled it a cross-product Hyper-V isolation issue.",
+    "sources": [
+      {
+        "author": "TravisEz13",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27578#issuecomment-4708834940"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-15T14:14:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27578-2",
+    "issue_number": 27578,
+    "issue_title": "Bbehavior with PowerShell 7 in a Docker Container Server 2022",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27578",
+    "type": "troubleshooting",
+    "summary": "The no-output failure only occurs with a Server 2022 container image on a Server 2025 host under Hyper-V isolation; process isolation and a Server 2022 host are unaffected; $LASTEXITCODE is 255",
+    "detail": "HolgerAlbrecht (NONE, reporting from the originating Microsoft support case): hostname returns the expected result from cmd and Windows PowerShell 5.1; the failure affects any command (hostname, whoami, Get-Date) when run as `pwsh -Command` from powershell.exe, and $LASTEXITCODE is 255. It only occurs running a Server 2022 container image on a Server 2025 host in Hyper-V isolation. The identical image and profile on a Server 2022 host does not reproduce it, and process isolation on the Server 2025 host does not reproduce it either (starting with Server 2025, previous-generation containers can run in process isolation).",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "HolgerAlbrecht (NONE) narrowed the repro conditions in detail, but no maintainer confirmed the narrowing, so medium.",
+    "sources": [
+      {
+        "author": "HolgerAlbrecht",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27578#issuecomment-4708015883"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-15T14:14:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27606-1",
+    "issue_number": 27606,
+    "issue_title": "$RWD Automatic Variable",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27606",
+    "type": "design_decision",
+    "summary": "A new $RWD automatic variable (resolved working directory) is not planned: the name is too likely to conflict, and $PWD.ProviderPath / `code .` already cover the use case",
+    "detail": "SeeminglyScience (CONTRIBUTOR): `RWD` specifically is too likely to conflict; for it to be considered it would need to be much more verbose. Considering you can do `$PWD.ProviderPath` or `.`, he would not hold out hope for it either way. kilasuit (COLLABORATOR, the reporter) closed the issue as not planned. Background: $PWD does not resolve paths like Blog:\\ for external programs such as code, which do not return the resolved path.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR) stated the conflict and existing-alternative reasons; kilasuit (COLLABORATOR) closed as not planned.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27606#issuecomment-4721239885"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27606#issuecomment-4759934977"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Engine",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-06-20T20:42:47Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27606-2",
+    "issue_number": 27606,
+    "issue_title": "$RWD Automatic Variable",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27606",
+    "type": "workaround",
+    "summary": "Maintain a $RWD variable yourself via $ExecutionContext.InvokeCommand.LocationChangedAction in your profile",
+    "detail": "The reporter (COLLABORATOR kilasuit) added this to his profile as a suitable workaround: `$ExecutionContext.InvokeCommand.LocationChangedAction = { try { $global:RWD = (Get-Item -LiteralPath $PWD.ProviderPath).FullName } catch { $global:RWD = $null } }`. The body source (issue URL, attributed to kilasuit) carries the snippet; his comment confirms he added it to his profile earlier that day.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR, reporter) provided the snippet in the issue body and confirmed he uses it in his profile.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27606"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27606#issuecomment-4721525001"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Engine",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-06-20T20:42:47Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27615-1",
+    "issue_number": 27615,
+    "issue_title": "powershell profile script is reported as virus",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27615",
+    "type": "answer",
+    "summary": "A profile script blocked by antivirus as \"malicious content\" is either genuinely malicious or an antivirus false positive; either way it is not a PowerShell repo issue",
+    "detail": "mklement0 (CONTRIBUTOR): the offending script was not shown. There are two possible explanations: (a) the script indeed contains malicious content — address it on your end; (b) the antivirus software incorrectly identifies the script as malicious — modify the script to avoid triggering patterns or submit an issue to the AV vendor. Either way, this repository is not the right place for the issue.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the two-explanation answer.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27615#issuecomment-4755251266"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-23T02:21:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27615-2",
+    "issue_number": 27615,
+    "issue_title": "powershell profile script is reported as virus",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27615",
+    "type": "workaround",
+    "summary": "Temporarily unblock a profile script flagged by antivirus with Add-MpPreference -ExclusionProcess \"powershell.exe\"",
+    "detail": "The reporter (owenstake, NONE) self-reported: \"This temporally fixed it.\" with `Add-MpPreference -ExclusionProcess \"powershell.exe\"`. Unverified by anyone else in-thread, so medium.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Reporter self-reported the temporary fix; no independent confirmation, so medium.",
+    "sources": [
+      {
+        "author": "owenstake",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27615#issuecomment-4756505984"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-23T02:21:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27625-1",
+    "issue_number": 27625,
+    "issue_title": "After updating to 7.6.3, Winget is offering an update to 7.6.2",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27625",
+    "type": "troubleshooting",
+    "summary": "Winget offering a downgrade (7.6.2) after updating to 7.6.3 is caused by a stale older version entry (7.5.4.0-x64) remaining in winget list; uninstalling it from Add/Remove Programs resolves it",
+    "detail": "After updating to 7.6.3, winget offered an update to 7.6.2. kilasuit (COLLABORATOR) pointed to his detailed writeup in #24237 and suggested `winget install --id Microsoft.PowerShell -s winget -v 7.5.0.0 --uninstall-previous --force`, but that failed in this case with MSI exit code 1603. kilasuit then asked what `winget list --id Microsoft.PowerShell` showed under name. The reporter found the entry still showed \"PowerShell 7.5.4.0-x64\"; after uninstalling 7.5.4 from Add/Remove Programs, winget no longer offered the update, and the issue was closed out. The stale-entry mechanism is kilasuit's diagnosis; the uninstall fix is reporter-confirmed.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR) diagnosed the stale-entry mechanism and the reporter confirmed uninstalling 7.5.4 resolved it.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27625#issuecomment-4776758197"
+      },
+      {
+        "author": "PartySausage",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27625#issuecomment-4782987898"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-23T20:31:34Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27630-1",
+    "issue_number": 27630,
+    "issue_title": "V7.6.3 not available on recommended install channel (Winget)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27630",
+    "type": "answer",
+    "summary": "Winget lagging behind new PowerShell releases is a recurring manifest delay; 7.6.3 reached winget after the winget-pkgs manifest update (anamnavi PR #389045)",
+    "detail": "The docs recommend winget, but 7.6.3 was not listed while the in-shell nag advertised it. iRon7 (NONE): this is a repeating issue (see also #25457); there is no easy solution from the user side — the manual winget process needs to be improved, or the \"A new PowerShell stable release is available\" notification should come after the slowest resource (winget). lossphilipp (NONE): the newest PR by anamnavi in microsoft/winget-pkgs (#389045) should fix it. redwyre (NONE) confirmed on 2026-06-26: `winget show Microsoft.PowerShell` listed Version 7.6.3.0. Confidence is medium because the confirmations are from NONE users; the recurring-delay mechanism is corroborated by #27391 and #25457.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "redwyre (NONE) confirmed 7.6.3.0 was listed on winget and lossphilipp (NONE) pointed to the manifest PR; no maintainer confirmed in-thread, so medium.",
+    "sources": [
+      {
+        "author": "lossphilipp",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27630#issuecomment-4803526015"
+      },
+      {
+        "author": "redwyre",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27630#issuecomment-4807838227"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-06-26T18:14:30Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27634-1",
+    "issue_number": 27634,
+    "issue_title": "PowerShell & operator fails to invoke .cmd/.bat files when path contains spaces (Windows 11 KB5095093 regression)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27634",
+    "type": "root_cause",
+    "summary": "Reporter self-solved: `&` failing to invoke .cmd/.bat files in paths with spaces was caused by the COMSPEC environment variable being set to pwsh; resetting COMSPEC to cmd.exe fixed it",
+    "detail": "The reporter self-solved it: \"found it, COMSPEC env variable was the issue. It was set to pwsh, I reset it back to cmd.\" mklement0 (CONTRIBUTOR) had earlier refuted the report's claims: the assertion that PowerShell does not properly quote the path when invoking .cmd files is false and contradicts the report's own premise that a Windows update (KB5095093) is the cause; the report was AI-generated, lacked internal consistency, and appeared to contain hallucinations. He also noted that if a Windows update were truly to blame, the Feedback Hub would be the appropriate place to report, and that he personally could not reproduce the problem.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Reporter self-solved and reported the COMSPEC cause, but with no independent confirmation; mklement0 (CONTRIBUTOR) refuted the report's claims but did not confirm the COMSPEC cause. Per the self-solution rule (cf. PS-27615-2, PS-27982-2), a reporter self-report without independent confirmation is medium, not high.",
+    "sources": [
+      {
+        "author": "skbs-eng",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27634#issuecomment-4815688715"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27634#issuecomment-4814444489"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-06-27T06:41:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27637-1",
+    "issue_number": 27637,
+    "issue_title": "Installing via dotnet tool incorrectly configures PATH on osx",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27637",
+    "type": "answer",
+    "summary": "The verbatim `~/.dotnet/tools` PATH entry on macOS comes from the .NET SDK installer (/etc/paths.d/dotnet-cli-tools via path_helper), not PowerShell; PowerShell does expand the tilde, and there is nothing for PowerShell to do",
+    "detail": "mklement0 (CONTRIBUTOR): it is the .NET SDK installer that adds verbatim `~/.dotnet/tools` to PATH via /etc/paths.d/dotnet-cli-tools, read by /usr/libexec/path_helper from /etc/profile, sourced by every login shell on macOS. PowerShell does expand the tilde, both for locating commands in such directories and for discovery via Get-Command (notably, zsh and the `which` utility do not). An abstract reference to the user's home directory is a conceptual necessity, because the machine-level definition must refer to the home directory of whatever user happens to be logged on. The misleading docs sentence (\"The dotnet tool installer adds ~/.dotnet/tools to your PATH\") should be corrected in the PowerShell-Docs repo. The reporter accepted the explanation.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the full explanation; the reporter accepted it.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27637#issuecomment-4828187198"
+      },
+      {
+        "author": "artdedeco",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27637#issuecomment-4828637099"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-06-29T17:51:48Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27659-1",
+    "issue_number": 27659,
+    "issue_title": "Remove-DnsServerResourceRecord: splatting does not work correctly",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27659",
+    "type": "answer",
+    "summary": "Remove-DnsServerResourceRecord is a Windows Server cmdlet, not part of PowerShell 7; report it via the Windows Feedback tool",
+    "detail": "doctordns (COLLABORATOR): \"This cmdlet is part of Windows Server, and not a part of Powershell 7. You should use the Windows feedback tool. That said, I would not expect a fix any time soon, if at all (The Windows teams do not seem to attach any sort of priority to fix the many bugs in Windows cmdlets).\" jborean93 (COLLABORATOR) added that splatting should not make any difference to cmdlet behavior — the cmdlet just sees the bound parameters.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "doctordns (COLLABORATOR) routed the cmdlet to Windows Server / Feedback Hub.",
+    "sources": [
+      {
+        "author": "doctordns",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27659#issuecomment-4892157942"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-07-09T04:52:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27659-2",
+    "issue_number": 27659,
+    "issue_title": "Remove-DnsServerResourceRecord: splatting does not work correctly",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27659",
+    "type": "workaround",
+    "summary": "If splatting a cmdlet misbehaves, try an ordered hashtable ([ordered] @{...}); hashtable ordering can matter when a command's binding order matters",
+    "detail": "MartinGC94 (CONTRIBUTOR): splatting could have an impact if the command is written in a way where the binding order matters; Test-WSMan has this issue (#16752), and it is possible Remove-DnsServerResourceRecord has the same issue, with the random hashtable order being problematic. mklement0 (CONTRIBUTOR): the more immediate workaround would be to use an ordered hashtable for splatting (`$Arg = [ordered] @{ ... }`). Unverified in-thread — the reporter closed the issue as unable to reproduce, so medium.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) suggested the ordered-hashtable workaround, but it was never verified in-thread, so medium.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27659#issuecomment-4920783509"
+      },
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27659#issuecomment-4899701675"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-07-09T04:52:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27694-1",
+    "issue_number": 27694,
+    "issue_title": "Windows: color persist after prompt",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27694",
+    "type": "workaround",
+    "summary": "If a colored prompt bleeds into subsequent output on Windows, append $PSStyle.Reset at the end of the prompt function",
+    "detail": "rhubarb-geek-nz (NONE): technically the prompt left the current console foreground color red, so that becomes the default foreground color; reset the colors after the prompt and they will not bleed, e.g. `function prompt { $PSStyle.Bold + $PSStyle.Foreground.Red + \"foo> \" + $PSStyle.Reset }`. The reporter confirmed: \"Right that did fix it\". Background from the same comment: the console implementation on Windows is very different from Linux — Windows starts with the Win32 Console API where screen-buffer colors are read-writable with ANSI codes on top, while POSIX terminals are generally write-only; the reporter noted Linux seems to reset the color automatically after the prompt.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the $PSStyle.Reset fix works (section 3.5 reporter confirmation).",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27694#issuecomment-5003121056"
+      },
+      {
+        "author": "sharpchen",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27694#issuecomment-5007776864"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-07-17T23:59:45Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27708-1",
+    "issue_number": 27708,
+    "issue_title": "Export-StartLayout hangs if computer is locked",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27708",
+    "type": "answer",
+    "summary": "Export-StartLayout hanging when the computer is locked is a Windows-shipped module issue not maintained in this repo; report it in Feedback Hub (reporting here as well is fine for discoverability)",
+    "detail": "mklement0 (CONTRIBUTOR): the module containing the cmdlet is not maintained in this repository. Follow the guidance in discussion #24299 (\"Can Windows/Non-Core PowerShell 5 bugs be reported here?\") to determine the appropriate place; for modules that ship with Windows, use the Feedback Hub application. He later added that it is good to also report such issues here for discoverability, but to have at least a chance of action being taken, a Feedback Hub issue is needed. The reporter closed the issue, noting he would not report on Feedback Hub (#17397 is still unaddressed) and that filing on GitHub first lets others find the bug.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) gave the routing guidance.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27708#issuecomment-5041848152"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-07-22T10:27:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27730-1",
+    "issue_number": 27730,
+    "issue_title": "RPM from Microsoft RPM repository for version 7.6.4 is failing verification",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27730",
+    "type": "root_cause",
+    "summary": "The PowerShell 7.6.4 RPM from the RHEL 10 repository fails GPG verification (SIGNATURES NOT OK) while the same version from the RHEL 9 repository verifies OK",
+    "detail": "The reporter downloaded powershell-7.6.4-1.rh.x86_64.rpm from the RHEL 10 repo (baseurl https://packages.microsoft.com/rhel/10/prod/): `rpm --checksig` reported \"digests SIGNATURES NOT OK\". The same version from the RHEL 9 repo verified OK (\"digests signatures OK\"), with a different sha256sum, so the two repo packages differ. kilasuit (COLLABORATOR) marked the issue answered/external, citing an investigation by rhubarb-geek-nz — but that investigation is not present in the captured thread (data gap: the slice contains only kilasuit's closing comment and the bot close notice), so the maintainer's cited basis could not be verified. Confidence is medium: the RPM comparison is the reporter's own body evidence.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Body-only comparison by the reporter (NONE); the maintainer-cited investigation is missing from the captured thread, so medium.",
+    "sources": [
+      {
+        "author": "suvayu",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27730"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-07-31T20:26:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27731-1",
+    "issue_number": 27731,
+    "issue_title": "pwsh Get-ChildItem on Linux does not display the birth time for the CreationTime on Linux",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27731",
+    "type": "root_cause",
+    "summary": "On Linux, FileInfo.CreationTime does not show the birth time because .NET still targets glibc 2.27, which predates the statx() wrapper (glibc 2.28); .NET falls back to the older of mtime/ctime",
+    "detail": "The reporter showed that after editing a file, stat still shows the original birth time but pwsh shows CreationTime equal to LastWriteTime, and traced it to FileStatus.Unix.cs GetCreationTime: the HasBirthTime branch is never taken, so it falls back to the older of mtime and ctime. huoyaoyuan (NONE, citing dotnet/runtime#131395): statx was introduced in glibc 2.28, while .NET is still targeting glibc 2.27 for downlevel OS support; the only way to \"fix\" this is to compile a version of .NET targeting higher glibc. The reporter disagreed that recompiling is the only way, proposing a direct syscall(SYS_statx, ...) call or runtime detection of statx in glibc. kilasuit (COLLABORATOR): the CreationTime property comes from the System.IO.FileInfo .NET class and is not managed in this repo; the reporter rightly created dotnet/runtime#131395.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR) confirmed the .NET-side cause and the dotnet/runtime#131395 routing; huoyaoyuan cited the glibc 2.27/2.28 mechanism.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27731#issuecomment-5097509402"
+      },
+      {
+        "author": "huoyaoyuan",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27731#issuecomment-5084358708"
+      }
+    ],
+    "labels": [
+      "Resolution-External",
+      ".NET"
+    ],
+    "closed_at": "2026-07-29T03:08:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-27731-2",
+    "issue_number": 27731,
+    "issue_title": "pwsh Get-ChildItem on Linux does not display the birth time for the CreationTime on Linux",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/27731",
+    "type": "workaround",
+    "summary": "Until .NET fixes birth-time detection, add your own CreationTime properties with Update-TypeData",
+    "detail": "kilasuit (COLLABORATOR): as mentioned in dotnet/runtime#131395 by jborean93, you can add your own properties using Update-TypeData until this is fixed in .NET.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR) relayed jborean93's Update-TypeData workaround from the dotnet issue.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/27731#issuecomment-5097509402"
+      }
+    ],
+    "labels": [
+      "Resolution-External",
+      ".NET"
+    ],
+    "closed_at": "2026-07-29T03:08:24Z",
+    "timeline_fully_covered": true
+  }
+]

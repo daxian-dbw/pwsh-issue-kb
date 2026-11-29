@@ -1,0 +1,11 @@
+[
+  {
+    "record_id": "PS-21367-1",
+    "issue_number": 21367,
+    "change": {
+      "detail": "Maintainer SteveL-MSFT, reporting the WG discussion: \"We agree this is a bucket 3 to simply change `-ChildPath` to accept a string array instead of just a string. No changes to `-AdditionalChildPath` to maintain compatibility.\" Background: -ChildPath was originally [string]-typed and -AdditionalChildPath was added in PS Core as a non-breaking way to pass extra segments (the non-breaking approach was decided in the review discussion of PR #2014, which itself was closed without merging). Community analysis (MartinGC94, mklement0) showed changing [string] to [string[]] is only breaking for code relying on array-to-string stringification (e.g. `[string] @('Hello','World')` gives 'Hello World'), and a GitHub code search found minimal real-world impact. The issue carries the In-PR label."
+    },
+    "reason": "措辞修正，status 不变：detail 把 -AdditionalChildPath 的引入归于 PR #2014，但 #2014 在本仓库是 closed、未合入（pr_merged_check.json），未合入的 PR 不可能把该参数加进代码库；串内 MartinGC94 的原话只是引用 #2014 的评审讨论（'they decided to add that new parameter to make it a non breaking change'，链接为 PR #2014 的一条评论），即 #2014 是决策出处而非实现 PR。resolved 状态不受影响：WG 决定 + 实现 PR #24677 正文写明 Fixes #21367、已于 2025-03-18 合入，issue 由 iSazonov 在合入后 1 秒关闭。",
+    "evidence": "pr_merged_check.json：#2014 state=closed、merged=False；issues_pr_refs_api.json：#24677 正文 'Fixes #21367'、merged_at=2025-03-18T04:44:06Z；分片原文：MartinGC94（2024-03-24）'That seems to have been the original idea but they decided to add that new parameter to make it a non breaking change: https://github.com/PowerShell/PowerShell/pull/2014#issuecomment-241559108'；timeline：#21367 由 iSazonov 于 2025-03-18T04:44:07Z 关闭（#24677 合入后 1 秒）。"
+  }
+]

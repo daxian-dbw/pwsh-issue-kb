@@ -1,0 +1,749 @@
+[
+  {
+    "record_id": "PS-28245-1",
+    "issue_number": 28245,
+    "issue_title": "`Test-Json` fails with UnresolvedJsonSchemaRef when \"$schema\" is http://json-schema.org/schema (regression in 7.6.7, 7.5.12, 7.4.21)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28245",
+    "type": "root_cause",
+    "summary": "Test-Json fails with UnresolvedJsonSchemaRef when $schema is http://json-schema.org/schema, a regression in 7.6.7/7.5.12/7.4.21, fixed by PR #28273",
+    "detail": "Since 7.6.7, 7.5.12 and 7.4.21, Test-Json cannot use a schema whose $schema is http://json-schema.org/schema (or other non-exact metaschema URIs such as https://json-schema.org/schema and the http spelling of the 2020-12 URI); it writes UnresolvedJsonSchemaRef and returns False for any input, valid or not. The failure happens while resolving the $schema dialect (Json.Schema.SchemaRegistry.SetDialect), so the message about external references is misleading here. Fixed by PR #28273 (per maintainer daxian-dbw). mklement0 noted the problem no longer reproduces in 7.7.0-preview.5. Related issues #28205, #28214 and #28218 (a separate 7.6.7 Test-Json regression from the same servicing change).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer daxian-dbw (MEMBER) confirmed the fix (PR #28273); mklement0 (CONTRIBUTOR) confirmed it no longer reproduces in 7.7.0-preview.5. Regression scope is from the reporter's issue body.",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28245#issuecomment-6479415618"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28245#issuecomment-6341119035"
+      },
+      {
+        "author": "Agger1995",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28245"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2026-10-28T20:09:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28245-2",
+    "issue_number": 28245,
+    "issue_title": "`Test-Json` fails with UnresolvedJsonSchemaRef when \"$schema\" is http://json-schema.org/schema (regression in 7.6.7, 7.5.12, 7.4.21)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28245",
+    "type": "workaround",
+    "summary": "Pass -FetchExternalReference to Test-Json to work around the unresolved $schema metaschema failure on 7.6.7/7.5.12/7.4.21",
+    "detail": "Passing -FetchExternalReference restores the old result, because the metaschema is then downloaded again; earlier versions apparently did that download implicitly. Stated by the reporter in the issue body; no maintainer or other user confirmed it in-thread.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Workaround stated by the reporter in the issue body only; no independent confirmation in-thread.",
+    "sources": [
+      {
+        "author": "Agger1995",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28245"
+      }
+    ],
+    "labels": [
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2026-10-28T20:09:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28249-1",
+    "issue_number": 28249,
+    "issue_title": "Set-WSManInstance missing or incorrect resource uri",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28249",
+    "type": "root_cause",
+    "summary": "Set-WSManInstance fails with 'resource URI is missing or incorrect' in PowerShell 7; duplicate of discussion #26647, fixed by PR #26692 in 7.7.x only",
+    "detail": "The same command, Set-WSManInstance -ResourceURI winrm/config/client -ComputerName win10 -ValueSet @{TrustedHosts=...}, works in Windows PowerShell but fails in PowerShell 7 with COMException 'The WS-Management service cannot process the request. The resource URI is missing or it has an incorrect format.' Per jborean93 (COLLABORATOR), this is a duplicate of discussion #26647 and was fixed by PR #26692, which is only in 7.7.x, so it must be tested in the preview; whether it gets backported is a question for the PowerShell team.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 (COLLABORATOR) identified the duplicate and the fixing PR.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28249#issuecomment-6349057215"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2026-10-24T22:45:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28251-1",
+    "issue_number": 28251,
+    "issue_title": "Null-conditional operator doesn't work on `[pscustomobject]`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28251",
+    "type": "answer",
+    "summary": "$foo?.bar returns $null because '?' is parsed as part of the variable name; use ${foo}?.bar",
+    "detail": "`$foo = [pscustomobject]@{ bar = 1 }; $foo?.bar` returns $null (and `++$foo?.bar` errors with \"The property 'bar' cannot be found on this object\") because `?` can be part of a variable name, so `$foo?` is parsed as the variable. Braces disambiguate: `${foo}?.bar` returns 1. The reporter accepted the explanation (\"I forgot, never mind\").",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Answer given by 237dmitry and accepted by the reporter sharpchen ('I forgot, never mind') per DESIGN.md §3.5.",
+    "sources": [
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28251#issuecomment-6362023388"
+      },
+      {
+        "author": "sharpchen",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28251#issuecomment-6363516055"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-10-23T11:09:04Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28252-1",
+    "issue_number": 28252,
+    "issue_title": "WinGet upgrade fails with 0x80070057 while reading latest Microsoft.PowerShell release version data",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28252",
+    "type": "root_cause",
+    "summary": "winget upgrade fails with 0x80070057 because the winget feed listed duplicate PowerShell versions 7.6.8 and 7.6.8.0, an overlapping range rejected by winget's version analysis",
+    "detail": "`winget upgrade` failed with 0x80070057 ('The parameter is incorrect') while reading the Microsoft.PowerShell release version data. The winget feed listed both `7.6.8` and `7.6.8.0`; the overlapping range is rejected by winget's version-analysis code. Per maintainer kilasuit, this is not a PowerShell issue but a winget issue, created by two overlapping winget-pkgs PRs (#460132 and #459591) and resolved by walking back #460132 in winget-pkgs#460504. Users confirmed `winget upgrade` works again afterwards. See also winget-cli#6622.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit (COLLABORATOR) identified the cause (overlapping winget-pkgs PRs) and the resolving PR; users confirmed the fix.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28252#issuecomment-6396617089"
+      },
+      {
+        "author": "thegavaguy",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28252#issuecomment-6392241979"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-External"
+    ],
+    "closed_at": "2026-10-25T10:40:26Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28266-1",
+    "issue_number": 28266,
+    "issue_title": "Powershell update from 7.6.8 to 7.6.9 broke windows terminal profile settings, and refuse to start as normal user",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28266",
+    "type": "troubleshooting",
+    "summary": "A Windows Terminal profile whose commandline quotes the whole command ('\"pwsh -noexit -noprofile\"') fails to launch; use the unquoted commandline instead",
+    "detail": "After updating PowerShell 7.6.8 to 7.6.9, the reporter's Windows Terminal profiles broke. Maintainer kilasuit diagnosed the problem as the profile's settings.json: the commandline `\"pwsh -noexit -noprofile\"` (the whole command plus its arguments quoted as one string) fails, while the unquoted form `pwsh -noexit -noprofile` starts pwsh as expected. Terminal maintainer DHowett confirmed that quoting the entire command plus its arguments should never have worked and that Terminal has not changed how it parses commandlines. The reporter confirmed removing the quotes fixed the multiple tabs. The broken profile also made Terminal start as admin, which the quote removal fixed.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit (COLLABORATOR) diagnosed the cause and the fix; Terminal-side confirmation by DHowett; the reporter confirmed removing the quotes fixed it.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28266#issuecomment-6515847293"
+      },
+      {
+        "author": "DHowett",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28266#issuecomment-6526019328"
+      },
+      {
+        "author": "eabase",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28266#issuecomment-6536494390"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-11-02T11:26:16Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28266-2",
+    "issue_number": 28266,
+    "issue_title": "Powershell update from 7.6.8 to 7.6.9 broke windows terminal profile settings, and refuse to start as normal user",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28266",
+    "type": "answer",
+    "summary": "In Windows Terminal startupActions, split-pane requires an existing pane to split, so it must follow a new-tab",
+    "detail": "The reporter's startupActions used split-pane expecting it to open a split tab on its own. Per kilasuit and DHowett, you cannot split something that does not exist: split-pane splits the current pane, so a new-tab must come first (e.g. `wt split-pane` into an otherwise empty window creates a window with two panes rather than one). This has been true and documented since Terminal started supporting command-line arguments in 2020.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit (COLLABORATOR) and Terminal maintainer DHowett both confirmed the requirement.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28266#issuecomment-6575961470"
+      },
+      {
+        "author": "DHowett",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28266#issuecomment-6605411982"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-11-02T11:26:16Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28272-1",
+    "issue_number": 28272,
+    "issue_title": "MSIX: declare uap17:UpdateWhileInUse = defer so Store updates don't kill running pwsh sessions",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28272",
+    "type": "known_limitation",
+    "summary": "MSIX Store updates force-close running pwsh sessions because the package manifest does not declare uap17:UpdateWhileInUse=defer",
+    "detail": "When the Microsoft Store updates the MSIX-packaged PowerShell, the servicing stack force-closes every running pwsh.exe once its deferrals run out (observed for the 7.6.8 to 7.6.9 update on 2026-10-27: AppXDeploymentServer events 419 error 0x80073D02, 638, 9643 TerminateApplications, and Application event 1002 'pwsh.exe ... stopped interacting with Windows'). The package manifest does not declare <uap17:UpdateWhileInUse>defer</uap17:UpdateWhileInUse>, which would defer the update until the app restarts or the system reboots; Windows Terminal's manifest does declare it. Contributor OKAN-SOFTWARE checked assets/AppxManifest.xml, confirmed the deferral setting is not declared, and volunteered to add it. Note: no merged PR is named in-thread, so this record reflects the state at thread end.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Contributor OKAN-SOFTWARE (CONTRIBUTOR) confirmed the manifest lacks the deferral declaration; the force-close behavior is documented by the reporter with AppXDeploymentServer event-log evidence.",
+    "sources": [
+      {
+        "author": "wardawgmalvicious",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28272"
+      },
+      {
+        "author": "OKAN-SOFTWARE",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28272#issuecomment-6479572258"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-10-28T22:42:17Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28291-1",
+    "issue_number": 28291,
+    "issue_title": "Telugu text looks mangled, and could really need a mono font/support for it.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28291",
+    "type": "answer",
+    "summary": "Mangled Telugu text in the console is a terminal rendering issue; report it at microsoft/terminal, not PowerShell",
+    "detail": "Telugu text shown by `winget show --locale te` looks squeezed/mangled in the console. Per mklement0 (CONTRIBUTOR), if there is a problem at all it relates to rendering of characters in a terminal (console), so microsoft/terminal is the right place to report it. The reporter accepted ('Good to know.').",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) routed the issue to microsoft/terminal; the reporter accepted the routing.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28291#issuecomment-6535009137"
+      },
+      {
+        "author": "DandelionSprout",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28291#issuecomment-6535059242"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-10-30T22:43:12Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28298-1",
+    "issue_number": 28298,
+    "issue_title": "can not start",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28298",
+    "type": "root_cause",
+    "summary": "pwsh 7.6.6 crashes on startup with ArgumentOutOfRangeException totalWidth ('-17') from the update notification's String.PadRight; fixed in 7.6.8+ by removing the startup update-notification code",
+    "detail": "PowerShell 7.6.6 terminates immediately on startup with `totalWidth ('-17') must be a non-negative value` from String.PadRight in Microsoft.PowerShell.UpdatesNotification.ShowUpdateNotification. Per maintainer kilasuit, this was fixed in 7.6.8 onwards by removing the code that provided the update notification during startup. Note: the reporter later said 7.6.8 also failed for them and only installing 7.6.9 via winget worked; that discrepancy is unresolved in-thread (their screenshot was from 7.6.6).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Maintainer kilasuit (COLLABORATOR) identified the crashing code and the version that removed it.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28298#issuecomment-6576221462"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-Answered",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2026-11-02T11:40:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28298-2",
+    "issue_number": 28298,
+    "issue_title": "can not start",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28298",
+    "type": "workaround",
+    "summary": "If pwsh 7.6.6 cannot start due to the update-notification crash, set POWERSHELL_UPDATECHECK=OFF and then upgrade PowerShell",
+    "detail": "On 7.6.6, set the documented environment variable POWERSHELL_UPDATECHECK to OFF to get around the startup crash, then upgrade PowerShell. Per maintainer kilasuit.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Workaround provided by maintainer kilasuit (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28298#issuecomment-6576221462"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-Answered",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2026-11-02T11:40:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28341-1",
+    "issue_number": 28341,
+    "issue_title": "Powershell-Linux-Type-Resolution-Bug-Dotnet-Leakage",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28341",
+    "type": "answer",
+    "summary": "&:& is not a syntax error: ':' is a legal command name, so &(:&) runs a background job and the PSRemotingJob output is expected",
+    "detail": "`&:&` is syntactically valid: it tells the call operator (&) to execute a command named `:` (`:` is a legal command name in PowerShell) in a background job (the postpositional &), outputting a System.Management.Automation.PSRemotingJob instance - the equivalent of `Start-Job { : }`. Thus `& (&:&)` is `& (Start-Job { : })`, which errors because a job object cannot be called. The `..` example is likewise composed of syntactically valid commands, and applying the range operator to inapplicable operands is a runtime error. The reporter accepted the explanation and asked to close the issue.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) explained the mechanism; the reporter accepted it and asked to close the issue.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28341#issuecomment-6648534906"
+      },
+      {
+        "author": "cybercoldiceberg",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28341#issuecomment-6648573068"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-05T03:21:42Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28391-1",
+    "issue_number": 28391,
+    "issue_title": "AppvClientPackage doesnt work in Powershell 7",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28391",
+    "type": "root_cause",
+    "summary": "AppvClientPackage cmdlets fail in PowerShell 7 because the module runs via Windows PowerShell Compatibility and returns deserialized objects that cannot bind to the real .NET type",
+    "detail": "`Get-AppvClientPackage | Remove-AppvClientPackage` fails with \"Cannot bind parameter 'Package'. Cannot convert ... value of type 'Deserialized.Microsoft.AppV.AppvClientPowerShell.AppvClientPackage' to type 'Microsoft.AppV.AppvClientPowerShell.AppvClientPackage'.\" Per mklement0 (CONTRIBUTOR), the AppVClient module runs via the Windows PowerShell Compatibility feature, and the implicitly deserialized instance is passed to a cmdlet expecting the whole real type; passing via the pipeline makes no difference (only pipeline binding by a property could). The reporter confirmed the module runs through the Compatibility feature.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) diagnosed the cause; the reporter confirmed the module runs via the Compatibility feature.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28391#issuecomment-6827674970"
+      },
+      {
+        "author": "AkitoTheGambler",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28391#issuecomment-6808768903"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-16T13:36:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28391-2",
+    "issue_number": 28391,
+    "issue_title": "AppvClientPackage doesnt work in Powershell 7",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28391",
+    "type": "workaround",
+    "summary": "For AppvClientPackage cmdlets in PowerShell 7, create an explicit Windows PowerShell Compatibility session and submit the commands together via Invoke-Command",
+    "detail": "Create the session explicitly with `$winPsCompatSession = New-PSSession -UseWindowsPowerShell` and submit the Get and Remove together, e.g. `Invoke-Command -Session $winPsCompatSession { Get-AppvClientPackage -All -Name \"...\" | Remove-AppvClientPackage -WhatIf }`, so the objects stay in the Windows PowerShell session instead of being deserialized across. Per mklement0 (CONTRIBUTOR). The reporter confirmed the underlying diagnosis but did not confirm this workaround in-thread.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Workaround provided by mklement0 (CONTRIBUTOR); the reporter confirmed the underlying diagnosis but did not confirm this workaround in-thread.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28391#issuecomment-6827674970"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-16T13:36:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28391-3",
+    "issue_number": 28391,
+    "issue_title": "AppvClientPackage doesnt work in Powershell 7",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28391",
+    "type": "answer",
+    "summary": "The AppVClient module ships with Windows and is not maintained in PowerShell/PowerShell; raise AppV issues via the Windows Feedback Hub",
+    "detail": "Assuming it is technically feasible, the AppVClient module should be made PowerShell 7-compatible, but because it ships with Windows it is not maintained in this repository; issues should be raised via the Windows Feedback Hub. Per mklement0 (CONTRIBUTOR).",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Routing stated by mklement0 (CONTRIBUTOR).",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28391#issuecomment-6827674970"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-16T13:36:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28436-1",
+    "issue_number": 28436,
+    "issue_title": "Start-ThreadJob should respect the caller's ConstrainedLanguage mode",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28436",
+    "type": "answer",
+    "summary": "Start-ThreadJob language-mode handling is tracked in PowerShell/ThreadJob#72, not in PowerShell/PowerShell",
+    "detail": "Although the ThreadJob module ships with PowerShell, the fix for Start-ThreadJob ignoring the caller's ConstrainedLanguage mode belongs in the PowerShell/ThreadJob repo, where it is tracked as ThreadJob#72. Per maintainer kilasuit.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "Routing stated by maintainer kilasuit (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28436#issuecomment-6982735821"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-11-18T15:16:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28436-2",
+    "issue_number": 28436,
+    "issue_title": "Start-ThreadJob should respect the caller's ConstrainedLanguage mode",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28436",
+    "type": "known_limitation",
+    "summary": "Start-ThreadJob child runspaces run in FullLanguage even when the caller is in ConstrainedLanguage mode, unlike Start-Job which errors",
+    "detail": "With the session in ConstrainedLanguage mode, all three Start-ThreadJob parameter sets (ScriptBlock, FilePath, InitializationScript) produce child runspaces in FullLanguage mode, so e.g. [System.IO.File]::WriteAllText runs there. By contrast Start-Job errors with CannotStartJobInconsistentLanguageMode. The reporter proposes the child runspace inherit the caller's language mode or reject the mismatch. Stated by the reporter in the issue body with a full repro; no maintainer or other user confirmed the behavior in-thread (the only comment routes the issue to ThreadJob#72).",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Behavior described by the reporter in the issue body only; no independent confirmation in-thread.",
+    "sources": [
+      {
+        "author": "dsuzener",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28436"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2026-11-18T15:16:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28437-1",
+    "issue_number": 28437,
+    "issue_title": "O instalador tradicional .msi esta ausente release 7.7.0 (PowerShell-7.7.0-win-x64.msi)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28437",
+    "type": "design_decision",
+    "summary": "Starting with PowerShell 7.7, MSI installers are intentionally no longer provided",
+    "detail": "The traditional .msi installer (e.g. PowerShell-7.7.0-win-x64.msi) is not among the 7.7.0 release assets, unlike 7.6.9. Per mklement0 (CONTRIBUTOR), starting in v7.7 MSI installers are intentionally no longer provided; see #28290 and other existing issues for more information.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Decision stated by mklement0 (CONTRIBUTOR).",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28437#issuecomment-6959409812"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2026-11-18T12:02:03Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28446-1",
+    "issue_number": 28446,
+    "issue_title": "Unable to install for All Users on Windows 10",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28446",
+    "type": "design_decision",
+    "summary": "PowerShell 7.7 ships MSIX only: no MSI and no machine-wide install to C:\\Program Files\\PowerShell\\7; MSIX installs to non-deterministic WindowsApps paths",
+    "detail": "7.7.0 downloads as an MSIX that installs per-user; there is no all-users install to C:\\Program Files\\PowerShell\\7. Per maintainer kilasuit, the team has chosen MSIX for the packages deployed in Windows going forward, and apps relying on the Program Files path should be updated, as MSIX intentionally installs to non-deterministic paths such as C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.9.0_x64__8wekyb3d8bbwe\\pwsh.exe. Known MSIX gaps still being worked on (per the linked blog): running as the SYSTEM account, DISM cmdlets such as Add-WindowsCapability, and machine-wide settings such as the all-users profile. See #27565 and the MSI deprecation blog.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Decision stated by maintainer kilasuit (COLLABORATOR); background confirmed by mklement0 (CONTRIBUTOR).",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28446#issuecomment-6983180645"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28446#issuecomment-6966334123"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-11-18T15:33:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28446-2",
+    "issue_number": 28446,
+    "issue_title": "Unable to install for All Users on Windows 10",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28446",
+    "type": "workaround",
+    "summary": "To install PowerShell at C:\\Program Files\\PowerShell\\7 on 7.7+, extract the ZIP package there (or install 7.6 via MSI, then overlay the 7.7 zip)",
+    "detail": "If pwsh must live at C:\\Program Files\\PowerShell\\7 (e.g. for applications or service accounts), install PowerShell using the ZIP packages and extract it to that path, per maintainer kilasuit. Alternatively, per doctordns (COLLABORATOR), use the 7.6 MSI to get a working 7.6 installation, then expand the latest 7.7 zip over the PowerShell folder; the MSI-set settings (e.g. Explorer settings) remain and keep working. mklement0 also noted the aka.ms/install-powershell.ps1 script as another installation method.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Workaround provided by maintainer kilasuit (COLLABORATOR) and corroborated by doctordns (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28446#issuecomment-6983180645"
+      },
+      {
+        "author": "doctordns",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28446#issuecomment-7011472930"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2026-11-18T15:33:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28455-1",
+    "issue_number": 28455,
+    "issue_title": "New-SelfSignedCertificate works on PowerShell 7 but not PowerShell 5.1",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28455",
+    "type": "root_cause",
+    "summary": "Windows PowerShell 5.1 launched from a pwsh 7 session inherits the PowerShell 7 PSModulePath, so it loads Microsoft.PowerShell.Security 7.0.0.0 and the Certificate provider is missing",
+    "detail": "When MSBuild (invoked from PowerShell 7) runs a script under powershell.exe 5.1, the 5.1 process inherits the PS7 PSModulePath, so it tries to load Microsoft.PowerShell.Security from the PowerShell 7 path (version 7.0.0.0) and fails; the Certificate PSProvider is not found and the Cert: drive does not exist, so New-SelfSignedCertificate fails with 'cannot find the Cert: drive'. Per jborean93 (COLLABORATOR), who demonstrated it: `powershell.exe -c '$env:PSModulePath -split \";\"'` from pwsh strips the PS7 entries, but via `cmd.exe /c` the PS7 system modules come first. To verify, check $env:PSModulePath from within the script. The reporter confirmed the diagnosis ('nvm, figured it out. Thanks so much!').",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Maintainer jborean93 (COLLABORATOR) diagnosed the cause with a demonstration; the reporter confirmed it.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28455#issuecomment-6998299372"
+      },
+      {
+        "author": "wjk",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28455#issuecomment-7012214371"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-19T14:58:57Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28471-1",
+    "issue_number": 28471,
+    "issue_title": "Expand-Archive spends most of its time on per-entry script work, not on extracting",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28471",
+    "type": "root_cause",
+    "summary": "Expand-Archive is slow on many small files because most time goes to per-entry script work (path validation, FileInfo, Test-Path, pipeline Trim, array -notcontains scan), not extraction",
+    "detail": "Expanding a zip of 2,000 small files in 200 folders takes several seconds, most of it outside ExtractToFile. Per entry on Windows the module runs Get-WindowsArchiveEntryPathValidationResult (New-Object List[string] plus a PSCustomObject), New-Object System.IO.FileInfo, Test-Path -PathType Container on the parent folder, and a `% { $_.Trim() }` pipeline; in 1.2.7 there is also `$expandedItems.Value -notcontains $dir`, which scans an array growing by one item per entry. The reporter measured the patched module at 0.56x-0.68x the time of the unpatched one and reports the fix landed in PowerShell/Microsoft.PowerShell.Archive#169 on the servicing branch. Note the 1.2.7 source that ships with 7.7.0 is not published (#28410), so the fix could only be PR'd to the servicing branch.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Analysis and fix reported by the reporter (who authored the fix); no maintainer confirmation in-thread.",
+    "sources": [
+      {
+        "author": "azchohfi",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28471"
+      },
+      {
+        "author": "azchohfi",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28471#issuecomment-7052747352"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-20T23:02:59Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28475-1",
+    "issue_number": 28475,
+    "issue_title": "Could PowerShell please have its own directory and not be a subdirectory of Documents",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28475",
+    "type": "known_limitation",
+    "summary": "PowerShell's user directory stays under Documents; moving it elsewhere is still undecided (RFC #388) and work is delayed into 7.8.x",
+    "detail": "The request for PowerShell to store its user files somewhere other than a Documents subdirectory (e.g. C:\\Users\\<user>\\PSScripts) has come up before (#15552, #25097) with no decision made; both now point to PowerShell-RFC#388, which is still being debated. Per maintainer kilasuit, the work has been done by jshigetomi but delayed into the 7.8.x releases (#26509), and the RFC still needs to be merged. The issue was closed as a duplicate of #15552.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Status stated by mklement0 (CONTRIBUTOR) and maintainer kilasuit (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28475#issuecomment-7050837097"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28475#issuecomment-7163744087"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2026-11-25T13:24:58Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28485-1",
+    "issue_number": 28485,
+    "issue_title": "Get-ChildItem -Recurse hangs at 100% CPU when the path does not exist",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28485",
+    "type": "root_cause",
+    "summary": "Get-ChildItem -Recurse on a nonexistent path is not a hang: the leaf is treated as a wildcard and matched at every level of the target subtree, so a C:\\ target scans the whole drive",
+    "detail": "`Get-ChildItem -Path C:\\nope_xyz -Recurse` appears to hang at 100% CPU, but it is actually scanning: with -Recurse, the last path component - despite being a literal name - is treated as a wildcard pattern and looked for on every level of the target directory subtree, so targeting C:\\ searches the entire drive. The reporter re-measured and confirmed the call terminates (e.g. C:\\Windows\\System32\\nope_xyz took 6 s; a matching directory deeper in the tree is returned). The behavior was decided to be retained in #5699 because changing it would be a breaking change (a fix would belong in a FileSystemProvider v2 implementation), and it is now documented in the NOTES section of the Get-ChildItem help topic.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR) explained the mechanism and the #5699 decision; the reporter re-measured, confirmed it, and closed the issue as by design.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28485#issuecomment-7067230700"
+      },
+      {
+        "author": "Gernotti",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28485#issuecomment-7068712237"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28485#issuecomment-7070730348"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-22T08:34:12Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28485-2",
+    "issue_number": 28485,
+    "issue_title": "Get-ChildItem -Recurse hangs at 100% CPU when the path does not exist",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28485",
+    "type": "workaround",
+    "summary": "Use -LiteralPath instead of -Path with Get-ChildItem -Recurse to avoid the leaf being treated as a wildcard",
+    "detail": "The workaround (which mklement0 notes is conceptually the right thing to do anyway) is to use -LiteralPath rather than -Path, so the leaf is not treated as a wildcard pattern. A Test-Path guard or -Depth 0 also avoids the full-subtree scan (per the reporter's measurements).",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Workaround provided by mklement0 (CONTRIBUTOR). 主审修正 (2026-11-27)：核查员误删了有来源的 'Test-Path guard'——提问者 Gernotti 在正文本身写了 'A simple Test-Path guard or -Depth 0 avoids it'；已恢复并补引 issue URL 来源（同 PS-13816-2 / PS-23993-2 正文来源先例）。",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28485#issuecomment-7067230700"
+      },
+      {
+        "author": "Gernotti",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28485"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-22T08:34:12Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-28511-1",
+    "issue_number": 28511,
+    "issue_title": "Native support for Appx module (Add-AppxPackage) in PowerShell 7 without relying on Windows PowerShell 5.1 compatibility mode",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/28511",
+    "type": "known_limitation",
+    "summary": "The Appx module (Add-AppxPackage) is not natively available in PowerShell 7; it fails with 0x80131539 unless imported with -UseWindowsPowerShell",
+    "detail": "Running Add-AppxPackage in PowerShell 7 throws 'Operation is not supported on this platform (0x80131539)' unless the module is explicitly imported with -UseWindowsPowerShell (Windows PowerShell 5.1 compatibility mode). The reporter asks for a native .NET port of the Appx module or transparent fallback. Stated by the reporter only; no maintainer or other user commented in-thread, so the limitation and the fallback are unconfirmed.",
+    "status": "known_limitation",
+    "confidence": "low",
+    "confidence_reason": "Stated by the reporter only; no maintainer or other confirmation in-thread.",
+    "sources": [
+      {
+        "author": "asnowcode",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/28511"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2026-11-25T14:44:21Z",
+    "timeline_fully_covered": true
+  }
+]

@@ -1,0 +1,1272 @@
+[
+  {
+    "record_id": "PS-24370-1",
+    "issue_number": 24370,
+    "issue_title": "StringComparer is not retained when returning HashSet from function",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24370",
+    "type": "answer",
+    "summary": "A function returning a HashSet appears to lose its comparer because the function actually returns an array of the two Add() booleans plus the HashSet; suppress the Add() output and return the HashSet with a leading comma.",
+    "detail": "The reporter's function returned `$hashSet.Add(...)` results (booleans) along with the HashSet, so the caller received an array, not the HashSet. Fix: `$null = $hashSet.Add(\"ABCD1\")` (and likewise for the second Add), and return the set with a leading comma (`,$hashSet`) so PowerShell does not enumerate it.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Answered by MartinGC94 (CONTRIBUTOR, high weight per the all-contributors rule) with the exact mechanism and a working corrected function; the issue was closed Resolution-Answered.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24370#issuecomment-2389583182"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-10-04T11:41:56Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24371-1",
+    "issue_number": 24371,
+    "issue_title": "Make it clear that powershell 7 can't replace the version that comes with windows.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24371",
+    "type": "design_decision",
+    "summary": "PowerShell 7 is not an in-place replacement for Windows PowerShell 5.1: it installs side-by-side as `pwsh`, deliberately keeping the old `powershell.exe` in place.",
+    "detail": "Maintainer kilasuit explained the naming/deployment choice: using `pwsh` instead of `powershell` aids deployment through package managers, discoverability across platforms, and a gradual migration path, and lets the team measure usage of the new version versus the old one. PowerShell 7 is the upgrade path going forward, but it is not a drop-in replacement for 5.1. The Win+X (right-click Start) menu entry for PowerShell 7 was requested separately in #7794, which kilasuit reopened for future implementation.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer kilasuit (COLLABORATOR); the reporter replied 'Thanks for your detailed reply' and confirmed he now understands.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24371#issuecomment-2389987462"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-06T15:52:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24371-2",
+    "issue_number": 24371,
+    "issue_title": "Make it clear that powershell 7 can't replace the version that comes with windows.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24371",
+    "type": "workaround",
+    "summary": "To tell Windows PowerShell 5.1 apart from PowerShell 7 at startup (and to auto-launch pwsh 7), put a version check in the 5.1 profile, e.g. print the version and call `Start-Process pwsh`.",
+    "detail": "kilasuit uses this snippet in his CurrentUserAllHosts profile: `if ($PSVersionTable.PSVersion.Major -match 5) { Write-Host 'Why you in PowerShell 5 - go into 7' }`. The reporter adopted the idea and put a version banner plus `Start-Process pwsh` in his Microsoft.PowerShell_profile.ps1, so clicking the Start-menu PowerShell entry shows the 5.1 version and then opens a PowerShell 7 window. The window title also differs: 'Windows PowerShell' versus 'PowerShell'.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Suggested by maintainer kilasuit (COLLABORATOR) and adopted by the reporter, who reported it solved his confusion.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24371#issuecomment-2389987462"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-06T15:52:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24385-1",
+    "issue_number": 24385,
+    "issue_title": "Failures from Enable-WindowsOptionalFeature should refer to C:\\windows\\logs\\dism\\dism.log ",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24385",
+    "type": "known_limitation",
+    "summary": "`Enable-WindowsOptionalFeature` is not provided by PowerShell 7; it ships with the Windows PowerShell 5.1 DISM module, so its misleading errors and missing DISM log references are not PowerShell 7 issues.",
+    "detail": "As shown in the thread, `(Get-Command Enable-WindowsOptionalFeature).Module.ModuleBase` is `C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\Dism`. The reporter accepted this, closed the issue himself, and filed the request in the Microsoft Feedback Hub instead. The suggested improvement (referring failures to `$env:windir\\logs\\dism\\dism.log`) therefore belongs to the Windows/DISM side, not to PowerShell 7.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Stated by rhubarb-geek-nz (NONE, normal weight) with module-path evidence, and accepted by the reporter who closed the issue; no maintainer confirmation.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24385#issuecomment-2393331125"
+      },
+      {
+        "author": "labo-pdc",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24385#issuecomment-2393376477"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-10-04T10:27:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24386-1",
+    "issue_number": 24386,
+    "issue_title": "PWSH 7.5preview5: Breaking change in ConvertTo-Json??? Parameter '-EnumsAsStrings' must now be specified",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24386",
+    "type": "answer",
+    "summary": "In 7.5.0-preview.5, `ConvertTo-Json` serializes Int64/UInt64-based enums as numbers by default because of the experimental feature `PSSerializeJSONLongEnumAsNumber` (PR #20999); use `-EnumsAsStrings` or `.ToString()` to keep the enum label.",
+    "detail": "Maintainer jborean93 explained that PR #20999 made Int64/UInt64-based enums behave like all other enum integral types: the default JSON serialization is the integer value, and `-EnumsAsStrings` serializes the enum label. Preview builds always enable experimental features, so the change shows up in 7.5.0-preview.5; in a final release users must opt into the experimental feature, so it is not strictly a breaking change — but if the feature ever becomes public it will be one. To be safe across versions, specify `-EnumsAsStrings` or call `.ToString()` on the value before serialization. Documentation: PSSerializeJSONLongEnumAsNumber experimental feature.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer jborean93 (COLLABORATOR) with the PR and the experimental-feature documentation.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24386#issuecomment-2395269277"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-06T08:56:08Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24387-1",
+    "issue_number": 24387,
+    "issue_title": "Start-Process: Create a new window without stealing focus",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24387",
+    "type": "design_decision",
+    "summary": "The Cmdlets Working Group declined adding a no-focus / `-ShowWindow` option to `Start-Process`: it is cross-platform, uses the managed .NET API which does not expose the requested feature, and the Windows-specific API should be used via a community module instead.",
+    "detail": "Maintainer TobiasPSP relayed the WG discussion: Start-Process is designed to work cross-platform on the managed .NET API, which currently does not expose the requested `wShowWindow` values (the .NET `ProcessWindowStyle` enum only has four options). The referenced community script (FuzzySecurity Invoke-CreateProcess) uses the Windows-specific API and is a good workaround for Windows users. Once .NET natively adds this feature, the team will look into integrating it.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "WG decision relayed by maintainer TobiasPSP (COLLABORATOR); the issue carries the Resolution-Declined label.",
+    "sources": [
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24387#issuecomment-2701603969"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-Declined",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-03-05T17:26:42Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24387-2",
+    "issue_number": 24387,
+    "issue_title": "Start-Process: Create a new window without stealing focus",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24387",
+    "type": "workaround",
+    "summary": "To start a process without stealing focus on Windows, use the community `Invoke-CreateProcess` script (FuzzySecurity PowerShell-Suite), which passes the full `wShowWindow` values to the Windows API, instead of `Start-Process -WindowStyle`.",
+    "detail": "The .NET `ProcessWindowStyle` enum used by `Start-Process -WindowStyle` only has four values, while the Win32 `ShowWindow` API supports values such as SW_SHOWNOACTIVATE (0x0004) and SW_SHOWMINNOACTIVE (0x0007). The FuzzySecurity `Invoke-CreateProcess.ps1` script exposes them via a `-ShowWindow` parameter and still works on current Windows (verified by the reporter on Windows 11 24H2). The WG pointed to this community module as the workaround.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Recommended by maintainer TobiasPSP (COLLABORATOR) as the WG's workaround; the reporter confirmed the script still works on Windows 11 24H2.",
+    "sources": [
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24387#issuecomment-2701603969"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-Declined",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-03-05T17:26:42Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24388-1",
+    "issue_number": 24388,
+    "issue_title": "Start-Process - Allow redirecting output while using a verb",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24388",
+    "type": "design_decision",
+    "summary": "`Start-Process` cannot redirect stdout/stderr when a verb such as RunAs is used, because verb execution goes through `ShellExecuteEx`, which exposes no way to redirect output.",
+    "detail": "Maintainer jborean93 explained that the limitation is in the underlying Win32 `ShellExecuteEx` API, not in PowerShell. The reporter accepted this ('That is unfortunate. Such is life... Thanks for the answer').",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer jborean93 (COLLABORATOR); the reporter accepted the answer.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24388#issuecomment-2395229947"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-09T07:42:16Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24388-2",
+    "issue_number": 24388,
+    "issue_title": "Start-Process - Allow redirecting output while using a verb",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24388",
+    "type": "workaround",
+    "summary": "To run a process elevated and still capture its output, use the Windows `sudo` implementation (Windows 11), or third-party tools such as gsudo, or an SSH loopback to localhost, instead of `Start-Process -Verb RunAs` with redirection.",
+    "detail": "Because `ShellExecuteEx` cannot redirect output for verb execution, jborean93 suggested the new Windows sudo implementation for the UAC use case, and mentioned gsudo or SSH loopback as other (not Microsoft-supported) options. Note the reporter pointed out that Windows sudo is Windows 11 only, so it does not help audiences still on Windows 10.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Suggested by maintainer jborean93 (COLLABORATOR); the reporter thanked him for the answer.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24388#issuecomment-2395229947"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-09T07:42:16Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24389-1",
+    "issue_number": 24389,
+    "issue_title": "Get-NetIPAddress does not respect $ErrorActionPreference = \"Stop\"",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24389",
+    "type": "root_cause",
+    "summary": "`Get-NetIPAddress` ignores the caller's `$ErrorActionPreference = 'Stop'` because it is implemented as an advanced function in a PowerShell script module (*.psm1), and such functions do not see their outside callers' preference variables — while the `-ErrorAction` common parameter does work.",
+    "detail": "mklement0 explained the mechanism and linked #4568 and a Stack Overflow answer. Maintainer iSazonov added that the NetTCPIP module itself lives in Windows, not in this repository, and suggested the Windows Feedback tool; mklement0 replied that the behavior is fundamental to PowerShell itself and affects all script modules, so a Feedback Hub report is unlikely to help.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by mklement0 (CONTRIBUTOR, high weight) with references to #4568 and a Stack Overflow explanation; maintainer iSazonov participated without disputing the mechanism.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24389#issuecomment-2395407714"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-10-08T18:09:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24389-2",
+    "issue_number": 24389,
+    "issue_title": "Get-NetIPAddress does not respect $ErrorActionPreference = \"Stop\"",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24389",
+    "type": "workaround",
+    "summary": "When a cmdlet ignores `$ErrorActionPreference`, pass `-ErrorAction Stop` explicitly, or set the default via `$PSDefaultParameterValues` (e.g. `$PSDefaultParameterValues['Get-NetIPAddress:ErrorAction'] = 'Stop'`).",
+    "detail": "The reporter noted in the issue body that passing `-Error Stop` to `Get-NetIPAddress` fixes the behavior. mklement0's linked Stack Overflow answer also shows a workaround via `$PSDefaultParameterValues`. Note: the `$PSDefaultParameterValues` route is from the linked Stack Overflow answer, not verified inside this thread.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "The `-ErrorAction` fix was stated by the reporter in the issue body; the `$PSDefaultParameterValues` route comes via mklement0's linked Stack Overflow answer and was not verified in-thread.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24389#issuecomment-2395407714"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-External",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-10-08T18:09:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24390-1",
+    "issue_number": 24390,
+    "issue_title": "BUG: Systemwide-Profile with specific Syntax leads to changed \"Initialization-Banner\" of the Shell",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24390",
+    "type": "answer",
+    "summary": "There is no bug: `Function nano {$Filename}` is a complete parameter-less function definition followed by a standalone script block, and it is the script block's verbatim content that prints to the screen at profile load. The intended form is `Function nano ($Filename) { ... }`.",
+    "detail": "mklement0 explained that `Function nano {$Filename}` defines a function with no parameters, and the following `{ \"------>\" | Out-String; ... }` is a separate standalone script block whose content is printed when the profile runs. The fix is to put the parameter in parentheses: `Function nano ($Filename) { ... }`. The reporter replied that through the response he understood part of the complexity of PowerShell as a language and thanked mklement0.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by mklement0 (CONTRIBUTOR, high weight); the reporter confirmed he understood and thanked him.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24390#issuecomment-2397786553"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-09T07:42:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24392-1",
+    "issue_number": 24392,
+    "issue_title": "Automatically generate the correct OutputType attribute for CDXML modules",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24392",
+    "type": "known_limitation",
+    "summary": "CDXML-generated functions cannot have their `OutputType` attributes auto-generated: the ScriptWriter code does not have enough information about the WMI class to fill them out automatically.",
+    "detail": "The issue author (MartinGC94, CONTRIBUTOR) proposed auto-filling OutputType for CDXML modules, then investigated and closed the issue himself, concluding: 'I looked into this a while back and I think I came to the conclusion that it doesn't actually have enough info to do this so I don't think it's possible after all.'",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Concluded by the issue author MartinGC94 (CONTRIBUTOR, high weight) after his own investigation of the ScriptWriter code.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24392#issuecomment-4291885763"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Engine",
+      "WG-NeedsReview"
+    ],
+    "closed_at": "2026-04-21T21:22:33Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24415-1",
+    "issue_number": 24415,
+    "issue_title": "pwsh crashes when callback scriptblock passed to TcpClient.BeginConnect is called",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24415",
+    "type": "root_cause",
+    "summary": "A scriptblock passed as a .NET async callback (e.g. `TcpClient.BeginConnect`) crashes pwsh because the callback runs on a thread-pool thread with no Runspace: 'There is no Runspace available to run scripts in this thread.'",
+    "detail": "Maintainer jborean93 explained that this is what happens when a scriptblock is executed as a delegate on a thread other than PowerShell's main thread — without a Runspace present the scriptblock cannot run. The crash occurs in the .NET stack (`ScriptBlock.GetContextFromTLS`), and it also affects Windows PowerShell 5.1.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer jborean93 (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24415#issuecomment-2407743683"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-12T22:54:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24415-2",
+    "issue_number": 24415,
+    "issue_title": "pwsh crashes when callback scriptblock passed to TcpClient.BeginConnect is called",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24415",
+    "type": "workaround",
+    "summary": "To use a .NET API that takes a callback, either find a method that does not execute the callback/delegate on another thread, or define the delegate as C# code through `Add-Type` instead of passing a PowerShell scriptblock.",
+    "detail": "jborean93's suggested options: 'Find a method that doesn't execute a callback/delegate in another thread' or 'Define the delegate as C# code through Add-Type'. He noted he was not 100% sure anything could be done about the crash itself, as it happens in the .NET stack.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Suggested by maintainer jborean93 (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24415#issuecomment-2407743683"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-12T22:54:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24424-1",
+    "issue_number": 24424,
+    "issue_title": "PowerShell Fails to Recognize and Process Files in Folders with Complex Naming Structures",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24424",
+    "type": "answer",
+    "summary": "Files in folders whose names contain `[` and `]` are not 'missing': the brackets are wildcard pattern characters, so `-Path` interprets them as a pattern. Use `-LiteralPath`, or escape the brackets with a backtick.",
+    "detail": "Maintainer jborean93 explained that most provider cmdlets do wildcard matching on `-Path` by default (one main exception is `New-Item`). For a path containing `[`/`]`, either use `-LiteralPath` (e.g. `Move-Item -LiteralPath 'foo-[test].txt' -Destination 'bar-[test].txt'`), escape with a backtick (in single quotes: `'bar-`[test`].txt'`; in double quotes the backtick itself must be doubled), or pipe a file object in so it binds to `-LiteralPath`/`-PSPath`. The reporter replied 'yup, looks like that was the issue and the solution worked. Thanks for your time.'",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer jborean93 (COLLABORATOR); the reporter confirmed the solution worked.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24424#issuecomment-2408424717"
+      },
+      {
+        "author": "ajax1337",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24424#issuecomment-2408441435"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-19T10:45:31Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24435-1",
+    "issue_number": 24435,
+    "issue_title": "7.5.0-preview.5 Crashes on start",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24435",
+    "type": "root_cause",
+    "summary": "PowerShell 7.5.0-preview.5 (and later 7.5.x) crashing at startup with 'Fatal error. Internal CLR error. (0x80131506)' and obfuscated `A.d.d` frames is caused by SentinelOne antivirus injecting `SentinelDotNetCore.dll`, which crashes the CLR when an assembly is loaded — not by PowerShell itself.",
+    "detail": "Maintainer powercode confirmed with a native debugger: the crash stack goes through `SentinelDotNetCore!A.d.d` and the only `SentinelDotNetCore.dll` on the machine was `C:\\Program Files\\SentinelOne\\Sentinel Agent 23.4.5.337\\SentinelDotNetCore.dll`. Maintainer jborean93 confirmed the same signature (`A.d.d` frames) means SentinelOne in other reporters' traces. The issue was marked Resolution-External; the same crash also hit other .NET 9 apps (e.g. Paint.NET 5.1, dotnet/runtime#108144).",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by maintainer powercode (COLLABORATOR) with a native-debugger stack trace; corroborated by maintainer jborean93 (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "powercode",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2464295579"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2475228797"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-22T00:49:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24435-2",
+    "issue_number": 24435,
+    "issue_title": "7.5.0-preview.5 Crashes on start",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24435",
+    "type": "workaround",
+    "summary": "If PowerShell 7.5.x crashes at startup with the SentinelOne CLR error, upgrade the SentinelOne agent to version 24.1.5.277 or later (25.1.285 also confirmed); if you cannot update the agent, downgrade PowerShell to 7.4.7.",
+    "detail": "Multiple reporters confirmed that upgrading the SentinelOne agent to 24.1.5.277 fixes the crash (jckenny, JoeBrunsTR, AHelsby, DaRacci); roblappcoupa confirmed 25.1.285 also resolves it. Downgrading to PowerShell 7.4.7 was reported to work by several users (M66605, trcoelho, smprather). For winget installs: `winget remove Microsoft.PowerShell` then `winget install Microsoft.PowerShell --version 7.4.7.0`, and `winget pin add Microsoft.PowerShell` to stop it being upgraded again.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Confirmed working by several independent reporters (NONE users); no maintainer or contributor confirmation of the fix itself. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the fix was self-reported working and confirmed by four further reporters, and the core comment carries 6 +1.",
+    "sources": [
+      {
+        "author": "jckenny",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2616323527"
+      },
+      {
+        "author": "JoeBrunsTR",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2616786199"
+      },
+      {
+        "author": "DaRacci",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2617383117"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-22T00:49:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24435-3",
+    "issue_number": 24435,
+    "issue_title": "7.5.0-preview.5 Crashes on start",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24435",
+    "type": "troubleshooting",
+    "summary": "To tell whether a PowerShell startup crash is the SentinelOne issue: start with `pwsh -NonInteractive -NoProfile` (which works, because PSReadLine is not loaded), then `Import-Module PSReadLine` reproduces the crash; the stack trace contains obfuscated `A.d.d` / `A.a.D` frames from `SentinelDotNetCore`.",
+    "detail": "Maintainers iSazonov and SteveL-MSFT narrowed the crash to PSReadLine loading: `-NonInteractive` starts fine because pwsh does not load PSReadLine, and `Import-Module PSReadLine` triggers the fatal CLR error. powercode's debugger analysis then identified the obfuscated frames as `SentinelDotNetCore.dll` from the SentinelOne agent. Note the crash happens even with `-NoProfile`, so a profile problem is ruled out.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Diagnostic path established by maintainers iSazonov (COLLABORATOR) and SteveL-MSFT (MEMBER) and confirmed by maintainer powercode's (COLLABORATOR) debugger analysis.",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2419951661"
+      },
+      {
+        "author": "powercode",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24435#issuecomment-2464295579"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-12-22T00:49:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24462-1",
+    "issue_number": 24462,
+    "issue_title": "How can I define a convenient Join-String function?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24462",
+    "type": "answer",
+    "summary": "`$args` is not populated from pipeline input; inside a function, use the `$input` automatic variable (or test `$MyInvocation.ExpectingInput`) to read piped objects.",
+    "detail": "santisq explained that `$args` only holds positional unbounded arguments and is not populated on pipeline input, and gave a function that branches on `$MyInvocation.ExpectingInput`, using `$input` for pipeline input and `$args` otherwise. The reporter replied 'Cool! It's very cool. Thanks for help.' and adopted the pattern.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Answered by santisq (NONE) and explicitly confirmed by the reporter, who thanked him and adopted the solution.",
+    "sources": [
+      {
+        "author": "santisq",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24462#issuecomment-2419393500"
+      },
+      {
+        "author": "Zim-Inn",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24462#issuecomment-2419407521"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-17T13:37:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24462-2",
+    "issue_number": 24462,
+    "issue_title": "How can I define a convenient Join-String function?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24462",
+    "type": "answer",
+    "summary": "`Join-String` already supports formatting each item: use `-FormatString '({0})' -Separator '|'` (with `-OutputPrefix`/`-OutputSuffix` and splatting if needed) instead of writing a custom join function.",
+    "detail": "Maintainer IISResetMe showed: `Join-String -FormatString '({0})' -Separator '|' -InputObject a,b,c`, or `-split 'a b c' | Join-String -FormatString '({0})' -Separator '|'`, plus `-OutputPrefix '(?:'` / `-OutputSuffix ')'` for wrapping the whole pattern, and storing the static arguments in a splatting hashtable. The only real upside of a custom function is adding a regex-escape option (e.g. `[regex]::Escape($_)`).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer IISResetMe (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "IISResetMe",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24462#issuecomment-2419447820"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-17T13:37:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24466-1",
+    "issue_number": 24466,
+    "issue_title": "Get-NetIPAddress show if IPv6 address is temporary",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24466",
+    "type": "known_limitation",
+    "summary": "`Get-NetIPAddress` is not part of PowerShell 7; it ships with the Windows PowerShell 5.1 NetTCPIP module, so feature requests for it (e.g. showing whether an IPv6 address is temporary) do not belong to this repository.",
+    "detail": "As shown in the thread, `(Get-Command Get-NetIPAddress).Module.ModuleBase` is `C:\\Windows\\system32\\WindowsPowerShell\\v1.0\\Modules\\NetTCPIP`. The reporter asked for an `IPAddressInformation.IsTransient`-style member like the 'Temporary' AddrType shown by `netsh`; rhubarb-geek-nz pointed out the cmdlet is a Windows PowerShell 5.1 module and linked the guidance on where Windows PowerShell bugs belong.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Stated by rhubarb-geek-nz (NONE, normal weight) with module-path evidence; no reporter reply and no maintainer confirmation.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24466#issuecomment-2423807504"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-10-19T12:32:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24468-1",
+    "issue_number": 24468,
+    "issue_title": "`test-path $null` throws error",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24468",
+    "type": "design_decision",
+    "summary": "The Committee already decided that `Test-Path $null` should keep throwing an error (PR #8080): returning `$false` was explicitly rejected, so the error behavior is by design.",
+    "detail": "Maintainer kilasuit linked the Committee's response to PR #8080, which would have made `Test-Path $null` output `$false` and instead requested the current error behavior. mklement0 agreed the change would only be acceptable as a bucket-3 breaking change after analysis of existing code, and noted the decision is unfortunate but that a new analysis could still make the case. The reporter accepted the decision and closed the issue himself.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Committee decision relayed by maintainer kilasuit (COLLABORATOR) with a link to the PR #8080 discussion; the reporter accepted it and closed the issue.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24468#issuecomment-2428868943"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets"
+    ],
+    "closed_at": "2024-10-26T22:28:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24468-2",
+    "issue_number": 24468,
+    "issue_title": "`test-path $null` throws error",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24468",
+    "type": "workaround",
+    "summary": "To test a possibly-null/empty path without an error, use `Test-Path ($env:VAR ?? '')`, `Test-Path ... -ErrorAction Ignore` (which also keeps the error out of `$Error`), `Test-Path ... 2>$null`, or guard with `if ($env:VAR -and (Test-Path -LiteralPath $env:VAR))`.",
+    "detail": "mklement0 suggested `Test-Path $env:VCPKG_ROOT 2>$null`, then updated it to `-ErrorAction Ignore`, which unlike `2>$null` does not record the error in `$Error`; he also suggested the null-coalescing form `Test-Path ($env:VCPKG_ROOT ?? '')`. Maintainer jborean93 suggested the guard form `if ($env:VCPKG_ROOT -and (Test-Path -LiteralPath $env:VCPKG_ROOT))`. The reporter replied 'I like the 2>$null solution' and said he used jborean93's suggestion when fixing his profile.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Suggested by mklement0 (CONTRIBUTOR, high weight) and maintainer jborean93 (COLLABORATOR); the reporter confirmed he used them.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24468#issuecomment-2427631324"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24468#issuecomment-2428031819"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets"
+    ],
+    "closed_at": "2024-10-26T22:28:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24469-1",
+    "issue_number": 24469,
+    "issue_title": "I got an error when running C++ code using PowerShell 7.4.5 on Visual Studio Code",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24469",
+    "type": "answer",
+    "summary": "The `pwsh.exe` command line is broken in two ways: `-NoLogo`, `-NoExit` and `-Command` must be separate arguments (a single combined string is treated as a `-File` argument), and `-Command` is only supported once per command line — everything after it is part of the command.",
+    "detail": "mklement0 explained that passing `'-NoLogo -NoExit -Command chcp.com 65001 ...'` as one string makes pwsh treat it as a `-File` argument (a script path), which produces the 'Incorrect parameter format: --Command' error. The `-Command` parameter can appear only once; all subsequent arguments are PowerShell source code to execute. He also noted the problem is likely in the reporter's VS Code `launch.json`, and that VS Code issues belong in the microsoft/vscode repository.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by mklement0 (CONTRIBUTOR, high weight) with the exact two defects in the command line.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24469#issuecomment-2426881006"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-22T10:01:33Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24476-1",
+    "issue_number": 24476,
+    "issue_title": "Performance testing: 1 billion i++, c# code in psv7 vs psv5",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24476",
+    "type": "answer",
+    "summary": "There is no hidden 'secret compilation' to enable for `Add-Type` C# code in PowerShell 7: the performance difference versus Windows PowerShell 5.1 is likely because `Add-Type` now uses Roslyn, and direct timing comparisons are not a good indication of a problem.",
+    "detail": "SeeminglyScience replied that the difference is 'likely due to `Add-Type` now using Roslyn' and that direct comparisons are not the best indication of a problem, and not really actionable aside from rewriting the code path until it performs better. Note the explanation is tentative ('likely'); the reporter did not reply.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Tentative ('likely') explanation by SeeminglyScience (CONTRIBUTOR, high weight); no reporter confirmation and no maintainer confirmation.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24476#issuecomment-3028182502"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2025-07-03T20:38:52Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24477-1",
+    "issue_number": 24477,
+    "issue_title": "ANSI escape codes for colored text output support.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24477",
+    "type": "answer",
+    "summary": "PowerShell already supports ANSI/VT escape sequences: it passes them through as-is and the terminal application (Windows Terminal, conhost, xterm) does the rendering. In PowerShell 7 use the `` `e `` escape (e.g. `\"`e[1;33mBright Yellow`e[0m\"`); in 5.1 use `$([char] 27)`. To disable colors, use `NO_COLOR`.",
+    "detail": "SeeminglyScience explained that the terminal application handles rendering of VT sequences and PowerShell only passes them through; if PowerShell itself mangles a sequence, that is a separate bug needing a repro. 237dmitry showed working examples for 16-color, 256-color and RGB sequences, and noted `$([char] 27)` for 5.1. rhubarb-geek-nz noted `NO_COLOR` disables ANSI support (see also #21198 and #21168). mklement0 listed known open bugs in this area: #20898, #19961, #20170, #20171, #21168.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by SeeminglyScience (CONTRIBUTOR, high weight); the escape-code syntax was demonstrated by 237dmitry.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24477#issuecomment-2429939784"
+      },
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24477#issuecomment-2429845501"
+      },
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24477#issuecomment-2429872253"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24477#issuecomment-2429879940"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-10-24T06:24:38Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24485-1",
+    "issue_number": 24485,
+    "issue_title": "Can't update to 7.4.6 using winget",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24485",
+    "type": "answer",
+    "summary": "A PowerShell release may not show up in winget immediately because publishing to winget has a delay of a few days; and as of 7.4.6, no arm64 MSI installer is published to winget by team plan (arm64 support in winget was planned for when 7.5 became stable).",
+    "detail": "Maintainer kilasuit explained the recurring delay in winget (and Microsoft Update) publishing and said he would check daily and update the issue. He later confirmed 7.4.6 is available in winget except for the arm64 installer, which is by current team plans. kkamegawa later reported that the 7.4.6 arm64 manifest was merged (microsoft/winget-pkgs PR #186064), so the arm64 gap was fixed afterwards.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainer kilasuit (COLLABORATOR); the later arm64 manifest merge was reported by kkamegawa.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24485#issuecomment-2434115719"
+      },
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24485#issuecomment-2455716280"
+      },
+      {
+        "author": "kkamegawa",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24485#issuecomment-2458698984"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-11-07T17:40:11Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24494-1",
+    "issue_number": 24494,
+    "issue_title": "New-CIPolicy failed to generate new file with Rules",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24494",
+    "type": "answer",
+    "summary": "`New-CIPolicy -Rules $rules` failed with 'Parameter set cannot be resolved' (AmbiguousParameterSet) because the rules were not accumulated: when building rules with `New-CIPolicyRule`, use `+=` (append) so the rules are collected before passing them to `New-CIPolicy`.",
+    "detail": "The reporter resolved it himself: 'I missed \"+\" sign means append while creating New-CIPolicyRule'. Note mklement0 pointed out that `New-CIPolicy` is a Windows PowerShell 5.1 (ConfigCI) cmdlet not maintained in this repository, and linked the guidance on where Windows PowerShell 5 issues belong; the fix itself was only reported by the reporter.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Self-resolved by the reporter (NONE); no maintainer or contributor verification of the fix.",
+    "sources": [
+      {
+        "author": "shubhayu222",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24494#issuecomment-2439588410"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24494#issuecomment-2439551728"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-10-26T13:43:20Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24497-1",
+    "issue_number": 24497,
+    "issue_title": "Could not load type 'System.Runtime.InteropServices.IDispatchImplAttribute' from assembly mscorlib with pwsh 7.4.X",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24497",
+    "type": "root_cause",
+    "summary": "The 'Could not load type System.Runtime.InteropServices.IDispatchImplAttribute from assembly mscorlib' error in PowerShell 7.4 is caused by .NET 8 removing that attribute; PowerShell 7.4 runs on .NET 8, so components (here ABCpdf) that still use the deprecated type fail to load.",
+    "detail": "Maintainer jborean93 identified the underlying cause with a link to the .NET 8 breaking-change documentation (IDispatchImplAttribute API removed). The fix has to come from the component authors: they must stop using the removed type, and users should verify they are loading the .NET 8 build of the component (e.g. the ABCpdf net8.0 assembly) rather than an older one. The reporter's follow-up question — why the same script works when launched from inside a PowerShell 7 shell but fails from a DOS prompt — was never answered in the thread.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by maintainer jborean93 (COLLABORATOR) with a link to the .NET 8 breaking-change documentation.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24497#issuecomment-2439353995"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-10-27T21:19:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24499-1",
+    "issue_number": 24499,
+    "issue_title": "Winget fails to update PowerShell v7.4.4.0 to newer releases and is not recognized when using the --id parameter",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24499",
+    "type": "workaround",
+    "summary": "When winget cannot find the installed PowerShell package ('No installed package found matching input criteria'), force a reinstall of the target version: `winget install --id Microsoft.PowerShell -s winget -v 7.5.0.0 --uninstall-previous --force`.",
+    "detail": "Maintainer kilasuit gave this fix with a pointer to his detailed writeup in #24237 (comment 2341816199). The issue is a duplicate of #24485 (winget upgrade problems) and was closed as duplicate/answered/external. Another reporter suggested trying `--architecture x64`, but the maintainer's force-reinstall command is the stated fix.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Fix given by maintainer kilasuit (COLLABORATOR); the issue is a duplicate of #24485.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24499#issuecomment-2638421716"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-Answered",
+      "Resolution-External"
+    ],
+    "closed_at": "2025-02-07T03:44:19Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24500-1",
+    "issue_number": 24500,
+    "issue_title": "Get-WindowsFeature command takes long to execute in Windows Server 2025",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24500",
+    "type": "workaround",
+    "summary": "If `Get-WindowsFeature` (or `Get-WindowsOptionalFeature -Online`) is extremely slow on Windows Server 2025, removing the Windows Admin Center setup feature (`Remove-WindowsFeature -Name WindowsAdminCenterSetup`, as administrator) may restore normal speed.",
+    "detail": "Bart-Leg reported that removing the WindowsAdminCenterSetup feature (not required on most systems) made `Get-WindowsFeature` work normally again. On further investigation he found that `Get-WindowsFeature` triggers a Windows component update via Tiworker and the next run is fast, and that new Windows updates can reset the situation; DISM `/CheckHealth` reported no corruption and `/RestoreHealth` did not fix it. This is a single-user report with no maintainer or other confirmation.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Single unverified report by Bart-Leg (NONE); no maintainer or contributor confirmation.",
+    "sources": [
+      {
+        "author": "Bart-Leg",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24500#issuecomment-2814933168"
+      }
+    ],
+    "labels": [
+      "Resolution-External",
+      "Needs-Triage"
+    ],
+    "closed_at": "2025-03-08T16:46:09Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24502-1",
+    "issue_number": 24502,
+    "issue_title": "PowerShell 7 ignores Windows FIPS mode configuration",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24502",
+    "type": "design_decision",
+    "summary": "PowerShell 7 does not enforce Windows FIPS mode: .NET does not force FIPS compliance, and PowerShell just exposes the crypto types — it is up to the end user (and the application layer) whether scripts are FIPS-compliant.",
+    "detail": "Maintainer iSazonov pointed to the .NET FIPS documentation ('.Net doesn't force FIPS'). Maintainer jborean93 added that PowerShell is in the same boat as .NET, does not control the crypto classes itself, and trying to hook into them would be a losing battle; he personally disagrees with the behavior and thinks the check should happen at the Win32 layer, but that decision sits outside this repo. The reporter accepted the discussion ('Great arguments which are hard to disagree with. Thanks everyone for the discussion.').",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Explained by maintainers iSazonov (COLLABORATOR) and jborean93 (COLLABORATOR); the reporter accepted the explanation.",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24502#issuecomment-2443367280"
+      },
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24502#issuecomment-2443910745"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-10-29T18:11:26Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24508-1",
+    "issue_number": 24508,
+    "issue_title": "`Write-Host` renders an `[xml]` or `[XmlElement]` instance as an empty line.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24508",
+    "type": "root_cause",
+    "summary": "Write-Host renders an `[xml]`/`[XmlElement]` instance as an empty line because the instance is processed as an enumerable: `XmlNode` implements `IEnumerable`, so when passed as a direct argument Write-Host enumerates it instead of rendering it via `ToString`.",
+    "detail": "Maintainer daxian-dbw explained the asymmetry: when piped (`... | Write-Host`), the `XmlElement` is wrapped into a `PSObject` and falls to `PSObject.ToString`, which prints the element name; passed as a direct argument, it is not wrapped and is processed as an enumerable. He concluded 'XmlNode shouldn't be considered as enumerable.' Maintainer SteveL-MSFT confirmed the piping form 'does the right thing, so it's definitely an issue during enumeration'. The issue carries the In-PR label; the thread does not state a fix version. A related inconsistency for `IDictionary` is tracked in #24671.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by maintainer daxian-dbw (MEMBER); confirmed by maintainer SteveL-MSFT (MEMBER).",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24508#issuecomment-2540186189"
+      },
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24508#issuecomment-2540181951"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2024-12-13T18:24:04Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24508-2",
+    "issue_number": 24508,
+    "issue_title": "`Write-Host` renders an `[xml]` or `[XmlElement]` instance as an empty line.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24508",
+    "type": "workaround",
+    "summary": "To print an `[xml]` element with `Write-Host`, pipe it instead of passing it as an argument: `([xml] '<OhElement>Where art thou?</OhElement>').DocumentElement | Write-Host` prints 'OhElement'.",
+    "detail": "SteveL-MSFT showed that the piped form 'does the right thing', because the piped object is wrapped into a `PSObject` and rendered via `ToString`, while the direct-argument form is enumerated as an `IEnumerable` and renders as an empty line.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Confirmed by maintainer SteveL-MSFT (MEMBER).",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24508#issuecomment-2540181951"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2024-12-13T18:24:04Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24526-1",
+    "issue_number": 24526,
+    "issue_title": "Cannot run PS 7.4.6 or 7.5.0P5 if the network has failed",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24526",
+    "type": "root_cause",
+    "summary": "PowerShell 7.4.6 / 7.5.0-preview.5 failing to start when the network is down is caused by the `Microsoft.WinGet.CommandNotFound` module; a fix was released for that module, so updating the module resolves it.",
+    "detail": "SeeminglyScience identified the cause as the `Microsoft.WinGet.CommandNotFound` module (microsoft/winget-command-not-found#12) and said a fix was released and the reporter would need to update the module to receive it. The issue was closed as Resolution-External.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by SeeminglyScience (CONTRIBUTOR, high weight) with a link to the upstream winget-command-not-found issue.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24526#issuecomment-2450317487"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-11-01T19:13:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24538-1",
+    "issue_number": 24538,
+    "issue_title": "`pwsh` gets in a weird state when doing `Import-Module -UseWindowsPowerShell Appx` from a working directory with `[`/`]`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24538",
+    "type": "root_cause",
+    "summary": "After `Import-Module -UseWindowsPowerShell` imports any module, `Set-Location -LiteralPath` breaks for directories containing `[`/`]`: the compatibility feature mistakenly uses `Set-Location -Path` (wildcard interpretation) behind the scenes instead of `-LiteralPath`.",
+    "detail": "mklement0 traced the bug to the Windows PowerShell Compatibility feature in general (not Appx specifically): once a module is imported through it, `Set-Location -LiteralPath` breaks with `[`/`]` paths regardless of the working directory at import time. He filed a minimal repro as #24541 and later found the exact location of the bug in the source code (see the linked post in #24541). The reporter agreed to close this issue in favor of #24541.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "Diagnosed by mklement0 (CONTRIBUTOR, high weight), who found the exact location of the bug in the source; the reporter agreed with redirecting to #24541.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24538#issuecomment-2453608231"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24538#issuecomment-2455371346"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-11-04T13:39:17Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24540-1",
+    "issue_number": 24540,
+    "issue_title": "Lisp/Guile/Racket integration",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24540",
+    "type": "answer",
+    "summary": "There is no built-in way to compile a PowerShell script into a native binary: the four integration options are (1) run PowerShell in a separate process and communicate via stdin/stdout, (2) invoke the other program as an executable from PowerShell, (3) load the .NET CLR into the other process and use the PowerShell SDK, or (4) load a shared library via .NET Interop; embedding a language runtime or producing a single executable is not supported.",
+    "detail": "rhubarb-geek-nz listed the four integration options and noted the caveats: do not load complex shared libraries into .NET unless self-contained in their own AssemblyLoadContext, and loading the CLR into a foreign process is 'not for the faint of heart'. He also noted the PowerShell SDK does not compile into a single executable and would not package dependent modules, and mentioned IronLisp/IronScheme as .NET implementations he had not used (not a recommendation). Maintainer IISResetMe asked the reporter to clarify what 'embedded' means; the reporter never replied.",
+    "status": "resolved",
+    "confidence": "medium",
+    "confidence_reason": "Single unverified answer by rhubarb-geek-nz (NONE, normal weight); no maintainer confirmation and no reporter reply. Rated medium rather than low because the answer is detailed and internally consistent, but it is one person's unverified statement.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24540#issuecomment-2455366877"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-11-06T04:25:14Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24552-1",
+    "issue_number": 24552,
+    "issue_title": "[DSR] - Alpine 3.20 arm64",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24552",
+    "type": "design_decision",
+    "summary": "PowerShell does not publish Alpine ARM64 (arm64) Docker images — only x64 images are published for Alpine (e.g. Alpine 3.20 on MCR).",
+    "detail": "The DSR for Alpine 3.20 arm64 was closed by maintainer theJasonHelmick with: 'The Alpine 3.20 x64 distribution is published to MCR. We do not publish ARM for Alpine.' When asked to reconsider (arm64 being more cost and power efficient), he confirmed: 'We do not produce images for Alpine Arm64, only x64.' An open request for ARM64 images exists in PowerShell-Docker#795.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Stated twice by maintainer theJasonHelmick (COLLABORATOR).",
+    "sources": [
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24552#issuecomment-2575726381"
+      },
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24552#issuecomment-2648798809"
+      }
+    ],
+    "labels": [
+      "Distribution-Request"
+    ],
+    "closed_at": "2025-01-07T16:26:32Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24558-1",
+    "issue_number": 24558,
+    "issue_title": "Start-Process doesn't put process in same job group on Windows",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24558",
+    "type": "answer",
+    "summary": "PowerShell background jobs do not use Win32 Job Objects to track child processes, so `Stop-Job` does not kill processes started with `Start-Process` — and GUI-subsystem applications are out of luck entirely; for console applications, invoke them directly (not via `Start-Process`) and a still-running one is terminated by `Stop-Job`/`Remove-Job -Force`.",
+    "detail": "mklement0 explained: a background job is just a hidden PowerShell process and, like regular sessions, does not use Windows Jobs to track processes it launches; a synchronously launched, still-running console application is terminated by `Stop-Job` or `Remove-Job -Force` (but not if the hidden job process itself is killed). GUI applications do not inherit the parent's console and do not use console events for lifecycle, so they cannot be cleaned up this way. In remoting, Windows Jobs are used, so even `Start-Process`-launched processes are terminated with the session (see #16001). The reporter replied 'Okay, notepad was a bad choice. I think I can get this to work now. Thanks for clearing things up.'",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Explained by mklement0 (CONTRIBUTOR, high weight); the reporter confirmed he can get it to work now.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24558#issuecomment-2465372458"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24558#issuecomment-2465299161"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-11-09T14:02:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24560-1",
+    "issue_number": 24560,
+    "issue_title": "Add `-Comparer` parameter to `Sort-Object`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24560",
+    "type": "design_decision",
+    "summary": "The Cmdlets Working Group declined adding a `-Comparer` parameter to `Sort-Object`: using a custom comparer requires understanding .NET APIs anyway, so it would have limited use; advanced sorting should be done via .NET APIs or a module published to the PowerShell Gallery.",
+    "detail": "Maintainer SteveL-MSFT relayed the WG discussion. The reporter himself had already found that a comparer is the wrong tool for topological sorting (a comparer compares two objects, while topological sorting needs multiple dependencies/edges) and wrote a `Sort-Topological` function instead (Stack Overflow answer).",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "WG decision relayed by maintainer SteveL-MSFT (MEMBER); the issue carries the Resolution-Declined label.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24560#issuecomment-2637580633"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-Declined",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-02-07T03:44:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24561-1",
+    "issue_number": 24561,
+    "issue_title": "A way to see if two variables hold references to the same array",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24561",
+    "type": "workaround",
+    "summary": "To test whether two variables hold references to the same array (or any object), use `[object]::ReferenceEquals($a, $b)` — `-eq` does not work for this because it acts as a filter when an operand is a collection.",
+    "detail": "The reporter found that `-eq` on arrays filters instead of returning a boolean, and that the `SyncRoot` trick that worked in Windows PowerShell 5.1 no longer works in PowerShell 7 (in 7, `ArrayList.SyncRoot` returns the ArrayList itself). mklement0 answered: use `[object]::ReferenceEquals`, e.g. `[object]::ReferenceEquals($steve, $bob) # -> $true`. The reporter replied 'Thankyou!'",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Answered by mklement0 (CONTRIBUTOR, high weight); the reporter thanked him.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24561#issuecomment-2466728586"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-11-10T13:25:56Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24565-1",
+    "issue_number": 24565,
+    "issue_title": "0..100 | Add-Member @{a=1} tattoos those integers",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24565",
+    "type": "root_cause",
+    "summary": "`Add-Member` appears to 'tattoo' the integers 0..100 because PowerShell internally caches the boxed `[int]` instances for 0 through 100, so an ETS member attached to one of those cached boxed copies surfaces on every use of that integer literal.",
+    "detail": "SeeminglyScience explained that the boxed copies of those literals in particular are cached in the compiler for performance reasons: 'This is a weird, but expected, result of that optimization.' He confirmed 'boxing' means the C# boxing concept (ECMA-335 I.8.2.4) and noted the same can happen with other types, e.g. `[object]`.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Explained by SeeminglyScience (CONTRIBUTOR, high weight).",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24565#issuecomment-2468842687"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-11-12T00:34:44Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24565-2",
+    "issue_number": 24565,
+    "issue_title": "0..100 | Add-Member @{a=1} tattoos those integers",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24565",
+    "type": "answer",
+    "summary": "Avoid attaching ETS instance members to `[string]` instances and to instances of .NET value types (e.g. `[int]`): the members are easily lost (string operations, strongly-typed parameter binding), and conversely can surface unexpectedly on literals because PowerShell caches boxed ints 0..100.",
+    "detail": "mklement0 recycled advice from a Stack Overflow answer with demonstrations: on strings the property is lost after `-replace` or when passed to a `[string]` parameter; on `[int]` it is lost during strongly-typed `[int]` parameter binding, yet `$nCopy.Foo` surfaces when the value is between 0 and 100. The invisible `[psobject]` wrapper is why `-PassThru` plus re-assignment (`$s = Add-Member -PassThru -InputObject $s ...`) is needed. Reference-type instances other than `[string]` are not affected. The reporter thanked both SeeminglyScience and mklement0 and said the documentation is adequate to work around the behavior.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "Explained by mklement0 (CONTRIBUTOR, high weight); the reporter confirmed the explanation is adequate to work around the behavior.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24565#issuecomment-2469219054"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-11-12T00:34:44Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-24569-1",
+    "issue_number": 24569,
+    "issue_title": "IISAdministration module fails to load with `pwsh.exe -Command \"Import-Module -Name IISAdministration\"`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/24569",
+    "type": "workaround",
+    "summary": "If `Import-Module IISAdministration` fails with 'Assembly with same name is already loaded' when run via `pwsh -Command`, preload the IIS assembly directly and use `ServerManager` instead: `[System.Reflection.Assembly]::LoadFrom(\"$env:systemroot\\system32\\inetsrv\\Microsoft.Web.Administration.dll\")` then `$Manager = New-Object Microsoft.Web.Administration.ServerManager`.",
+    "detail": "The module is external to PowerShell (shipped with Windows); SeeminglyScience redirected the issue to Feedback Hub. A later reporter (kenlyon) found that adding `-NoExit` makes the module load correctly, and that `-UseWindowsPowerShell` gets past the import but breaks later (`$Manager.Sites[...]` returns a string due to serialization). His working workaround is the direct `LoadFrom` of Microsoft.Web.Administration.dll plus `New-Object ServerManager`. Note this is a single-user, unverified report, and the `-NoExit` observation suggests a PowerShell-side quirk that was never investigated.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Single unverified report by kenlyon (NONE); the issue was closed as external with no maintainer follow-up on the workaround.",
+    "sources": [
+      {
+        "author": "kenlyon",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24569#issuecomment-5625112904"
+      },
+      {
+        "author": "kenlyon",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/24569#issuecomment-5549412218"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2025-07-03T17:39:31Z",
+    "timeline_fully_covered": true
+  }
+]

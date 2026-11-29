@@ -1,0 +1,135 @@
+[
+  {
+    "record_id": "PS-8106-2",
+    "issue_number": 8106,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/20451"
+      ]
+    },
+    "reason": "PR #20451 已合入且正文写明 Fixes #8106，标题与 issue 主题（-Scope 参数补全）完全吻合；iSazonov 在合入后 1 秒关闭 issue。底层问题已修复，workaround 记录的 status 按“问题本身是否已修复”应为 resolved。",
+    "evidence": "PR #20451《Add `-Scope` argument completer for `*-Variable`, `*-Alias` & `*-PSDrive` commands》正文 'Fixes #8106.'，2023-12-19T09:12:33Z 合入；iSazonov 于 09:12:34Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-9552-2",
+    "issue_number": 9552,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/21115"
+      ]
+    },
+    "reason": "PR #21115 已合入且正文写明 Fixes #9552，标题与 issue 主题（Get-ItemProperty 类型转换报错）完全吻合；iSazonov 在合入后 1 秒关闭 issue，Resolution-Fixed 标签已加上。底层缺陷已修复，known_limitation 记录应为 resolved；置信度不动（原 medium 理由仍描述该限制报告本身）。",
+    "evidence": "PR #21115《Fix `Get-ItemProperty` to report non-terminating error for cast exception》正文 'Fixes #9552'，2024-12-27T04:09:32Z 合入；iSazonov 于 04:09:33Z 关闭 issue；timeline 显示 resolution_fixed_added=true。"
+  },
+  {
+    "record_id": "PS-9552-3",
+    "issue_number": 9552,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/21115"
+      ]
+    },
+    "reason": "同 PS-9552-2：PR #21115 已合入且正文写明 Fixes #9552，底层缺陷已修复，workaround 记录的 status 应为 resolved；置信度不动。",
+    "evidence": "PR #21115《Fix `Get-ItemProperty` to report non-terminating error for cast exception》正文 'Fixes #9552'，2024-12-27T04:09:32Z 合入；iSazonov 于 04:09:33Z 关闭 issue；Resolution-Fixed 标签已加上。"
+  },
+  {
+    "record_id": "PS-14054-1",
+    "issue_number": 14054,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/25497"
+      ]
+    },
+    "reason": "PR #25497 已合入且正文写明 'Fixes #24749. Closes #14054.'，明确关闭本 issue；maintainer daxian-dbw 在合入后 1 秒关闭 issue。Out-GridView 的 BinaryFormatter 用法已被自定义实现替代，策略 issue 已由该 PR 关闭，known_limitation 记录应为 resolved；置信度不动（原 high 理由仍成立）。",
+    "evidence": "PR #25497《Fix Out-GridView by replacing use of obsolete BinaryFormatter with custom implementation.》正文 'Fixes #24749. Closes #14054.'，2025-05-13T00:10:06Z 合入；daxian-dbw 于 00:10:07Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-14054-3",
+    "issue_number": 14054,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/25497"
+      ]
+    },
+    "reason": "同 PS-14054-1：PR #25497 已合入且正文写明 Closes #14054，Out-GridView 的 BinaryFormatter 用法已被替换、#24749 的损坏已修复，该 known_limitation 记录应为 resolved；置信度不动。",
+    "evidence": "PR #25497《Fix Out-GridView by replacing use of obsolete BinaryFormatter with custom implementation.》正文 'Fixes #24749. Closes #14054.'，2025-05-13T00:10:06Z 合入；daxian-dbw 于 00:10:07Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-16306-2",
+    "issue_number": 16306,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/25211"
+      ],
+      "detail": "Double the backtick in a `-like` pattern to match a literal backtick: `'abc`def' -like 'abc``def'` returns `$true`, while `'abc`def' -like 'abc`def'` returns `$false`. This applies on versions before the fix; PR #25211 fixed `Escape()` on 2025-03-25, after which `[WildcardPattern]::Escape('abc`def')` produces `abc``def`, which matches correctly."
+    },
+    "reason": "PR #25211 已合入且正文写明 Fixes #16306，标题与 issue 主题（WildcardPattern.Escape 漏转义反引号）完全吻合；iSazonov 在合入后 1 秒关闭 issue。底层问题已修复，workaround 记录的 status 应为 resolved；detail 中 'Until Escape() is fixed' 已过时，一并改写。detail 原文 'Until `Escape()` is fixed' 已过时，一并改写为已修复口径。",
+    "evidence": "PR #25211《Fix `WildcardPattern.Escape` to escape lone backticks correctly》正文 'Fixes #16306'，2025-03-25T04:05:42Z 合入；iSazonov 于 04:05:43Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-16886-1",
+    "issue_number": 16886,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/20420"
+      ]
+    },
+    "reason": "PR #20420 已合入且正文写明 Fixes #16886，标题与 issue 主题（安装程序记住安装选项）完全吻合；maintainer TravisEz13 在合入后 2 秒关闭 issue。底层问题已修复，workaround 记录的 status 应为 resolved；置信度不动（原 medium 理由仍描述 workaround 验证情况）。",
+    "evidence": "PR #20420《Remember installation options and used them to initialize options for the next installation》正文 'Fixes #16886'，2024-05-07T21:45:50Z 合入；TravisEz13 于 21:45:52Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-20400-2",
+    "issue_number": 20400,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/20749"
+      ]
+    },
+    "reason": "PR #20749 已合入且正文写明 'Fixing issue #20400 along with some duplicates.'，标题与 issue 主题（Start-Process -NoNewWindow 不返回 ExitCode）完全吻合；另有 7.4.1 backport PR #20866 于 2023-12-08 合入。底层缺陷已修复，workaround 记录的 status 应为 resolved；置信度不动。",
+    "evidence": "PR #20749《Fix #20400, Start-Process with -NoNewWindow returns null ExitCode on Process object with -PassThru》2023-12-07T19:11:28Z 合入；PR #20866（同标题，release/v7.4.1）2023-12-08T05:39:08Z 合入；issue 带 Resolution-Fixed 标签。"
+  },
+  {
+    "record_id": "PS-20747-2",
+    "issue_number": 20747,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/20997"
+      ]
+    },
+    "reason": "PR #20997 已合入且正文写明 Fixes #20747，标题与 issue 主题（stdout/stderr 分别重定向后文件为空）完全吻合；maintainer daxian-dbw 在合入后 1 秒关闭 issue。底层回归已修复，workaround 记录的 status 应为 resolved；置信度不动。",
+    "evidence": "PR #20997《Fix empty file when redirecting both stdout and stderr》正文 'Fixes #20747'，2024-03-14T18:42:31Z 合入；daxian-dbw 于 18:42:32Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-20768-2",
+    "issue_number": 20768,
+    "change": {
+      "status": "resolved",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/20913"
+      ]
+    },
+    "reason": "PR #20913 已合入且正文写明 Fix #20768，标题《Fix four issues for the WDAC logging feature》与 issue 主题（WDAC audit-only 模式下 [pscustomobject] 字面量失效）吻合，作者即 maintainer daxian-dbw，其在合入后 2 秒关闭 issue。底层问题已修复，workaround 记录的 status 应为 resolved；置信度不动。",
+    "evidence": "PR #20913《Fix four issues for the WDAC logging feature》正文 'Fix #20768'，2023-12-13T19:46:22Z 合入；daxian-dbw 于 19:46:24Z 关闭 issue。"
+  },
+  {
+    "record_id": "PS-8106-1",
+    "issue_number": 8106,
+    "change": {
+      "detail": "SteveL-MSFT reported the committee agreement (2018-12-05); iSazonov discussed the ValidateSet alternative. The feature was implemented by PR #20451 ('Add `-Scope` argument completer for `*-Variable`, `*-Alias` & `*-PSDrive` commands', body 'Fixes #8106'), merged 2023-12-19; maintainer iSazonov closed the issue the same day.",
+      "sources_add": [
+        "https://github.com/PowerShell/PowerShell/pull/20451"
+      ]
+    },
+    "reason": "status 不变（已是 resolved），但 detail 中 'no merged PR is referenced in the thread' 与事实不符：PR #20451 已合入且正文写明 Fixes #8106，须按 PS-24257-1/PS-19742-1 先例做措辞修正。",
+    "evidence": "PR #20451《Add `-Scope` argument completer for `*-Variable`, `*-Alias` & `*-PSDrive` commands》正文 'Fixes #8106.'，2023-12-19T09:12:33Z 合入；iSazonov 于 09:12:34Z 关闭 issue。"
+  }
+]

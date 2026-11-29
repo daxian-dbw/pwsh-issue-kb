@@ -1,0 +1,2201 @@
+[
+  {
+    "record_id": "PS-21497-1",
+    "issue_number": 21497,
+    "issue_title": "__PSDumpAMSILogContent debug logging sent to stdout",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21497",
+    "type": "design_decision",
+    "summary": "Remove the `__PSDumpAMSILogContent` debug logging code entirely (it was test-only code, never intended for users)",
+    "detail": "The `__PSDumpAMSILogContent` environment variable only exists to dump AMSI log content for debugging. The working group first considered redirecting the output to stderr as a bucket-3 breaking change, but on re-discussion concluded the code was originally written as test code and was never intended to be used by users, so it should simply be removed. AMSI on Linux does not exist until a malware scanner supports something like the AMSI interface, and this code would play no role in that anyway.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) relayed the working group's decision to remove the test-only code.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21497#issuecomment-2099090696"
+      }
+    ],
+    "labels": [
+      "WG-Security",
+      "Issue-Code Cleanup",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-12-03T08:16:57Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21499-1",
+    "issue_number": 21499,
+    "issue_title": "Improve Start-Process functionality to control the position and size of the new application window",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21499",
+    "type": "known_limitation",
+    "summary": "Start-Process cannot control the position or size of a new application window: .NET ProcessStartInfo has no coordinate parameters and PowerShell is a console application",
+    "detail": "PowerShell is a cross-platform console application and starts processes through .NET's ProcessStartInfo, which exposes no window position/size parameters, so Start-Process cannot place or size a new window. The suggested path is to write a module that calls the platform's window-management APIs. The reporter thanked the commenter for the detailed explanation.",
+    "status": "not_planned",
+    "confidence": "medium",
+    "confidence_reason": "Community explanation only (NONE association); no maintainer weighed in.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21499#issuecomment-2064614124"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement"
+    ],
+    "closed_at": "2024-04-18T18:58:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21500-1",
+    "issue_number": 21500,
+    "issue_title": "Unable to Resolve Parameter Set When Dynamic Parameter Qualifies Parameter Set",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21500",
+    "type": "answer",
+    "summary": "Dynamic parameters cannot resolve a parameter-set ambiguity: the static parameters must select a parameter set unambiguously first, otherwise the DynamicParam block is never called",
+    "detail": "The immediate problem was that -String2 and -Type could not be combined unambiguously, so parameter binding stopped before the DynamicParam block was ever invoked. The fix is to remove the [Parameter()] attribute carrying ParameterSetName = 'DynamicA-String2' from $String2 (and to reduce the number of parameter sets generally). The reporter restated the rule correctly ('dynamic parameters cannot be used to make a parameter set unambiguous') and thanked the commenter.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) diagnosed the ambiguity and the reporter restated the rule correctly.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21500#issuecomment-2065269554"
+      },
+      {
+        "author": "netsec4u",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21500#issuecomment-2065326426"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-04-19T00:33:14Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21500-2",
+    "issue_number": 21500,
+    "issue_title": "Unable to Resolve Parameter Set When Dynamic Parameter Qualifies Parameter Set",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21500",
+    "type": "design_decision",
+    "summary": "Dynamic parameters not disambiguating parameter sets is by-design behavior",
+    "detail": "mklement0 confirmed the reporter's restatement and pointed to a team member's explanation in #14701: dynamic parameters are only evaluated after the static parameters have selected a parameter set, so they cannot be used to make an ambiguous set unambiguous. No maintainer commented in this thread, but the by-design reading rests on the team member statement cited in #14701.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) confirmed the by-design reading, citing a team member's explanation in #14701.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21500#issuecomment-2065450242"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-04-19T00:33:14Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21507-1",
+    "issue_number": 21507,
+    "issue_title": "Invoke-sqlcmd crash on parallel execution",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21507",
+    "type": "root_cause",
+    "summary": "Parallel Invoke-Sqlcmd crashes because the SqlServer module's Always Encrypted key-store-provider registration is not thread-safe (duplicate AZURE_KEY_VAULT key)",
+    "detail": "Running Invoke-Sqlcmd under ForEach-Object -Parallel fails with 'InvalidOperation: An item with the same key has already been added. Key: AZURE_KEY_VAULT'; the stack trace shows the failure in Microsoft.SqlServer.Management.AlwaysEncrypted.Management.AlwaysEncryptedManagement.RegisterCustomKeyStoreProviders. Sequential invocation works. SeeminglyScience marked the issue Resolution-External: it is up to the command itself to ensure it does not access static resources in a thread-unsafe manner, so this is a SqlServer-module problem, not a PowerShell problem. A suggestion to use SqlConnection directly was offered but never verified, so it is not recorded as a workaround.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR, high-weight) determined the failure is external to PowerShell; the issue body's stack trace names the SqlServer module's Always Encrypted registration.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21507#issuecomment-2070557522"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-04-23T20:00:01Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21508-1",
+    "issue_number": 21508,
+    "issue_title": "disable tracking",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21508",
+    "type": "answer",
+    "summary": "POWERSHELL_TELEMETRY_OPTOUT must be set before PowerShell starts; setting it in $PROFILE is too late",
+    "detail": "The reporter set POWERSHELL_TELEMETRY_OPTOUT in Microsoft.PowerShell_profile.ps1, but telemetry is read at startup, before the profile runs, so the setting had no effect. Setting the variable in the environment before launching PowerShell fixes it.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Reporter self-solved and reported the fix in the thread.",
+    "sources": [
+      {
+        "author": "3052",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21508#issuecomment-2067681715"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-04-20T13:54:29Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21510-1",
+    "issue_number": 21510,
+    "issue_title": "Get-Content with -AsByteStream -ReadCount X -Raw should return byte arrays",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21510",
+    "type": "design_decision",
+    "summary": "Get-Content will not be changed so that -ReadCount emits strongly typed [string[]]/[byte[]] chunks; the working group judged the return on engineering investment too low",
+    "detail": "The Cmdlet working group discussed the request (Get-Content -AsByteStream -ReadCount X -Raw should return byte arrays) and, while recognizing the behavior may not match expectations, decided it does not meet the bar for return on engineering investment, so it will not be fixed.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "JamesWTruher (COLLABORATOR maintainer) relayed the Cmdlet working group's decision not to fix this.",
+    "sources": [
+      {
+        "author": "JamesWTruher",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21510#issuecomment-2329488518"
+      }
+    ],
+    "labels": [
+      "Resolution-Won't Fix",
+      "WG-Cmdlets",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-09-05T16:47:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21510-2",
+    "issue_number": 21510,
+    "issue_title": "Get-Content with -AsByteStream -ReadCount X -Raw should return byte arrays",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21510",
+    "type": "answer",
+    "summary": "With -ReadCount specified, -Raw is ignored; -Raw with -AsByteStream but without -ReadCount returns the whole file as a single [byte[]]",
+    "detail": "If -ReadCount is specified, -Raw is ignored (unfortunate, arguably a bug). -Raw combined with -AsByteStream but without -ReadCount does emit a [byte[]] array, but it invariably means reading the whole input file into memory. -ReadCount currently emits [object[]] arrays; the request was for it to emit [string[]] by default and [byte[]] with -AsByteStream.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) documented the -Raw/-ReadCount/-AsByteStream interaction.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21510#issuecomment-2067866187"
+      }
+    ],
+    "labels": [
+      "Resolution-Won't Fix",
+      "WG-Cmdlets",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-09-05T16:47:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21513-1",
+    "issue_number": 21513,
+    "issue_title": "Add Cmdlets to Get and Remove EngineEvents",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21513",
+    "type": "design_decision",
+    "summary": "No new cmdlets for getting/removing engine events: Get-Event, Remove-Event, and Get-EventSubscriber already cover the scenario; docs should gain examples instead",
+    "detail": "jborean93 noted the generic *-Event cmdlets (Get-Event, Remove-Event, Get-EventSubscriber) already cover the scenario. The Cmdlet working group discussed the request for dedicated Get-/Remove-EngineEvent cmdlets and concluded the behavior already exists, so it recommended updating the documentation with examples (when using -Force) rather than adding new cmdlets.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) relayed the Cmdlet working group's by-design decision; jborean93 (COLLABORATOR maintainer) noted the generic *-Event cmdlets already cover the scenario.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21513#issuecomment-2070618091"
+      },
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21513#issuecomment-2179112693"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-06-20T23:09:18Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21514-1",
+    "issue_number": 21514,
+    "issue_title": "Simplified syntax doesn't recognize static members.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21514",
+    "type": "design_decision",
+    "summary": "ForEach-Object simplified syntax does not support static members, by design; documentation should state this",
+    "detail": "Simplified syntax (e.g. $items | ForEach-Object -MemberName Bar) cannot call static methods: you cannot call a static method as a normal member, and Get-Member does not even show static members unless -Static is passed. The reporter (mklement0) concluded that adding a note to the docs is sufficient and closed the issue.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) confirmed the behavior is by design; the reporter closed the issue after concluding a docs note suffices.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21514#issuecomment-2071083042"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21514#issuecomment-2073614623"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "WG-Engine"
+    ],
+    "closed_at": "2024-04-24T01:04:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21514-2",
+    "issue_number": 21514,
+    "issue_title": "Simplified syntax doesn't recognize static members.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21514",
+    "type": "workaround",
+    "summary": "Call static members in a pipeline with `$_.GetType()::Bar('1')` or `$_::Bar('1')` instead of simplified syntax",
+    "detail": "When simplified syntax cannot reach a static member, use the static-member syntax directly: `$_.GetType()::Bar('1')`, or more simply `$_::Bar('1')`.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Two CONTRIBUTORs (mklement0, SeeminglyScience) confirmed the `$_::Bar('1')` and `$_.GetType()::Bar('1')` forms work.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21514#issuecomment-2071294083"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21514#issuecomment-2072755851"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "WG-Engine"
+    ],
+    "closed_at": "2024-04-24T01:04:15Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21521-1",
+    "issue_number": 21521,
+    "issue_title": "Regression in PowerShell 7.4.2 on macOS prevents starting due to incorrect capitalization of file names on case sensitive file systems",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21521",
+    "type": "root_cause",
+    "summary": "PowerShell 7.4.2 on macOS failed to start on case-sensitive file systems because packaging lowercased a native library filename (libSystem.Native.dylib became libsystem.native.dylib)",
+    "detail": "On case-sensitive macOS file systems, 7.4.2 failed to start because a native library was shipped with its filename lowercased (libSystem.Native.dylib became libsystem.native.dylib). SteveL-MSFT verified by building 7.4.2 that the build output has the correct casing, so the lowercasing happens during packaging; the exact packaging step responsible was not identified. The reporter confirmed the problem is gone in 7.4.3 and 7.4.4.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (maintainer) confirmed via a 7.4.2 rebuild that the casing change happens during packaging, and the reporter confirmed 7.4.3/7.4.4 fixed it.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21521#issuecomment-2073597719"
+      },
+      {
+        "author": "Nothing4You",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21521#issuecomment-2267546949"
+      }
+    ],
+    "labels": [
+      "OS-macOS"
+    ],
+    "closed_at": "2024-08-04T13:38:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21525-1",
+    "issue_number": 21525,
+    "issue_title": "Allow for invoking a visual editor to modify the current command",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21525",
+    "type": "answer",
+    "summary": "PSReadLine already provides ViEditVisually: bind it with Set-PSReadLineKeyHandler to edit the current command in a visual editor ($env:EDITOR)",
+    "detail": "Editing the current command in a visual editor is already implemented in PSReadLine as the ViEditVisually function: in Vi edit mode it is 'v' in command mode, and in any mode it can be bound explicitly, e.g. Set-PSReadLineKeyHandler -Chord F8 -Function ViEditVisually. It uses $env:EDITOR to determine which application to launch. The reporter confirmed the key-handler binding works without Vi mode: 'That's good enough for me.'",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR, high-weight) pointed to the existing ViEditVisually function and the reporter confirmed the key binding works for him.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21525#issuecomment-2075260106"
+      },
+      {
+        "author": "jimbobmcgee",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21525#issuecomment-2076195730"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-04-27T12:19:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21525-2",
+    "issue_number": 21525,
+    "issue_title": "Allow for invoking a visual editor to modify the current command",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21525",
+    "type": "answer",
+    "summary": "ViEditVisually limitations: it checks $env:VISUAL then $env:EDITOR, the value must be a bare executable name/path (no options), it must be an external program, the cursor returns to the start of the buffer, and the edited file must be saved",
+    "detail": "mklement0's detailed notes on ViEditVisually: it checks $env:VISUAL first, then $env:EDITOR (in-session changes are honored); if $env:VISUAL is set but invalid, $env:EDITOR is not tried as a fallback, and invocation just beeps. The value must be an executable name or path only - options cannot be baked in (e.g. $env:VISUAL='code --new-window --wait' does not work); wrap the editor call in a helper script to pass options. The editor must be an external (native) program, so cmdlet-based editors such as psedit/Show-PSEditor cannot be used. The cursor lands at the start of the edit buffer regardless of the command-line cursor position, the buffer is passed via a temporary file that must be saved before exiting, and unlike Bash readline the edited buffer is not auto-submitted - Enter is still required. The comment also contains a custom implementation (Alt+e) that addresses several of these limitations.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) documented the ViEditVisually limitations in detail.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21525#issuecomment-2078215370"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-04-27T12:19:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21526-1",
+    "issue_number": 21526,
+    "issue_title": "Microsoft update moves PowerShell's install location without prompting",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21526",
+    "type": "design_decision",
+    "summary": "Microsoft Update cannot preserve a custom PowerShell install location, by design (duplicate of #17490)",
+    "detail": "kilasuit closed this as a duplicate of #17490: per the cited comment there, Microsoft Update cannot retain a custom install location, so this is by design and not possible.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR maintainer) closed the issue as a duplicate of #17490, where the behavior is established as by design.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21526#issuecomment-2075391532"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-By Design",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-04-25T18:05:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21526-2",
+    "issue_number": 21526,
+    "issue_title": "Microsoft update moves PowerShell's install location without prompting",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21526",
+    "type": "workaround",
+    "summary": "Keep a custom install location across updates by reinstalling with the Install-PowerShell script on a scheduled task",
+    "detail": "kilasuit's suggested approach for a custom install location with regular updates: use the Install-PowerShell script together with a scheduled task, as described in his blog post on installing PowerShell side by side for testing. This was never verified in the thread.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Maintainer suggestion, but never verified in the thread.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21526#issuecomment-2075391532"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Resolution-By Design",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-04-25T18:05:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21527-1",
+    "issue_number": 21527,
+    "issue_title": "\"Could not load file or assembly 'System.ServiceModel.Primitives, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.\"",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21527",
+    "type": "root_cause",
+    "summary": "Loading a second version of System.ServiceModel.Primitives fails because PowerShell has already loaded its own copy and only one version of an assembly can load in a single AssemblyLoadContext",
+    "detail": "PowerShell itself loads its own version of System.ServiceModel.Primitives at startup, and in a single load context only one version of a given assembly can be loaded, so a module or script that needs a different version fails with 'Could not load file or assembly'.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Community explanation only (NONE association); no maintainer confirmed the diagnosis in the thread.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21527#issuecomment-2075411021"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-03T13:56:39Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21527-2",
+    "issue_number": 21527,
+    "issue_title": "\"Could not load file or assembly 'System.ServiceModel.Primitives, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.\"",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21527",
+    "type": "workaround",
+    "summary": "Load the conflicting assembly version in a child AssemblyLoadContext",
+    "detail": "Load the required version of the assembly in a separate (child) AssemblyLoadContext instead of the default context, so it does not collide with the copy PowerShell already loaded. The reporter confirmed: 'Thanks, it worked.'",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the separate-AssemblyLoadContext approach worked.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21527#issuecomment-2075411021"
+      },
+      {
+        "author": "prajasek-netapp",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21527#issuecomment-2093076313"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-03T13:56:39Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21530-1",
+    "issue_number": 21530,
+    "issue_title": "Commands candidates?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21530",
+    "type": "workaround",
+    "summary": "The 'command candidates' display is PSReadLine's ListView prediction: enable it with Set-PSReadLineOption -PredictionViewStyle ListView, and toggle InlineView/ListView in-session with F2",
+    "detail": "What the reporter saw was PSReadLine's prediction feature, not a PowerShell completion list. Set-PSReadLineOption -PredictionViewStyle ListView selects the list view, and F2 toggles between InlineView (the default) and ListView within a session. The reporter thanked both commenters.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Two CONTRIBUTORs (dwtaber, mklement0) confirmed the ListView setting and the F2 toggle; the reporter thanked them.",
+    "sources": [
+      {
+        "author": "dwtaber",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21530#issuecomment-2075889756"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21530#issuecomment-2075922895"
+      },
+      {
+        "author": "MMMMMoris",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21530#issuecomment-2075951376"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-04-26T11:25:10Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21536-1",
+    "issue_number": 21536,
+    "issue_title": "What programming guidelines are there for PowerShell against the AMSI threat vector?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21536",
+    "type": "answer",
+    "summary": "What AMSI sends is determined by the AMSI API, not by PowerShell; to stop the data from being sent, disable the anti-malware software",
+    "detail": "The content AMSI receives (including script text that may contain sensitive arguments) is determined by the AMSI API itself, not by PowerShell; PowerShell only hands the script content to the API so it can be scanned for malware. If that information must not be sent, the anti-malware software has to be disabled. The thread otherwise contains a long debate about whether this is a security problem, with no maintainer ruling.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "SydneyhSmith (CONTRIBUTOR, high-weight) confirmed what is sent is determined by the AMSI API, not PowerShell; mklement0's summary corroborates.",
+    "sources": [
+      {
+        "author": "SydneyhSmith",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21536#issuecomment-2099096905"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21536#issuecomment-2103504738"
+      }
+    ],
+    "labels": [
+      "WG-Security",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-10-15T07:05:44Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21540-1",
+    "issue_number": 21540,
+    "issue_title": "Get-ADComputer doesn't return nTSecurityDescriptor content",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21540",
+    "type": "root_cause",
+    "summary": "Get-ADComputer returns an empty nTSecurityDescriptor because the ObjectSecurity ETS members live in the Microsoft.PowerShell.Security module, which had not been loaded",
+    "detail": "The nTSecurityDescriptor property formats empty because its ETS (Extended Type System) members are defined by the Microsoft.PowerShell.Security module; if that module has not been loaded, the formatting has nothing to display. The reporter confirmed the fix works perfectly.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) diagnosed the missing-module cause.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21540#issuecomment-2080330448"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-06T07:17:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21540-2",
+    "issue_number": 21540,
+    "issue_title": "Get-ADComputer doesn't return nTSecurityDescriptor content",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21540",
+    "type": "workaround",
+    "summary": "Run Import-Module Microsoft.PowerShell.Security first so the ObjectSecurity ETS members load before formatting nTSecurityDescriptor",
+    "detail": "Import-Module Microsoft.PowerShell.Security ensures the ETS members for the ObjectSecurity type are loaded first, after which nTSecurityDescriptor formats correctly. The reporter confirmed: 'Thx jborean93 it works perfectly.'",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the Import-Module workaround works perfectly.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21540#issuecomment-2080330448"
+      },
+      {
+        "author": "PhidarkMM",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21540#issuecomment-2095338361"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-06T07:17:22Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21544-1",
+    "issue_number": 21544,
+    "issue_title": "update ::user privilege to access powershell",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21544",
+    "type": "workaround",
+    "summary": "Use JEA (Just Enough Administration) for role-based command restrictions instead of per-user privilege prompts",
+    "detail": "For restricting which commands a user may run, Just Enough Administration (JEA) provides role-based access control, letting authorized users execute only specific commands. This was a community suggestion; the reporter acknowledged it but the thread contains no maintainer conclusion and the suggestion was never verified.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Unverified community suggestion (NONE association); no maintainer input.",
+    "sources": [
+      {
+        "author": "krzydoug",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21544#issuecomment-2085452748"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2024-11-03T22:32:17Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21548-1",
+    "issue_number": 21548,
+    "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21548",
+    "type": "root_cause",
+    "summary": "The PowerShell 7.4.2 .deb depends on libicu72, which Ubuntu 24.04 does not ship (it ships libicu74), so the package cannot install",
+    "detail": "The 7.4.2 deb package declares a dependency on libicu72, while Ubuntu 24.04 (Noble) ships libicu74, so dpkg refuses to install it. See also #23197: from 7.4.6 the dependency list includes libicu74 and installation works cleanly.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Community evidence only (NONE association): the dpkg error in the thread shows the libicu72 dependency; no maintainer confirmed the cause in this thread. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the +1-endorsed comment (5 +1) is the dpkg error output demonstrating the libicu72 dependency, corroborated by the 7.4.6 fix.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2081924078"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Distribution-Request"
+    ],
+    "closed_at": "2024-04-30T17:44:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21548-2",
+    "issue_number": 21548,
+    "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21548",
+    "type": "workaround",
+    "summary": "Manually download and install the libicu72 .deb from Ubuntu Mantic so the 7.4.2 package's dependency is satisfied",
+    "detail": "Download the libicu72 package built for Ubuntu Mantic (23.10) and install it manually, after which the PowerShell 7.4.3 deb installs (the same process applies to 7.4.2). One commenter verified this works for PowerShell 7.4.5 on Ubuntu 24.04.1 under WSL.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Community workaround verified by a second commenter on 7.4.5, but no maintainer confirmation. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — a second commenter verified the workaround on 7.4.5, and the workaround post carries 7 +1.",
+    "sources": [
+      {
+        "author": "JAMIL8051",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2197880793"
+      },
+      {
+        "author": "srbrills",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2414672434"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Distribution-Request"
+    ],
+    "closed_at": "2024-04-30T17:44:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21548-3",
+    "issue_number": 21548,
+    "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21548",
+    "type": "workaround",
+    "summary": "Install PowerShell via snap (snap install powershell --classic) to avoid the .deb dependency problem",
+    "detail": "The snap package sidesteps the libicu72 dependency entirely. Reports are mixed: one commenter says it works well on Ubuntu 24.04, while another explicitly rejects snap (Linux Mint 22 disables snap by default) and objects to that route.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Mixed community reports (NONE association) and one explicit objection; no maintainer input.",
+    "sources": [
+      {
+        "author": "notNullThen",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2226026614"
+      },
+      {
+        "author": "ghost",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2373236199"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate",
+      "Distribution-Request"
+    ],
+    "closed_at": "2024-04-30T17:44:21Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21553-1",
+    "issue_number": 21553,
+    "issue_title": "PowerShell extended property `BaseName` for `DirectoryInfo` is inconsistent when there is an `extension`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21553",
+    "type": "design_decision",
+    "summary": "DirectoryInfo.BaseName always equals Name by design; changing it would break compatibility, so the working group declined and suggested documenting it instead",
+    "detail": "The working group discussed the inconsistency (FileInfo.BaseName strips the extension while DirectoryInfo.BaseName equals Name) and, although agreeing the design is not ideal, concluded it was intentional when written and that customers likely depend on it, so it will not be changed; the recommendation was to document the behavior.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) relayed the working group's by-design decision.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21553#issuecomment-2113011547"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-05-17T00:53:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21553-2",
+    "issue_number": 21553,
+    "issue_title": "PowerShell extended property `BaseName` for `DirectoryInfo` is inconsistent when there is an `extension`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21553",
+    "type": "answer",
+    "summary": "BaseName is a PowerShell ETS ScriptProperty: on FileInfo it is Name minus the extension, on DirectoryInfo it is an alias for Name",
+    "detail": "BaseName is not a property on the .NET DirectoryInfo/FileInfo types; it is a PowerShell ETS ScriptProperty. On FileInfo it returns the name without the extension; on DirectoryInfo it is effectively an alias for Name, so a directory named 'foo.bar' has BaseName 'foo.bar' and an empty Extension.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) explained the ETS ScriptProperty mechanism.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21553#issuecomment-2084964555"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-05-17T00:53:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21553-3",
+    "issue_number": 21553,
+    "issue_title": "PowerShell extended property `BaseName` for `DirectoryInfo` is inconsistent when there is an `extension`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21553",
+    "type": "workaround",
+    "summary": "Get a reliable extension with `$_.Name.Substring($_.BaseName.Length)`",
+    "detail": "The reporter proposed `$_.Name.Substring($_.BaseName.Length)` as a succinct way to reliably get the accurate extension regardless of the BaseName inconsistency. The reporter later confirmed it functions in his own use ('Using $_.Name.Substring($_.BaseName.length) in place of $_.Extension does function though'), but no one else verified it.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Reporter self-proposed the workaround (NONE association) and reported it functions in his own use; no maintainer confirmation and no independent verification, so medium rather than high.",
+    "sources": [
+      {
+        "author": "Hashbrown777",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21553#issuecomment-2084404722"
+      },
+      {
+        "author": "Hashbrown777",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21553#issuecomment-2084602395"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-05-17T00:53:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21554-1",
+    "issue_number": 21554,
+    "issue_title": "`$PSScriptRoot` unpopulated when script missing the `.ps1` file extension",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21554",
+    "type": "workaround",
+    "summary": "Run an extensionless script via a small sh wrapper that execs pwsh -File with the .ps1 name (duplicate of #4217)",
+    "detail": "When a script has no .ps1 extension, $PSScriptRoot is empty. A workaround from #21402 is to place a Bourne shell script next to the .ps1 file that execs pwsh: `#!/bin/sh -e` followed by `exec pwsh -File \"$0.ps1\" \"$@\"`. The reporter did not adopt it (he kept the .ps1 extension) and the issue was closed as a duplicate of #4217.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Unverified community suggestion (NONE association); the reporter did not adopt it.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21554#issuecomment-2084467716"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2024-05-14T20:44:48Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21555-1",
+    "issue_number": 21555,
+    "issue_title": "`-LiteralPath` still interprets `~`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21555",
+    "type": "design_decision",
+    "summary": "Changing `~` expansion is a breaking change, so the current behavior stands; the docs were updated to clarify it",
+    "detail": "SteveL-MSFT resolved the issue as a breaking change: changing how `~` is treated would surprise users who rely on `~` going home, even for -LiteralPath. The documentation was updated to clarify the behavior (confirmed by sdwheeler).",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) confirmed the breaking-change decision; sdwheeler confirmed the docs update.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21555#issuecomment-2108728590"
+      },
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21555#issuecomment-2108213458"
+      }
+    ],
+    "labels": [
+      "WG-Language",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-14T23:23:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21555-2",
+    "issue_number": 21555,
+    "issue_title": "`-LiteralPath` still interprets `~`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21555",
+    "type": "answer",
+    "summary": "-LiteralPath only disables wildcard interpretation; it does not disable `~` expansion, which is done by the FileSystem provider",
+    "detail": "The 'literal' aspect of -LiteralPath only relates to not treating the argument as a wildcard pattern; `~` (alone or as a `~/` prefix) is still expanded to the provider's home location by the FileSystem provider, independently of -LiteralPath.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) explained that -LiteralPath only disables wildcard interpretation.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21555#issuecomment-2085463683"
+      }
+    ],
+    "labels": [
+      "WG-Language",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-14T23:23:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21555-3",
+    "issue_number": 21555,
+    "issue_title": "`-LiteralPath` still interprets `~`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21555",
+    "type": "workaround",
+    "summary": "Address a literal directory named `~` with `./~` (qualify the path)",
+    "detail": "sdwheeler demonstrated that qualifying the path avoids the home expansion: after creating a directory literally named `~`, `cd ./~` enters it instead of the home directory.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "sdwheeler (trusted docs author) demonstrated the `./~` workaround.",
+    "sources": [
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21555#issuecomment-2096673162"
+      }
+    ],
+    "labels": [
+      "WG-Language",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-14T23:23:27Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21557-1",
+    "issue_number": 21557,
+    "issue_title": "Invoke-Command does not support -Startuptype AutomaticDelayedStart",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21557",
+    "type": "root_cause",
+    "summary": "Invoke-Command -ComputerName defaults to the Microsoft.PowerShell session configuration (Windows PowerShell 5.1), which has no AutomaticDelayedStart",
+    "detail": "Invoke-Command -ComputerName connects to a registered PSSessionConfiguration by name; the default is Microsoft.PowerShell, the configuration registered for Windows PowerShell 5.1, so the remote session runs 5.1 and Set-Service there has no AutomaticDelayedStart startup type (that was added in PowerShell 7.x).",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) diagnosed the default-configuration cause.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21557#issuecomment-2084952458"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-01T18:40:55Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21557-2",
+    "issue_number": 21557,
+    "issue_title": "Invoke-Command does not support -Startuptype AutomaticDelayedStart",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21557",
+    "type": "workaround",
+    "summary": "Target the PowerShell.7 session configuration with -ConfigurationName, or use sc.exe to set AutomaticDelayedStart",
+    "detail": "Either pass -ConfigurationName PowerShell.7 to Invoke-Command (the configuration exists on the remote host only if PowerShell 7 was installed and remoting registered with Enable-PSRemoting from PowerShell 7; list configurations with Get-PSSessionConfiguration), or use sc.exe to set the startup type to automatic delayed start.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) gave both workarounds.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21557#issuecomment-2084952458"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-01T18:40:55Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21558-1",
+    "issue_number": 21558,
+    "issue_title": "Default case in Switch not called when variable is in an undefined state",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21558",
+    "type": "design_decision",
+    "summary": "switch skipping the default case for `$Null | Out-Null` is by design: the value is AutomationNull, not $null",
+    "detail": "The Engine working group (via daxian-dbw) confirmed the behavior is by design: `$Null | Out-Null` returns the AutomationNull singleton, which behaves differently from $null in enumeration contexts, so switch skips both the $null case and the default case.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "daxian-dbw (MEMBER maintainer) confirmed the by-design behavior, endorsing mklement0's explanation.",
+    "sources": [
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21558#issuecomment-2159314793"
+      }
+    ],
+    "labels": [
+      "WG-Engine",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-06-12T07:38:05Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21558-2",
+    "issue_number": 21558,
+    "issue_title": "Default case in Switch not called when variable is in an undefined state",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21558",
+    "type": "root_cause",
+    "summary": "`$Null | Out-Null` returns the AutomationNull singleton, which in an enumeration context presents as an empty enumerable, so switch never enters any case",
+    "detail": "Any cmdlet that produces no output - such as Out-Null - returns the [System.Management.Automation.Internal.AutomationNull] singleton rather than $null. In an enumeration context (like switch) AutomationNull presents as an empty enumerable, so the switch statement is skipped entirely: neither the $null case nor default executes. mklement0 explained this and daxian-dbw confirmed the explanation.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) explained the AutomationNull mechanism and maintainer daxian-dbw confirmed it.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21558#issuecomment-2086831224"
+      },
+      {
+        "author": "daxian-dbw",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21558#issuecomment-2159314793"
+      }
+    ],
+    "labels": [
+      "WG-Engine",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-06-12T07:38:05Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21563-1",
+    "issue_number": 21563,
+    "issue_title": "Integers passed to a method expected an array implicitly allocate an array of that length",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21563",
+    "type": "design_decision",
+    "summary": "The Engine working group declined to add hard-coded exclusions for the confusing [char]-to-[byte[]] conversion; the behavior is confusing but not worth fixing",
+    "detail": "Casting [char] to [byte[]] implicitly allocates an array of that length (e.g. [byte[]][char]0x200f) because PowerShell's generic conversion path tries passing the value to a constructor of the target type. The Engine working group discussed it, agreed the behavior is confusing, but decided adding additional hard-coded exclusions is not worth it.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR, high-weight) relayed the Engine working group's decision not to fix this.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21563#issuecomment-2108625691"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Won't Fix",
+      "WG-Engine"
+    ],
+    "closed_at": "2024-05-14T23:23:24Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21564-1",
+    "issue_number": 21564,
+    "issue_title": "Wildcards in the middle of a path don't work in Get-ChildItem with -Recurse and -File",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21564",
+    "type": "design_decision",
+    "summary": "Get-ChildItem returning nothing for mid-path wildcards with -Recurse -File will not be fixed: it is a long-standing filesystem-provider behavior and fixing the core would cause massive breaking changes; docs should be improved instead",
+    "detail": "The Cmdlet working group reproduced the issue and agreed it is very confusing, but traced it to long-standing wildcard handling at the provider level (back to Windows PowerShell). Fixing it in a core component like the file system would inevitably cause massive breaking changes, so the group decided the best value is in improving the documentation.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "TobiasPSP (COLLABORATOR maintainer) relayed the Cmdlet working group's decision not to fix this.",
+    "sources": [
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21564#issuecomment-2701678110"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Won't Fix",
+      "WG-Cmdlets",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-03-05T17:58:54Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21564-2",
+    "issue_number": 21564,
+    "issue_title": "Wildcards in the middle of a path don't work in Get-ChildItem with -Recurse and -File",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21564",
+    "type": "workaround",
+    "summary": "Use Get-ChildItem to produce unfiltered data and filter downstream with Where-Object (e.g. `| Where-Object {!$_.PSIsContainer}`) instead of -File",
+    "detail": "The working group-endorsed approach: when wildcards within -Path are needed, use Get-ChildItem to produce unfiltered data and do the filtering downstream in Where-Object statements - for example `| Where-Object {!$_.PSIsContainer}` instead of -File. The reporter also supplied this filter in the issue body.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "TobiasPSP (COLLABORATOR maintainer) relayed the working group's endorsed workaround.",
+    "sources": [
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21564#issuecomment-2701678110"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-Won't Fix",
+      "WG-Cmdlets",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2025-03-05T17:58:54Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21566-1",
+    "issue_number": 21566,
+    "issue_title": "Split-Path can't resolve paths with [brackets]",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21566",
+    "type": "root_cause",
+    "summary": "Split-Path -Resolve fails on bracketed filenames because PowerShell expands the wildcard twice; the root cause is #7999",
+    "detail": "Split-Path -Resolve cannot see files whose names contain [] because the wildcard is expanded twice (once too many), so the literal brackets are treated as a character class. The reporter confirmed #7999 looks like the root cause and closed the issue in favor of it.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) identified the double wildcard expansion and the reporter agreed #7999 is the root cause.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21566#issuecomment-2089213604"
+      },
+      {
+        "author": "danielzgtg",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21566#issuecomment-2089413203"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-02T02:13:29Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21566-2",
+    "issue_number": 21566,
+    "issue_title": "Split-Path can't resolve paths with [brackets]",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21566",
+    "type": "known_limitation",
+    "summary": "Split-Path -LiteralPath does not support -Leaf and similar parameters (acknowledged bug #20705, still unfixed)",
+    "detail": "The -LiteralPath parameter of Split-Path does not support -Leaf and other parameters; this is an acknowledged bug (#20705) that is still unfixed.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) confirmed this is an acknowledged, still-unfixed bug (#20705).",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21566#issuecomment-2089199259"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-02T02:13:29Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21568-1",
+    "issue_number": 21568,
+    "issue_title": "`.ResolveTarget() | gci -Recurse` buggy when target contains `[]`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21568",
+    "type": "design_decision",
+    "summary": "Pipeline input binding to -Path (not -LiteralPath) is long-standing by-design behavior: provider cmdlets have bound piped strings to -Path since 2009",
+    "detail": "The working group discussed the issue and concluded PowerShell is working as designed: the default parameter set includes -Path, so piped strings bind to -Path and wildcards are honored. TobiasPSP added that this choice was made decades ago and cannot be changed now without massively breaking existing code.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "JamesWTruher (COLLABORATOR maintainer) relayed the working group's by-design decision, corroborated by TobiasPSP.",
+    "sources": [
+      {
+        "author": "JamesWTruher",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2329523789"
+      },
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2330645990"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-09-06T20:04:58Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21568-2",
+    "issue_number": 21568,
+    "issue_title": "`.ResolveTarget() | gci -Recurse` buggy when target contains `[]`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21568",
+    "type": "root_cause",
+    "summary": "Pipeline input to provider cmdlets is invariably bound as a string to -Path, so path strings are always interpreted as wildcard patterns; only objects carrying .PSPath bind to -LiteralPath",
+    "detail": "Pipeline input to provider cmdlets such as Get-ChildItem is bound (a) invariably as a string and (b) to -Path rather than -LiteralPath, so path strings - including implicitly stringified objects without a .PSPath or .LiteralPath property - are invariably interpreted as wildcard patterns. Only DirectoryInfo/FileInfo instances emitted by provider cmdlets carry the .PSPath property, which binds by property name to -PSPath (an alias of -LiteralPath). Note: the 'freeze' the reporter described is, per TobiasPSP, most likely wildcard resolution keeping PowerShell busy for a long time on a huge pattern, not a deadlock.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) diagnosed the binding mechanism and the working group (via JamesWTruher) confirmed it is by design.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2090591473"
+      },
+      {
+        "author": "JamesWTruher",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2329523789"
+      },
+      {
+        "author": "TobiasPSP",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2330645990"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-09-06T20:04:58Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21568-3",
+    "issue_number": 21568,
+    "issue_title": "`.ResolveTarget() | gci -Recurse` buggy when target contains `[]`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21568",
+    "type": "workaround",
+    "summary": "Bind piped paths literally with a delay-bind script block: `... | Get-ChildItem -LiteralPath { $_.FullName }`",
+    "detail": "Use a delay-bind script block with -LiteralPath (e.g. `'hi [123].txt' | Get-ChildItem -LiteralPath { $_ }`), or wrap the string in an object with a .LiteralPath (or .PSPath) property. JamesWTruher, relaying the working group, endorsed the same delay-bind form: `... | gci -literalpath {$_.fullname}`. The reporter welcomed the delay-bind approach.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) documented the delay-bind workaround and a working-group member (JamesWTruher) endorsed the same form.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2090591473"
+      },
+      {
+        "author": "JamesWTruher",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21568#issuecomment-2329523789"
+      }
+    ],
+    "labels": [
+      "WG-Cmdlets",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-09-06T20:04:58Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21569-1",
+    "issue_number": 21569,
+    "issue_title": "Test-NetConnection: Show specific error when connection to a TCP port could not be established",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21569",
+    "type": "known_limitation",
+    "summary": "Test-NetConnection ships with Windows, not with PowerShell, so feature requests for it do not belong in this repo; use the Windows Feedback Hub",
+    "detail": "Test-NetConnection is part of the Windows inbox modules, not maintained in the PowerShell repo, so this repo cannot add a specific error for TCP connection failures; the maintainer directed the reporter to the Windows Feedback Hub.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "StevenBucher98 (COLLABORATOR maintainer) confirmed the module ships with Windows and is out of scope for this repo.",
+    "sources": [
+      {
+        "author": "StevenBucher98",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21569#issuecomment-2096598412"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-05-07T18:06:37Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21603-1",
+    "issue_number": 21603,
+    "issue_title": "Set-Alias: Add ability for parameters of ResolvedCommand",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21603",
+    "type": "workaround",
+    "summary": "Set-Alias does not support parameters; use a function instead, e.g. `Set-Item Function:ttymc 'mc -bS default @args'` (duplicate of #12962)",
+    "detail": "Set-Alias cannot carry arguments, so the standard substitute is a function: `Set-Item Function:ttymc 'mc -bS default @args'`. The issue was closed as a duplicate of #12962. Note the reporter explicitly rejected the function approach ('Not to write scripts, functions or install 3party modules'), so this is recorded as an available workaround, not a confirmed-effective solution.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Proposed by mklement0 (CONTRIBUTOR), but the reporter explicitly rejected the function approach, so it is not confirmed effective.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21603#issuecomment-2093856904"
+      },
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21603#issuecomment-2094047402"
+      }
+    ],
+    "labels": [
+      "Resolution-Duplicate"
+    ],
+    "closed_at": "2024-05-05T02:15:05Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21604-1",
+    "issue_number": 21604,
+    "issue_title": "Invoke-RestMethod 7.4 not working with charset, multipart/form-data for .pfx certificate and target device doesn't seem to accept charset. PS 7.3 works.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21604",
+    "type": "workaround",
+    "summary": "Send binary multipart/form-data with Invoke-RestMethod by Latin1-encoding the whole body into a [byte[]] and passing it to -Body, bypassing the 7.4 default UTF-8 encoding",
+    "detail": "PowerShell 7.4 changed the default encoding for -Body to UTF-8, which corrupts binary multipart bodies (e.g. a .pfx certificate). Encode the entire multipart body with [System.Text.Encoding]::Latin1.GetBytes() into a [byte[]] and pass that to -Body, which emulates the 7.3 behavior. The reporter confirmed: 'You guys are the best! It worked!'",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the Latin1 byte[] workaround worked.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21604#issuecomment-2094370671"
+      },
+      {
+        "author": "ray-wn",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21604#issuecomment-2095578450"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-06T09:43:12Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21604-2",
+    "issue_number": 21604,
+    "issue_title": "Invoke-RestMethod 7.4 not working with charset, multipart/form-data for .pfx certificate and target device doesn't seem to accept charset. PS 7.3 works.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21604",
+    "type": "answer",
+    "summary": "In argument mode, an expression starting with `[` must be wrapped in parentheses, e.g. `([System.Text.Encoding]::Latin1.GetBytes('abc'))`",
+    "detail": "In argument-parsing mode, `[` is not a metacharacter, so a method call starting with a type literal such as [System.Text.Encoding] is not recognized as an expression unless enclosed in (...). The reporter hit exactly this syntax problem when trying the workaround and confirmed the parenthesized form works.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) explained the argument-mode rule and the reporter confirmed it ('You're absolutely right').",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21604#issuecomment-2095851154"
+      },
+      {
+        "author": "ray-wn",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21604#issuecomment-2095874625"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-06T09:43:12Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21607-1",
+    "issue_number": 21607,
+    "issue_title": "Can `Get-Process | Export-Csv` be faster?",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21607",
+    "type": "workaround",
+    "summary": "Get-Process | Export-Csv is slow because serializing every property forces expensive lazy properties (Modules, MainModule, Parent, CommandLine); Select-Object only the properties needed before exporting",
+    "detail": "Getting the .NET process objects is fast, but Export-Csv serializes all properties, which forces lazy properties such as Modules, MainModule, Parent, and CommandLine to be evaluated for every process. The fix is to serialize only what is actually needed, e.g. Get-Process | Select-Object <needed properties> | Export-Csv. SteveL-MSFT endorsed this as the right solution.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) endorsed the select-only-needed-properties solution.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21607#issuecomment-2097039450"
+      },
+      {
+        "author": "yg-i",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21607#issuecomment-2094554603"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-08T13:26:39Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21608-1",
+    "issue_number": 21608,
+    "issue_title": "Update-Help Fails (and previos issue was closed on outdated and wrong fix)",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21608",
+    "type": "answer",
+    "summary": "Update-Help failures on Windows inbox modules cannot be fixed by the PowerShell team; the modules are maintained by the Windows team, report via Feedback Hub",
+    "detail": "Update-Help failing on Windows inbox modules is a problem in modules the PowerShell team does not maintain and cannot fix; the reporter was asked to name the specific modules but never did. The earlier related issue #17067 was answered and closed with the same conclusion.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "sdwheeler (trusted docs author) confirmed the PowerShell team cannot fix the Windows-team modules.",
+    "sources": [
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21608#issuecomment-2135494755"
+      },
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21608#issuecomment-2108172844"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-HelpSystem",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-29T17:26:02Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21610-1",
+    "issue_number": 21610,
+    "issue_title": "Add an `-Until` script block parameter to `Select-Object`",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21610",
+    "type": "design_decision",
+    "summary": "The Cmdlet working group declined to add a -Until parameter to Select-Object; scripting alternatives exist, but note the group's example function is flawed (break inside a function exits the whole script block)",
+    "detail": "The Cmdlet working group discussed adding -Until to Select-Object and declined: existing scripting alternatives solve the problem and the team does not want to change Select-Object. Important caveat: the example function the working group offered uses `break` inside a function, which exits the entire script block rather than just stopping the pipeline - mklement0, the reporter, and Jaykul all pointed this out. iSazonov later noted Select-Object has resisted changes several times and proposed `Where-Object -FilterScript {} -StopScript {}` as a compromise, to be discussed separately.",
+    "status": "not_planned",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) relayed the working group's decision to decline; the break flaw was flagged by mklement0, the reporter, and Jaykul.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21610#issuecomment-2179096066"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21610#issuecomment-2179217176"
+      },
+      {
+        "author": "MatejKafka",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21610#issuecomment-2183580444"
+      },
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21610#issuecomment-2683972734"
+      }
+    ],
+    "labels": [
+      "Issue-Enhancement",
+      "WG-Cmdlets",
+      "Resolution-Declined",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-06-20T23:09:16Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21645-1",
+    "issue_number": 21645,
+    "issue_title": "New-LocalUser doesn't work in Power 7.3+ without importing Microsoft.Powershell.LocalAccounts",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21645",
+    "type": "root_cause",
+    "summary": "New-LocalUser failures on Windows 11 23H2 were caused by a change in the Windows inbox Microsoft.PowerShell.LocalAccounts.dll; the problem disappeared with Windows 24H2",
+    "detail": "kilasuit verified the issue is fixed as part of Windows somewhere between 11 23H2 and 24H2: he could not reproduce it in 7.4.2 or 7.4.6 on 24H2. The failure (Could not load type 'Microsoft.PowerShell.Telemetry.Internal.TelemetryAPI') came from the Windows inbox LocalAccounts module, not from PowerShell itself; theJasonHelmick had earlier reproduced that the module autoloads when calling the cmdlets directly but fails inside the reporter's script.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "kilasuit (COLLABORATOR maintainer) verified the problem is gone on Windows 24H2.",
+    "sources": [
+      {
+        "author": "kilasuit",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21645#issuecomment-2457456934"
+      },
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21645#issuecomment-2145692547"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "WG-Cmdlets",
+      "Resolution-Answered",
+      "Resolution-Fixed",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-11-07T19:58:43Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21645-2",
+    "issue_number": 21645,
+    "issue_title": "New-LocalUser doesn't work in Power 7.3+ without importing Microsoft.Powershell.LocalAccounts",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21645",
+    "type": "workaround",
+    "summary": "Import the LocalAccounts module explicitly with `Import-Module Microsoft.PowerShell.LocalAccounts -UseWindowsPowerShell -SkipEditionCheck`",
+    "detail": "The reporter found that explicitly importing the module with -UseWindowsPowerShell -SkipEditionCheck before calling New-LocalUser makes the script work: 'It works perfectly.' (This workaround is documented in the reporter's issue body; no comment in the thread restates it, so the issue URL itself is cited as the source.)",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter stated in the issue body that the explicit import works perfectly.",
+    "sources": [
+      {
+        "author": "NekoJonez",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21645"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "WG-Cmdlets",
+      "Resolution-Answered",
+      "Resolution-Fixed",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-11-07T19:58:43Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21645-3",
+    "issue_number": 21645,
+    "issue_title": "New-LocalUser doesn't work in Power 7.3+ without importing Microsoft.Powershell.LocalAccounts",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21645",
+    "type": "workaround",
+    "summary": "Use the community LocalAccounts module from the PowerShell Gallery, where the issue is fixed",
+    "detail": "iSazonov pointed to the community LocalAccounts module on the PowerShell Gallery, in which the problem is fixed.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "iSazonov (COLLABORATOR maintainer) stated the issue is fixed in the community module.",
+    "sources": [
+      {
+        "author": "iSazonov",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21645#issuecomment-2216655499"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "WG-Cmdlets",
+      "Resolution-Answered",
+      "Resolution-Fixed",
+      "Resolution-External"
+    ],
+    "closed_at": "2024-11-07T19:58:43Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21784-1",
+    "issue_number": 21784,
+    "issue_title": "exit status `0` on syntax errors, when reading scrip from stdin",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21784",
+    "type": "design_decision",
+    "summary": "`pwsh -Command -` is designed to imitate a REPL, so each stdin line is executed as if typed interactively; that behavior is by design",
+    "detail": "The Interactive working group discussed the stdin behavior and confirmed -Command - is designed to imitate a REPL: input is read and executed line by line as if typed at an interactive prompt, so constructs such as $ErrorActionPreference = 'Stop' apply only to the current line.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR, high-weight) relayed the Interactive working group's by-design decision.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21784#issuecomment-2125681955"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-05-24T22:32:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21784-2",
+    "issue_number": 21784,
+    "issue_title": "exit status `0` on syntax errors, when reading scrip from stdin",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21784",
+    "type": "root_cause",
+    "summary": "A parse error does not change `$?`, and the process exit code comes from `$?` after the last statement executed - so a syntax error via `-Command -` can report exit code 0",
+    "detail": "A syntactically broken command cannot even be parsed, so it does not set $?: the previous command's $? value remains in effect. With -Command, the value of $? after the last statement executed translates into the process exit code ($true -> 0, $false -> 1), so if $? happened to be $true before the broken command, the exit code is 0. This is consistent with the REPL-like behavior declared by design.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) explained the $?/exit-code mechanism.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21784#issuecomment-2127851058"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-05-24T22:32:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21784-3",
+    "issue_number": 21784,
+    "issue_title": "exit status `0` on syntax errors, when reading scrip from stdin",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21784",
+    "type": "workaround",
+    "summary": "Make `-Command -` behave like a script by enclosing all code in `& { ... }` with a trailing newline, or pass the code as a direct string argument to -Command (safest)",
+    "detail": "To make -Command - behave like a script, enclose all code in `& { ... }` and append an extra newline; everything inside the braces then runs as one statement, so $ErrorActionPreference = 'Stop' applies throughout. Caveat: with this workaround, a syntactically broken command always yields exit code 0. mklement0's preferred advice is to pass the code as a direct string argument to -Command, which he calls the safest choice.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "mklement0 (CONTRIBUTOR, high-weight) documented both the `& {}` workaround and the direct-string -Command alternative.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21784#issuecomment-2127851058"
+      },
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21784#issuecomment-2138231133"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Resolution-By Design",
+      "WG-Reviewed"
+    ],
+    "closed_at": "2024-05-24T22:32:06Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21808-1",
+    "issue_number": 21808,
+    "issue_title": "`$ErrorActionPreference = 'Stop'` ignored, when command read from stdin.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21808",
+    "type": "design_decision",
+    "summary": "No new parameter will be added for piping scripts to pwsh via stdin; -Command and -File were not intended for that scenario, and the docs will be updated instead",
+    "detail": "The working group concluded the existing -Command and -File were not intended for piping a script through stdin, was not certain the new scenario is needed since other ways achieve the behavior, and would need more compelling use cases to add a feature; the documentation will be updated to explain the current behavior. SteveL-MSFT added that changing the `-` behavior would be more than a bucket-3 breaking change.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "theJasonHelmick (COLLABORATOR maintainer) relayed the working group's decision; SteveL-MSFT confirmed the change would exceed a bucket-3 breaking change.",
+    "sources": [
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21808#issuecomment-2113419122"
+      },
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21808#issuecomment-2103759649"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Resolution-By Design",
+      "Resolution-Declined"
+    ],
+    "closed_at": "2024-05-17T00:53:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21808-2",
+    "issue_number": 21808,
+    "issue_title": "`$ErrorActionPreference = 'Stop'` ignored, when command read from stdin.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21808",
+    "type": "root_cause",
+    "summary": "The stdin reader acts like the command-line REPL: each line is read and executed separately, so `$ErrorActionPreference = 'Stop'` only affects the current line",
+    "detail": "The stdin reader acts like the command-line REPL: things like $ErrorActionPreference = 'Stop' do apply, but the next line is read from stdin and still runs - just like copy/pasting the stdin data to the actual console.",
+    "status": "by_design",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) explained the REPL-like stdin reader.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21808#issuecomment-2103119717"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Resolution-By Design",
+      "Resolution-Declined"
+    ],
+    "closed_at": "2024-05-17T00:53:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-21808-3",
+    "issue_number": 21808,
+    "issue_title": "`$ErrorActionPreference = 'Stop'` ignored, when command read from stdin.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/21808",
+    "type": "workaround",
+    "summary": "Wrap stdin code in `& { ... }` with trailing newlines so it runs as one statement and `$ErrorActionPreference = 'Stop'` applies throughout",
+    "detail": "Wrap the code to run in a script block so the standard rules apply as for a file: `pwsh -NoProfile -NoLogo -Command - << EOF` followed by `& {`, the code, `}`, and trailing newlines (needed so PowerShell sees the end of the `}` and runs it). Everything inside the braces runs as one statement, so $ErrorActionPreference = 'Stop' applies.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "jborean93 (COLLABORATOR maintainer) gave the `& {}` workaround.",
+    "sources": [
+      {
+        "author": "jborean93",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/21808#issuecomment-2103119717"
+      }
+    ],
+    "labels": [
+      "WG-Interactive-Console",
+      "Resolution-By Design",
+      "Resolution-Declined"
+    ],
+    "closed_at": "2024-05-17T00:53:50Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23069-1",
+    "issue_number": 23069,
+    "issue_title": "fwlink helpURI of Get-Uptime,Get-FileHash and others doesn't work",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23069",
+    "type": "root_cause",
+    "summary": "The fwlink helpURIs for Get-Uptime, Get-FileHash, and 32 other cmdlets stopped working because the 34 links were deactivated; sdwheeler restored them",
+    "detail": "The helpURIs (go.microsoft.com/fwlink links) for Get-Uptime, Get-FileHash, and others redirected to Bing instead of the help pages because a total of 34 links had been deactivated. sdwheeler restored them, and the reporter closed the issue.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "sdwheeler (trusted docs author) confirmed the 34 deactivated links were restored; the reporter closed the issue.",
+    "sources": [
+      {
+        "author": "sdwheeler",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23069#issuecomment-2108177280"
+      },
+      {
+        "author": "Ashc0d",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23069#issuecomment-2110970191"
+      }
+    ],
+    "labels": [
+      "Issue-Bug",
+      "Resolution-Fixed"
+    ],
+    "closed_at": "2024-05-14T19:13:53Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23197-1",
+    "issue_number": 23197,
+    "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23197",
+    "type": "root_cause",
+    "summary": "The PowerShell 7.4.2-7.4.5 .deb depends on libicu72, which Ubuntu 24.04 does not ship; 7.4.6 added libicu74 to the dependencies and installs cleanly",
+    "detail": "The 7.4.2 deb depends on libicu72, which does not exist in Ubuntu 24.04 (Noble). Multiple commenters confirmed 7.4.6 installs without issues, and a dpkg listing shows 7.4.6 now also depends on libicu74, which exists in Noble. The maintainer had put the underlying issue (#21385) on the backlog.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "Multiple community reporters confirmed 7.4.6 installs cleanly (NONE association); no maintainer confirmed the fix in this thread. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — a community reporter self-verified a clean 7.4.6 install and the comment carries 8 +1, corroborating the other install confirmations.",
+    "sources": [
+      {
+        "author": "TK1987",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2435383746"
+      },
+      {
+        "author": "My-Random-Thoughts",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2433353266"
+      }
+    ],
+    "labels": [
+      "Distribution-Request"
+    ],
+    "closed_at": "2025-09-29T15:41:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23197-2",
+    "issue_number": 23197,
+    "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23197",
+    "type": "workaround",
+    "summary": "Install the 7.4.2 .deb with `dpkg --install --ignore-depends=libicu72`, or manually install a libicu72 package (e.g. Debian 12 bookworm)",
+    "detail": "Bypass the missing dependency with `sudo dpkg --install --ignore-depends=libicu72 powershell_7.4.2-1.deb_amd64.deb`, or download and install the libicu72 package for Debian 12 (bookworm). One commenter warned the ignore-depends route leaves the dependency missing and asked whether it causes problems.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Community workarounds (NONE association), used by several commenters but never maintainer-confirmed.",
+    "sources": [
+      {
+        "author": "briped",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2106386152"
+      },
+      {
+        "author": "anttiah",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2210626640"
+      }
+    ],
+    "labels": [
+      "Distribution-Request"
+    ],
+    "closed_at": "2025-09-29T15:41:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23197-3",
+    "issue_number": 23197,
+    "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23197",
+    "type": "workaround",
+    "summary": "Create a dummy libicu72 package with equivs that points to libicu74, then install PowerShell normally",
+    "detail": "Use equivs to build a placeholder libicu72 package that depends on/provides libicu74, install it, and then install PowerShell; TK1987 walked through the approach and another commenter reported doing it successfully. The approach was still being discussed (e.g. how upgrades behave when a real libicu72/libicu74 appears) so it is not a clean fix.",
+    "status": "workaround_available",
+    "confidence": "medium",
+    "confidence_reason": "Community workaround demonstrated end-to-end by TK1987 and confirmed used by another commenter (NONE association).",
+    "sources": [
+      {
+        "author": "TK1987",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2110322060"
+      },
+      {
+        "author": "SirWobbyTheFirst",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2294868155"
+      }
+    ],
+    "labels": [
+      "Distribution-Request"
+    ],
+    "closed_at": "2025-09-29T15:41:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23197-4",
+    "issue_number": 23197,
+    "issue_title": "Unable to Install PowerShell 7.4 with Ubuntu 24.04",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23197",
+    "type": "workaround",
+    "summary": "Install PowerShell via snap (`snap install powershell --classic`) to avoid the .deb dependency problem",
+    "detail": "The snap package avoids the libicu72 dependency. Reports are mixed: one commenter reports it works well on Ubuntu 24.04, while another installed it successfully but then `pwsh` failed with 'cannot find installed snap \"powershell\" at revision 271: missing file /snap/powershell/271/meta/snap.yaml'.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Mixed community reports (NONE association); one success, one install-then-broken report.",
+    "sources": [
+      {
+        "author": "notNullThen",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2226018872"
+      },
+      {
+        "author": "smoonlee",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23197#issuecomment-2282771341"
+      }
+    ],
+    "labels": [
+      "Distribution-Request"
+    ],
+    "closed_at": "2025-09-29T15:41:46Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23244-1",
+    "issue_number": 23244,
+    "issue_title": "Incorrect Auto-Completion When Using Tab",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23244",
+    "type": "answer",
+    "summary": "What looks like wrong Tab completion is PSReadLine prediction; accept a prediction with the Right Arrow key, or bind Tab to AcceptSuggestion (which loses standard Tab completion)",
+    "detail": "The reporter was seeing PSReadLine's inline prediction (the most recent command starting with the typed text), not tab completion. The standard way to accept a prediction is the Right Arrow key; it can be bound to Tab with Set-PSReadLineKeyHandler -Function AcceptSuggestion -Chord Tab, but that sacrifices standard Tab completion.",
+    "status": "resolved",
+    "confidence": "high",
+    "confidence_reason": "MartinGC94 (CONTRIBUTOR, high-weight) identified the behavior as prediction, not completion, and gave the key binding.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23244#issuecomment-2104569237"
+      }
+    ],
+    "labels": [
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-14T23:23:25Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23280-1",
+    "issue_number": 23280,
+    "issue_title": "Mount-DiskImage does not assign driver letter every third time",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23280",
+    "type": "workaround",
+    "summary": "When Mount-DiskImage intermittently fails to assign a drive letter, assign it yourself with mountvol.exe",
+    "detail": "Mount-DiskImage intermittently does not assign a drive letter (about every third time, on two PCs). The Storage module is bundled with Windows and not maintained in this repo. The reporter found that calling mountvol.exe in the script to assign the drive letter works perfectly. He had also tried -LiteralPath, but some third-party modules error because they use Resolve-Path and Test-Path -Path.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed mountvol.exe works perfectly; MartinGC94 (CONTRIBUTOR) confirmed the module is Windows-bundled.",
+    "sources": [
+      {
+        "author": "MartinGC94",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23280#issuecomment-2104919788"
+      },
+      {
+        "author": "stephen9357",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23280#issuecomment-2105669686"
+      }
+    ],
+    "labels": [
+      "Resolution-External",
+      "Needs-Triage"
+    ],
+    "closed_at": "2024-05-21T20:44:52Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23792-1",
+    "issue_number": 23792,
+    "issue_title": ".Net 8 in PowerShell 7 System.Private.CoreLib fails to register.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23792",
+    "type": "root_cause",
+    "summary": "The WinUI3 failure is REGDB_E_CLASSNOTREG: WinUI expects a packaged/store-app context, so a COM component cannot be activated; System.Private.CoreLib in the stack trace is a red herring",
+    "detail": "The real error is REGDB_E_CLASSNOTREG ('Class not registered'): the WinUI runtime expects to run inside a packaged (Store) app environment, so a COM component fails to activate. System.Private.CoreLib appears in the stack trace only because most exceptions are thrown from that already-loaded assembly - loading a different copy of it cannot help. SeeminglyScience also noted there is not much PowerShell specifically can do and suggested passing the feedback to the WinUI team.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "SeeminglyScience (CONTRIBUTOR, high-weight) clarified the real error is REGDB_E_CLASSNOTREG and the CoreLib reference is a red herring.",
+    "sources": [
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23792#issuecomment-2113318999"
+      },
+      {
+        "author": "SeeminglyScience",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23792#issuecomment-2110769165"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-17T11:52:45Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23792-2",
+    "issue_number": 23792,
+    "issue_title": ".Net 8 in PowerShell 7 System.Private.CoreLib fails to register.",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23792",
+    "type": "workaround",
+    "summary": "Load WinUI3 in PowerShell by Add-Type-ing the WinUI runtime DLLs from a built WinUI3 project (WinRT.Runtime, Microsoft.Windows.SDK.NET, Microsoft.WindowsAppRuntime.Bootstrap.Net, Microsoft.InteractiveExperiences.Projection, Microsoft.WinUI)",
+    "detail": "Per the second Stack Overflow answer the reporter found, build a WinUI3 project in Visual Studio to get the DLLs, then load them in PowerShell with Add-Type -Path for WinRT.Runtime.dll, Microsoft.Windows.SDK.NET.dll, Microsoft.WindowsAppRuntime.Bootstrap.Net.dll, Microsoft.InteractiveExperiences.Projection.dll, and Microsoft.WinUI.dll. The reporter confirmed: 'This is now possible to use in PowerShell code 100%.' and 'We have an answer now that is valid.'",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter explicitly confirmed the Stack Overflow answer works in PowerShell code.",
+    "sources": [
+      {
+        "author": "wrharper",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23792#issuecomment-2117318670"
+      },
+      {
+        "author": "wrharper",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23792#issuecomment-2117429861"
+      }
+    ],
+    "labels": [
+      "Issue-Question",
+      "Resolution-Answered"
+    ],
+    "closed_at": "2024-05-17T11:52:45Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23797-1",
+    "issue_number": 23797,
+    "issue_title": ".NET App using Powershell.SDK fails to run, when building as SingeFile",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23797",
+    "type": "workaround",
+    "summary": "For the PowerShell.SDK SingleFile failure, switch to a preview release of the Microsoft.PowerShell.SDK NuGet package (per #13540); the fix had not yet reached a stable release",
+    "detail": "A .NET app using PowerShell.SDK fails at first execution when published as a single file (Value cannot be null, Parameter 'path1', in PSSnapInReader). The issue persisted in current stable versions at the time, but as described in #13540, switching to a preview release of the NuGet package solved the problem for the commenter. No root cause was established in this thread and no maintainer commented.",
+    "status": "workaround_available",
+    "confidence": "low",
+    "confidence_reason": "Second-hand report (via #13540) from a single community commenter (NONE association); no maintainer input.",
+    "sources": [
+      {
+        "author": "RobinGFT",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23797#issuecomment-2720275773"
+      }
+    ],
+    "labels": [
+      "In-PR"
+    ],
+    "closed_at": "2024-08-19T23:13:52Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23807-1",
+    "issue_number": 23807,
+    "issue_title": "using `Get-AppxPackage` when `SYSTEMDRIVE` env var is not set creates a (literal) `%SystemDrive%/…` directory",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23807",
+    "type": "answer",
+    "summary": "PowerShell itself has no dependency on $env:SYSTEMDRIVE; the literal `%SystemDrive%` directory is created by the Windows inbox AppX module, so report it via Windows Feedback",
+    "detail": "When SYSTEMDRIVE is unset, Get-AppxPackage creates a literal '%SystemDrive%/...' directory tree in the current directory. PowerShell itself has no dependency on $env:SYSTEMDRIVE for cmdlets in general; this is internal to the AppX module, which is part of Windows and not serviced as part of PowerShell, so it must be reported via the Windows Feedback tool.",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "SteveL-MSFT (MEMBER maintainer) confirmed the behavior is internal to the Windows AppX module.",
+    "sources": [
+      {
+        "author": "SteveL-MSFT",
+        "author_association": "MEMBER",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23807#issuecomment-2121343286"
+      }
+    ],
+    "labels": [
+      "Resolution-External"
+    ],
+    "closed_at": "2024-05-23T19:08:51Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23814-1",
+    "issue_number": 23814,
+    "issue_title": "Get-Help shows incorrect spacing and unwanted prefixes for first line of .EXAMPLE text",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23814",
+    "type": "root_cause",
+    "summary": "In comment-based help, only the first line after .EXAMPLE is treated as the example command and prefixed with `PS > ` by default; whitespace after a self-supplied `>` is trimmed (a bug the Interactive working group confirmed)",
+    "detail": "How Get-Help renders .EXAMPLE sections: the first line only is assumed to be the example command and is prefixed with 'PS > ' by default, even if it is a comment; if you supply your own prefix, PowerShell keeps it but trims the whitespace after '>', which mklement0 calls a bug; anything after the first line is retained as-is. The Interactive working group reviewed the issue and agreed there is a bug in comment-based help causing the space. (Built-in cmdlets use external MAML help files, which is why their examples look different.)",
+    "status": "known_limitation",
+    "confidence": "high",
+    "confidence_reason": "theJasonHelmick (COLLABORATOR maintainer) confirmed the Interactive working group agrees the space-trimming is a bug; mklement0 documented the mechanism.",
+    "sources": [
+      {
+        "author": "mklement0",
+        "author_association": "CONTRIBUTOR",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23814#issuecomment-2119018970"
+      },
+      {
+        "author": "theJasonHelmick",
+        "author_association": "COLLABORATOR",
+        "is_maintainer": true,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23814#issuecomment-2138202286"
+      }
+    ],
+    "labels": [
+      "Up-for-Grabs",
+      "WG-Interactive-HelpSystem",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2024-12-24T05:18:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23814-2",
+    "issue_number": 23814,
+    "issue_title": "Get-Help shows incorrect spacing and unwanted prefixes for first line of .EXAMPLE text",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23814",
+    "type": "workaround",
+    "summary": "Use `[char] 0x2800` (braille blank) in place of a space after `PS>` so it survives trimming and renders like a space",
+    "detail": "As a workaround for the whitespace-trimming bug, embed a literal [char] 0x2800 (braille blank) instead of a regular space after the '>' in the example prefix: it renders like a space in terminals but is not trimmed by PowerShell. The reporter confirmed it works with the special character (without it, spaces are removed). The reporter noted he is not keen on embedding special characters and that the alternative is to leave out the prefix on the first line and rely on Get-Help adding it.",
+    "status": "workaround_available",
+    "confidence": "high",
+    "confidence_reason": "Reporter confirmed the 0x2800 workaround works (with the special character); mklement0 corroborated it in his summary.",
+    "sources": [
+      {
+        "author": "237dmitry",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23814#issuecomment-2118878133"
+      },
+      {
+        "author": "daverayment",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23814#issuecomment-2119275214"
+      }
+    ],
+    "labels": [
+      "Up-for-Grabs",
+      "WG-Interactive-HelpSystem",
+      "Resolution-No Activity"
+    ],
+    "closed_at": "2024-12-24T05:18:49Z",
+    "timeline_fully_covered": true
+  },
+  {
+    "record_id": "PS-23824-1",
+    "issue_number": 23824,
+    "issue_title": "Change JsonConvert.DefaultSettings cause ExchangeOnlineModule to fail",
+    "issue_url": "https://github.com/PowerShell/PowerShell/issues/23824",
+    "type": "root_cause",
+    "summary": "Changing JsonConvert.DefaultSettings in the shared PowerShell runtime breaks modules such as ExchangeOnlineManagement that assume the default JSON settings",
+    "detail": "PowerShell is a shared environment: all loaded modules share the same .NET runtime and its static variables. Changing Newtonsoft.Json.JsonConvert.DefaultSettings (e.g. to a CamelCasePropertyNamesContractResolver) therefore affects other modules that assume default or compatible settings - in this case Exchange Online cmdlets (Get-Mailbox, etc.) failed server-side after Connect-ExchangeOnline succeeded. Suggested alternatives: load separate copies in different AssemblyLoadContexts, or use child processes or jobs to isolate the settings. The reporter only said he would look into this; he did not confirm a solution.",
+    "status": "known_limitation",
+    "confidence": "medium",
+    "confidence_reason": "Community explanation only (NONE association); the reporter only said he would look into it.",
+    "sources": [
+      {
+        "author": "rhubarb-geek-nz",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23824#issuecomment-2121913601"
+      },
+      {
+        "author": "Safirion",
+        "author_association": "NONE",
+        "is_maintainer": false,
+        "url": "https://github.com/PowerShell/PowerShell/issues/23824#issuecomment-2121924614"
+      }
+    ],
+    "labels": [],
+    "closed_at": "2024-05-21T07:18:12Z",
+    "timeline_fully_covered": true
+  }
+]

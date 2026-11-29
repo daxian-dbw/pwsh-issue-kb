@@ -1,0 +1,2740 @@
+[
+ {
+  "closed_at": "2026-09-17T05:20:49Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround demonstrated by mklement0 and dkaszews (both CONTRIBUTOR), who each showed the approach working in-thread.",
+  "detail": "Reporter mklement0 noted there is no workaround in terms of native globbing itself, but `(Get-Item 'a *').Name` works for the reported case. dkaszews confirmed the same pattern more generally: `vim *.txt` opens a literal file named '*.txt' in PowerShell, while `vim (Get-ChildItem *.txt)` opens all matching files. The same wrapping applies on Windows for Unix-ported utilities that expect the shell to expand globs. The underlying bug (backtick-escaped spaces not expanded) was still reproduced in 7.4.2, 7.4.6 and 7.5.1, so this remains a workaround rather than a fix.",
+  "issue_number": 10683,
+  "issue_title": "Native globbing: Automatic globbing for native commands doesn't work with backtick-escaped spaces",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10683",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-10683-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10683#issuecomment-539009344"
+   },
+   {
+    "author": "dkaszews",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10683#issuecomment-1238591891"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "When native globbing fails to expand a wildcard pattern for a native command, expand the pattern explicitly with Get-ChildItem (or Get-Item) and pass the results, e.g. `vim (Get-ChildItem *.txt)`.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2026-09-17T05:20:49Z",
+  "confidence": "high",
+  "confidence_reason": "Known limitation confirmed by dkaszews (CONTRIBUTOR), who reproduced it on 7.4.2-7.5.1, with maintainer iSazonov explaining the mechanism.",
+  "detail": "The reported repro is `/bin/echo a` *` against a file named 'a b.txt': the pattern is echoed literally instead of expanding to 'a b.txt'. dkaszews confirmed the limitation also affects `~`: `vim ~/.gitconfig` opens a literal './~/.gitconfig' path, while `vim $HOME/.gitconfig` works, and tab-completion expands $HOME but not `~`. Maintainer iSazonov noted the resolving is executed by the same LocalGlobbing code as issue #10675, so the cases are technically related rather than duplicates. Repros were still reported on 7.4.2, 7.4.6 and 7.5.1, and the issue was closed for no activity without a fix in the thread.",
+  "issue_number": 10683,
+  "issue_title": "Native globbing: Automatic globbing for native commands doesn't work with backtick-escaped spaces",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10683",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-10683-2",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10683#issuecomment-539328759"
+   },
+   {
+    "author": "dkaszews",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10683#issuecomment-1829935714"
+   },
+   {
+    "author": "dkaszews",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10683#issuecomment-2907654425"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Native (automatic) globbing does not expand wildcard patterns containing backtick-escaped spaces, e.g. `/bin/echo a` *` is passed through unexpanded on Linux, and `~` is likewise not expanded as an alias for $HOME in native-command arguments.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2026-05-01T20:51:56Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer TravisEz13 (MEMBER) documented and repeatedly restated the workarounds, and multiple users confirmed the xattr command works.",
+  "detail": "Maintainer TravisEz13 documented both workarounds in the issue body and in comments: Control-click the package in Finder and choose Open (though some users reported this did not surface a bypass option on Catalina), or run `sudo xattr -rd com.apple.quarantine <path to package>` before installing. From 7 RC.1 onward `Unblock-File` can do the same. He also recommended installing via the Homebrew formulas at PowerShell/Homebrew-Tap. Users confirmed the xattr command works, e.g. for powershell-7.1.3-osx-x64.pkg on macOS 10.15.7 and powershell-7.2.13-osx-arm64.pkg. Caveat from later comments: the Homebrew tap was reported unmaintained after v7.5.2 and the Homebrew Cask was deprecated for `fails_gatekeeper_check`, so the xattr/Unblock-File route is the more durable workaround in the thread.",
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10874",
+  "labels": [
+   "Issue-Question",
+   "WG-Maintainers-Build",
+   "In-PR",
+   "WG-NeedsReview"
+  ],
+  "record_id": "PS-10874-1",
+  "sources": [
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-595924524"
+   },
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-856259354"
+   },
+   {
+    "author": "wsmelton",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-1682611708"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "If macOS Gatekeeper blocks the PowerShell .pkg (\"can't be opened because Apple cannot check it for malicious software\"), remove the quarantine attribute with `sudo xattr -rd com.apple.quarantine <path to package>`, or, on PowerShell 7 RC.1 or newer, use `Unblock-File`; alternatively install via the PowerShell Homebrew tap.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2026-05-01T20:51:56Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer TravisEz13 (MEMBER) stated the cause and posted the verbatim notarization errors.",
+  "detail": "Maintainer TravisEz13 reported that the build team was working on adding the extra layer of signing/notarization, and that the .NET-side fix did not work: notarization of a 7.1.0 build failed with errors stating \"The executable does not have the hardened runtime enabled\" for both `pwsh` and `createdump`. The issue body likewise lists the required change as opting in to runtime hardening (CSFlags 65536 in Info.plist, entitlements file, codesign with entitlements). TravisEz13 later (2020-07-14) said the build team was unlikely to get to it and raised removing the pkg in favour of the formula, showing the root cause was known but unfixed at that point.",
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10874",
+  "labels": [
+   "Issue-Question",
+   "WG-Maintainers-Build",
+   "In-PR",
+   "WG-NeedsReview"
+  ],
+  "record_id": "PS-10874-2",
+  "sources": [
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-673565298"
+   },
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-593693711"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The macOS .pkg is blocked by Gatekeeper because it is not notarized: the bundled executables do not have the hardened runtime enabled, so Apple notarization fails.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2026-05-01T20:51:56Z",
+  "confidence": "high",
+  "confidence_reason": "Multiple independent users reported the same block across versions through 7.5.0 and the maintainer's root-cause comments corroborate that notarization was never completed in the thread, but the 7.5.0 status itself rests on community reports. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the +1-endorsed comment (6 +1) confirms the record's key claim that the Gatekeeper block persisted on 7.5.0, with specifics.",
+  "detail": "Users reported the block persisting on 7.2.13 (2023-08), 7.3.8 on macOS Ventura 13.6 (2023-10) and 7.5.0 (2025-02). kwtobin noted that with the latest macOS version the right-click option had been removed and users must go to System Settings > Privacy & Security to approve the installation manually after first trying to open it, and that many organizations were moving toward blocking unsigned applications entirely. xtqqczze added that the Homebrew Cask had been deprecated because of `fails_gatekeeper_check` and would be disabled on 2026-09-01. No fix or notarization completion is recorded in the thread.",
+  "issue_number": 10874,
+  "issue_title": "macOS package sometimes is blocked on macOS",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10874",
+  "labels": [
+   "Issue-Question",
+   "WG-Maintainers-Build",
+   "In-PR",
+   "WG-NeedsReview"
+  ],
+  "record_id": "PS-10874-3",
+  "sources": [
+   {
+    "author": "wsmelton",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-1682611708"
+   },
+   {
+    "author": "kwtobin",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-2640291963"
+   },
+   {
+    "author": "xtqqczze",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10874#issuecomment-3294507079"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "As of PowerShell 7.5.0 (reported February 2025), the macOS .pkg was still blocked by Gatekeeper more than five years after the issue was opened, and newer macOS versions removed even the right-click bypass, requiring approval in System Settings > Privacy & Security.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2026-06-03T19:16:31Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainers daxian-dbw, SteveL-MSFT and TravisEz13 (all MEMBER) identified the mechanism and TravisEz13 verified it by profiling; the reporter's measurements confirm the PSReadLine load timing.",
+  "detail": "Maintainer daxian-dbw identified that the CRL request is triggered by loading the PSReadLine module: PSReadLine.psm1 contains a signature block whose content is scanned by the AMSI API, and maintainer SteveL-MSFT confirmed pwsh calls into the AMSI API to validate scripts. Reporter JasonFossen measured `Measure-Command { Import-Module Microsoft.PowerShell.Management }` at ~9.95 ms versus `Measure-Command { Import-Module PSReadLine }` at ~9.52 s with DNS recursion enabled (83.1 ms with recursion disabled). Maintainer TravisEz13 profiled the issue and verified it is a security check of code PowerShell is actually running. The delay does not occur in SSH server mode (`pwsh -sshs`) because PSReadLine is not loaded there, nor on Ubuntu 18.04, where Authenticode certificate checking does not apply. Removing the signature block from PSReadLine.psm1 did not help (still ~9.39 s), pointing at the Authenticode signature on Microsoft.PowerShell.PSReadLine2.dll rather than the .psm1 block alone.",
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10983",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine-Performance",
+   "Resolution-Answered"
+  ],
+  "record_id": "PS-10983-1",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-552023412"
+   },
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-551907901"
+   },
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-553609273"
+   },
+   {
+    "author": "JasonFossen",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-552145223"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The 6-10 second startup delay on an air-gapped Windows machine is caused by a certificate revocation list (CRL) / Authenticode signature check triggered when PSReadLine loads, not by telemetry or the update check: the check queries ctldl.windowsupdate.com and blocks until DNS resolution fails or times out.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2026-06-03T19:16:31Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainers SteveL-MSFT and daxian-dbw (MEMBER) both stated the update check runs on a background thread, and the reporter verified the opt-out had no effect.",
+  "detail": "Maintainer SteveL-MSFT first explained the startup network calls were the update notification described in PowerShell-RFC #162, and maintainer daxian-dbw clarified that in preview.5 the code used POWERSHELL_UPDATECHECK_OPTOUT=1 (not POWERSHELL_UPDATECHECK=Off) to disable it, and that the GitHub query happens on a background thread and should not affect startup time. The reporter confirmed setting POWERSHELL_UPDATECHECK_OPTOUT=1 (verified present in the environment) made no difference, and daxian-dbw concluded the update notification was likely not the cause. SteveL-MSFT also noted the first cold start spends time building the module analysis cache, which is a separate, one-time cost. The DNS names observed (ctldl.windowsupdate.com, checkappexec.microsoft.com, az764295.vo.msecnd.net) are Windows certificate/SmartScreen/anti-malware lookups, not PowerShell telemetry.",
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10983",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine-Performance",
+   "Resolution-Answered"
+  ],
+  "record_id": "PS-10983-2",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-549462369"
+   },
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-551225821"
+   },
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-551935412"
+   }
+  ],
+  "status": "resolved",
+  "summary": "The slow startup is not caused by the update notification or telemetry: the update check runs on a background thread, and setting POWERSHELL_UPDATECHECK_OPTOUT=1 (preview.5) does not remove the delay.",
+  "timeline_fully_covered": true,
+  "type": "answer"
+ },
+ {
+  "closed_at": "2026-06-03T19:16:31Z",
+  "confidence": "high",
+  "confidence_reason": "The workaround comes from a single community user and was praised (not independently verified) by maintainer TravisEz13; the later documentation PR is cited as the closure reason. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the workaround author (eizedev) self-reported it solved the case on their disconnected systems and the comment carries 17 +1; the user had earlier kept this record medium, but approved the upgrade on 2026-11-27 after seeing the +17 endorsement.",
+  "detail": "Community user eizedev reported that Import-Module PSReadLine took ~15 seconds on internet-less servers and that setting both DWORD values to 1000 reduced the CRL retrieval timeout to 1 second, speeding up PowerShell startup; the same settings can be applied via Group Policy under Local Computer Policy > Computer Configuration > Windows Settings > Security Settings > Public Key Policies. Maintainer TravisEz13 called it a nice write-up of how to get performance for disconnected systems and suggested it belonged in the docs, and the issue was ultimately closed as Resolution-Answered after sdwheeler added documentation in MicrosoftDocs/PowerShell-Docs#12557. Caveat from eizedev, retained here: only enable these settings on machines without internet access or CRL access, and keep root certificates and CRLs up to date by other means.",
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10983",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine-Performance",
+   "Resolution-Answered"
+  ],
+  "record_id": "PS-10983-3",
+  "sources": [
+   {
+    "author": "eizedev",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-779819256"
+   },
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-780142106"
+   },
+   {
+    "author": "sdwheeler",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-3604172362"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "On disconnected/air-gapped Windows systems, reduce the CRL-check wait by setting the ChainUrlRetrievalTimeoutMilliseconds and ChainRevAccumulativeUrlRetrievalTimeoutMilliseconds registry values to 1000 ms under HKLM:\\SOFTWARE\\Policies\\Microsoft\\SystemCertificates\\ChainEngine\\Config.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2026-06-03T19:16:31Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer rkeithhill designed the diagnostic and the reporter confirmed the discriminating measurements; maintainer daxian-dbw corroborated the mechanism.",
+  "detail": "Maintainer rkeithhill (COLLABORATOR) proposed this isolation test and noted `pwsh -nop -noni` avoids loading PSReadLine, so a clean start there implicates PSReadLine loading. The reporter confirmed: no startup delay with `pwsh -noprofile -noninteractive`, Management import ~9.95 ms, PSReadLine import ~9.52 s with DNS recursion enabled versus ~83.1 ms with recursion disabled. Maintainer daxian-dbw later added the explanation that pure-hashtable .psd1 files (Management and Utility modules) skip the security check via the IsSafeValueVisitor optimization, which is why those modules load fast while PSReadLine does not.",
+  "issue_number": 10983,
+  "issue_title": "PowerShell 7 preview 5 takes way too long to launch, far too slow",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10983",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine-Performance",
+   "Resolution-Answered"
+  ],
+  "record_id": "PS-10983-4",
+  "sources": [
+   {
+    "author": "rkeithhill",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-552129441"
+   },
+   {
+    "author": "JasonFossen",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-552145223"
+   },
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10983#issuecomment-552667564"
+   }
+  ],
+  "status": "resolved",
+  "summary": "To isolate a slow PowerShell startup, start with `pwsh -noprofile -noninteractive` and compare `Measure-Command { Import-Module Microsoft.PowerShell.Management }` against `Measure-Command { Import-Module PSReadLine }`; a multi-second PSReadLine import with a fast Management import points at the Authenticode/CRL check on PSReadLine.",
+  "timeline_fully_covered": true,
+  "type": "troubleshooting"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:31Z",
+  "confidence": "high",
+  "confidence_reason": "Root cause explained by SeeminglyScience (CONTRIBUTOR) with the ECMA/CIL mechanism.",
+  "detail": "SeeminglyScience (top working-group voice) explained that C# behaves the same way and that the behaviour is defined by the ECMA spec: the `not` CIL opcode is defined for operands valid in 'Integer Operations', which only accepts int, long and IntPtr (ECMA-335 III.1.5, Table III.5). Maintainer vexx32 (COLLABORATOR) agreed the operator should preserve the input data type for integer types, while noting uncertainty about double/float/decimal and [bigint]. SeeminglyScience added the related cause: there is no easy unchecked explicit conversion in PowerShell as in C# — PowerShell uses IConvertible methods, whereas C# uses the `conv.u1` CIL instruction that reinterprets the bits, so `(byte)(~(byte)0xff)` returns 0 in C# while `[byte](-bnot ([byte]0xff))` throws because the value -256 is not valid for a byte.",
+  "issue_number": 11018,
+  "issue_title": "-bnot operator returns signed datatype when unsigned datatype is supplied.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11018",
+  "labels": [
+   "Issue-Question",
+   "WG-Language",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11018-1",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11018#issuecomment-551785540"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11018#issuecomment-551815557"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11018#issuecomment-551348788"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "-bnot on an unsigned type such as [byte] returns a signed int (-256 for [byte]0xFF) because the underlying `not` CIL opcode only accepts int, long and IntPtr operands, matching C# behaviour, and PowerShell promotes the operand accordingly.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:31Z",
+  "confidence": "high",
+  "confidence_reason": "Known limitation confirmed by maintainer vexx32, with the reporter reproducing it on 7.3.9.",
+  "detail": "Repro: `$operand = [byte]0xFF; $result = -bnot $operand` gives -256, and `[byte]$result` errors because the signed value is out of range. Maintainer vexx32 agreed this should preserve the input data type and floated a fix (check the input type and cast back inside the -bnot operator) plus a possible `$value -to [byte]` forceful-conversion operator, but SeeminglyScience noted such a change would be a breaking change and unexpected for C# users. The reporter confirmed in 2023-11-16 that it was still a problem on 7.3.9, and the issue was closed for no activity with no fix recorded in the thread.",
+  "issue_number": 11018,
+  "issue_title": "-bnot operator returns signed datatype when unsigned datatype is supplied.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11018",
+  "labels": [
+   "Issue-Question",
+   "WG-Language",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11018-2",
+  "sources": [
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11018#issuecomment-551348788"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11018#issuecomment-551828885"
+   },
+   {
+    "author": "BronsonMagnan",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11018#issuecomment-1813933704"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "-bnot does not preserve unsigned integer types: `-bnot ([byte]0xFF)` yields -256 (a signed int) instead of 0x00, and casting the result back to [byte] throws; the behaviour was still present in PowerShell 7.3.9.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:30Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround demonstrated by PaulHigin (CONTRIBUTOR) with a working example.",
+  "detail": "PaulHigin explained that on Windows the failure can be mitigated by creating the PSDrive as persistent, but that is not supported on non-Windows platforms, and that the workaround is to create the drive manually in the parallel script block. He confirmed: \"ForEach-Object -Parallel now works with a PSDrive, but only if you make it persistent\", e.g. `New-PSDrive -Name Z -PSProvider FileSystem -Root \\\\scratch\\temp -Persist` followed by `PS Z:\\> dir -r *.txt | foreach -Parallel { $_.Name }`. Maintainer vexx32 suggested the narrower fix of checking that the drive used for the current directory is available in the new session and creating it if missing. Note the -Persist route does not help non-filesystem providers: a user reported it fails for the CMSite provider because \"When you use the Persist parameter, the root must be a file system location on a remote computer.\"",
+  "issue_number": 11033,
+  "issue_title": "ForEach-Object -Parallel fails when current location is a custom PSDrive",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11033",
+  "labels": [
+   "WG-Engine",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11033-1",
+  "sources": [
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11033#issuecomment-552507458"
+   },
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11033#issuecomment-561726808"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11033#issuecomment-552519897"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "If ForEach-Object -Parallel fails with DriveNotFoundException for a custom PSDrive, create the drive inside the parallel script block, or make the drive persistent with New-PSDrive -Persist (Windows file-system drives only).",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:30Z",
+  "confidence": "high",
+  "confidence_reason": "By-design decision stated by PaulHigin (CONTRIBUTOR).",
+  "detail": "PaulHigin stated the current by-design behaviour is to run each parallel script in new runspace sessions with default initialization, and wondered whether a `-UseExistingSessionState` parameter switch should initialize each parallel session from the current session (imported modules, function definitions, PSDrives, type definitions), noting variables would be a problem because of threading issues. He hesitated to transfer all drives by default since performance was already an issue. The reporter clarified the actual need was narrower: merely having the current location set to a custom PSDrive defined in the profile should not make ForEach-Object -Parallel fail. The reporter later (2023-11-16) said the issue does not reproduce in PowerShell 7.3.9, but no fix or PR is identified in the thread, so the by-design statement is recorded as the thread's design position rather than as a verified fix.",
+  "issue_number": 11033,
+  "issue_title": "ForEach-Object -Parallel fails when current location is a custom PSDrive",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11033",
+  "labels": [
+   "WG-Engine",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11033-2",
+  "sources": [
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11033#issuecomment-552536630"
+   },
+   {
+    "author": "janegilring",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11033#issuecomment-1813910995"
+   }
+  ],
+  "status": "by_design",
+  "summary": "By design, each ForEach-Object -Parallel script runs in a new runspace with default initialization, so it does not inherit the caller's PSDrives, imported modules, function definitions or type definitions; a -UseExistingSessionState switch to opt into inheriting session state was proposed but not implemented in the thread.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-02-11T17:18:19Z",
+  "confidence": "low",
+  "confidence_reason": "Single community user report with no maintainer confirmation, and a later community user reported the same steps did not resolve a similar 7.3.6 failure.",
+  "detail": "tomasruprich diagnosed the failure: the PowerShell install ships symlinks /opt/microsoft/powershell/6/libcrypto.so.1.0.0 -> /lib64/libcrypto.so.10 and libssl.so.1.0.0 -> /lib64/libssl.so.10, but those targets did not exist on the CentOS 8 Docker image, producing the WSMan error \"This parameter set requires WSMan, and no supported WSMan client library was found.\" After installing epel-release and compat-openssl10, /lib64/libcrypto.so.10 and /lib64/libssl.so.10 existed (pointing at libcrypto.so.1.0.2o / libssl.so.1.0.2o) and the reporter stated the problem was solved. Caveat: a later user (opoplawski, 2023-08-01) reported a similar failure on PowerShell 7.3.6 where installing compat-openssl10 plus a manual symlink to libcrypto.so.1.0.2o still left New-PSSession failing with MI_RESULT_FAILED, so this workaround is not confirmed to cover all versions or variants. No maintainer commented in the thread.",
+  "issue_number": 11147,
+  "issue_title": "installing CentOS 8 rpm in Docker had links to SSL library which caused PowerShell to exit with New-PSSession",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11147",
+  "labels": [
+   "Issue-Question",
+   "OS-Linux",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11147-1",
+  "sources": [
+   {
+    "author": "tomasruprich",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11147#issuecomment-590837341"
+   },
+   {
+    "author": "opoplawski",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11147#issuecomment-1661032539"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "On CentOS 8, if New-PSSession fails with \"no supported WSMan client library was found\" because the bundled libcrypto.so.1.0.0 / libssl.so.1.0.0 symlinks point at missing /lib64/libcrypto.so.10 and /lib64/libssl.so.10, install the compat-openssl10 package (`sudo yum install -y epel-release`, then `sudo yum install -y compat-openssl10`).",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2026-03-31T06:19:20Z",
+  "confidence": "high",
+  "confidence_reason": "Known limitation confirmed by maintainer iSazonov, who reproduced it with a simpler repro.",
+  "detail": "Repro from the issue (confirmed with a simpler repro by maintainer iSazonov): a function with [CmdletBinding(DefaultParameterSetName='BYID')] and [Parameter(ParameterSetName='ById', position=0)] [int] $Id plus a second parameter in 'BYID' behaves differently from the same function with the second parameter in an unrelated set 'qqq', showing the case variants are treated as distinct sets. Expected behaviour (per reporter mklement0) is that both spellings select the same set, prompting for the mandatory $Id and failing under -noninteractive; actual behaviour is that the mismatched-case call succeeds silently ($? is $true). LaurentDardenne noted a PSScriptAnalyzer rule for this has been pending since 2015 and the bug was previously reported on MS Connect. The issue was closed for no activity (2026-03-31) with no fix recorded in the thread.",
+  "issue_number": 11183,
+  "issue_title": "Parameter set names are unexpectedly case-sensitive",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11183",
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11183-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11183#issuecomment-558528981"
+   },
+   {
+    "author": "LaurentDardenne",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11183#issuecomment-558769789"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Parameter set names are case-sensitive in practice: a DefaultParameterSetName of 'BYID' does not select a parameter set declared as 'ById', and instead silently creates a separate, empty 'BYID' parameter set, so a call with no arguments is quietly accepted instead of prompting for the mandatory parameter.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2025-09-30T19:56:55Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov accepted the startup-pipe explanation as the answer and PaulHigin (WG-Remoting) confirmed the Unix cleanup mechanism; the behavior was reproduced by multiple users.",
+  "detail": "SeeminglyScience traced the pipe to the static constructor for RemoteSessionNamedPipeServer (src/System.Management.Automation/engine/remoting/common/RemoteSessionNamedPipe.cs, CreateIPCNamedPipeServerSingleton), implemented with NamedPipeServerStream; it is created at startup whether or not Enter-PSHostProcess is used, so a listener exists for a later process to connect to. Maintainer iSazonov accepted this as the answer to the issue. PaulHigin (WG-Remoting) explained the mechanism: Windows cleans up all process resources including named pipes on exit, but Linux does not; Windows PowerShell used the CLR AppDomain unload event to dispose the server pipe, which is not implemented in .NET Core, so the fix used the ProcessExit event, which is not always reliable. Reporter nAnderYang reproduced it with 10 script runs leaving 10 zero-byte CoreFxPipe_PSHost.* files in /tmp (PowerShell 6.2.3 and 7.0.0-rc.2 on CentOS 7). Maintainer rjmholt stated the issue was fixed in PowerShell 7.1, and nAnderYang verified in 7.1.0 that a normal exit deletes the files, but a kill -9 (unusual exit) still leaves them; the issue was later re-opened because the fix did not work on all platforms. Note: the CLR also creates its own diagnostic pipe/socket files (clr-debug-pipe-*, dotnet-diagnostic-*-socket) in /tmp, which leak the same way on abrupt termination.",
+  "issue_number": 11599,
+  "issue_title": "running ps1 script create temp file in everytime",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11599",
+  "labels": [
+   "Issue-Bug",
+   "WG-Remoting",
+   "In-PR"
+  ],
+  "record_id": "PS-11599-1",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-575676507"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-575921758"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-575677962"
+   },
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-602720389"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The CoreFxPipe_PSHost.* files left in /tmp on Unix are the named pipe created at every pwsh startup for the remoting/debug listener (Enter-PSHostProcess), not per-script temp files; on Unix named pipes are files, and they are not cleaned up when the process exits abruptly because disposal relies on finalizers / the ProcessExit event, which is unreliable on non-Windows.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2025-09-30T19:56:55Z",
+  "confidence": "high",
+  "confidence_reason": "The opt-in decision was reported by PaulHigin from a committee discussion and the later opt-in-to-opt-out change was stated by maintainer daxian-dbw (MEMBER).",
+  "detail": "PaulHigin reported the committee discussion of 2022-07-13: making the listener opt-in was agreed as the best solution because the feature is for advanced debugging and rare enough that requiring a special session with named-pipe connections turned on is acceptable; before doing that, time should be spent investigating cleanup of orphaned pipe files on non-Windows (skepticism noted, since cleanup of other processes' files may need root). Earlier proposals included a -NoListener command-line switch and a cmdlet/API to stop the listener for hosted scenarios; daxian-dbw suggested configuring it via an InitialSessionState property, which PaulHigin rejected because the listener is per-process, not per-runspace. In 2025-09-19 daxian-dbw re-opened the issue stating the preference had changed from opt-in to opt-out, citing PR #17747 discussion and PaulHigin's 2022 investigation, and that there should be way(s) to opt out, e.g. an environment variable like .NET. No opt-out mechanism had been implemented by the time the issue closed (2025-09-30). Note: setting COMPlus_EnableDiagnostics=0 / DOTNET_EnableDiagnostics=0 was reported by one user to suppress the .NET diagnostic pipes, but the reporter re-tested in 7.3.3 and found the CoreFxPipe_PSHost.* file was still created, so those variables do not reliably suppress the PowerShell listener pipe.",
+  "issue_number": 11599,
+  "issue_title": "running ps1 script create temp file in everytime",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11599",
+  "labels": [
+   "Issue-Bug",
+   "WG-Remoting",
+   "In-PR"
+  ],
+  "record_id": "PS-11599-2",
+  "sources": [
+   {
+    "author": "PaulHigin",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-1183764936"
+   },
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-3313375383"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The PowerShell Committee first decided (July 2022) the named-pipe debug listener should be opt-in, since debugging is rare and the always-on listener leaks files on non-Windows; by September 2025 maintainer daxian-dbw reported the preference had changed from opt-in to opt-out, i.e. PowerShell should provide way(s) for a user to opt out of the NamedPipe IPC server, for example via an environment variable like .NET.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2025-09-30T19:56:55Z",
+  "confidence": "low",
+  "confidence_reason": "Community-only workaround reported by individual users; no maintainer confirmation or endorsement of a cleanup command.",
+  "detail": "K0nne, running pwsh 7.1.3 on RHEL 7 for 24/7 monitoring, used this cron job: /usr/bin/find /tmp -cmin +10 -regextype posix-egrep -regex '.*([a-f0-9-]{36}|CoreFxPipe_PSHost.*)' | xargs rm -rf. The reporter nAnderYang likewise recommended using crond to clean up the temp files after re-testing in 7.3.3. hifron pointed to systemd-tmpfiles (man tmpfiles.d / systemd-tmpfiles --cat-config) and libpam-tmpdir as the system-level cleanup mechanism. This is a community workaround only; no maintainer endorsed a particular cleanup command, and care is needed not to delete live pipes or other applications' /tmp files.",
+  "issue_number": 11599,
+  "issue_title": "running ps1 script create temp file in everytime",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11599",
+  "labels": [
+   "Issue-Bug",
+   "WG-Remoting",
+   "In-PR"
+  ],
+  "record_id": "PS-11599-3",
+  "sources": [
+   {
+    "author": "K0nne",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-879800705"
+   },
+   {
+    "author": "nAnderYang",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11599#issuecomment-1480764854"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Until the listener can be disabled, orphaned CoreFxPipe_PSHost.* files in /tmp can be cleaned up periodically with a cron job (find + rm) or with systemd-tmpfiles, since PowerShell itself cannot reliably remove them after an abrupt exit.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2025-06-03T22:17:20Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer SteveL-MSFT proposed the module route and the Engine WG outcome was reported by SeeminglyScience, the top WG voice; the issue carries the Resolution-Declined label.",
+  "detail": "The request was for syntax such as [DataTable]('Text','Number'), [DataTable]@{Text=[String]; Number=[Int]} and $Table.AddRow(@('A',1)) / $Table.AddRow(@{Text='A'; Number=1}), motivated by [PSCustomObject] lists consuming several times the memory of a [DataTable]. Maintainer SteveL-MSFT (MEMBER) responded in 2022 that it could be packaged as a module and published to the PowerShell Gallery, suggesting New-DataTable and ConvertTo-DataTable cmdlets. In 2025-06-02 SeeminglyScience reported the Engine WG discussion: the WG did not feel this meets the bar for impact and suggested implementing it as a module. The issue was then closed as Resolution-Declined (2025-06-03). Maintainer iSazonov had also pointed to the TypedTableBase<T> class as a related existing .NET type.",
+  "issue_number": 11987,
+  "issue_title": "Extend [DataTable] with easy constructor and AddRow method",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11987",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Engine",
+   "Resolution-Declined"
+  ],
+  "record_id": "PS-11987-1",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11987#issuecomment-1295884876"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11987#issuecomment-2932054599"
+   }
+  ],
+  "status": "not_planned",
+  "summary": "The PowerShell team declined to add a PowerShell-friendly [DataTable] constructor and AddRow method to the language; the Engine WG judged it does not meet the bar for impact and suggested implementing it as a module instead (e.g. New-DataTable / ConvertTo-DataTable cmdlets published to the PowerShell Gallery).",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-01-15T09:53:58Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer vexx32 (COLLABORATOR) stated the intended Test-* behavior explicitly; mklement0 corroborated that erroring at all is the real problem.",
+  "detail": "The reporter complained that on failed validation Test-Json emits the error before the result, so handling the error prevents reaching the result, and asked that the result be returned first. Maintainer vexx32 (COLLABORATOR) replied that the general usage of Test-* cmdlets is that they do not error, citing Test-Path, which essentially never errors except on completely invalid input such as $null failing parameter validation; the only current exception is Test-Connection, because of ping-like utility behavior and the Windows PowerShell behavior of Test-Connection / Test-NetConnection. He suggested that if a -Details switch existed it could return a thorough validation report, but by default Test-Json should just give true or false. mklement0 agreed this was the real problem. Maintainer iSazonov pointed to issue #11934 as the place to discuss and address it. The issue was closed for no activity (2024-01-15) without a fix, and a 2026 comment reports it still exists in PowerShell 7.6.3.",
+  "issue_number": 11999,
+  "issue_title": "Test-Json returns Error before result",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11999",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11999-1",
+  "sources": [
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11999#issuecomment-594634440"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11999#issuecomment-594639017"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Maintainer vexx32 stated the intended design for Test-* cmdlets is that they do not error at all: Test-Json should simply return $false on invalid JSON, since an error implies $false and there is no need for the error; the real problem is that errors are emitted by default in the first place.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-01-15T09:53:58Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround explained by mklement0 (CONTRIBUTOR) with exact commands and the -ErrorAction mechanism.",
+  "detail": "Community expert mklement0 explained that Test-Json returns non-terminating errors, so execution is not aborted and the result is still obtainable: $result = Test-Json '][' -ErrorAction Ignore ignores errors and captures only the result; $result = Test-Json '][' -ErrorAction SilentlyContinue -ErrorVariable err silences the messages but captures them in $err. He also noted that if you choose to abort execution you do not need the result, because $false is implied. This workaround does not change the default erroring behavior; it only lets callers handle it.",
+  "issue_number": 11999,
+  "issue_title": "Test-Json returns Error before result",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/11999",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-11999-2",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/11999#issuecomment-594584626"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "You can still capture Test-Json's Boolean result despite its non-terminating errors by using -ErrorAction Ignore to discard errors, or -ErrorAction SilentlyContinue -ErrorVariable err to silence the messages while capturing them in a variable.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2023-11-27T17:52:45Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov explicitly stated the header removal on redirect is by design (security) and linked the .NET runtime issue.",
+  "detail": "Invoke-RestMethod / Invoke-WebRequest -UseDefaultCredentials worked in Windows PowerShell 5.1 but returned 401 in PowerShell 7.0-7.4 for the reporter's internal API. Fiddler traces showed the flow: GET the API, 302 redirect to an SSO login host (login.contoso.com) that issues a 401 NTLM/Negotiate challenge, and the cmdlet never completes the challenge the way 5.1 did. Maintainer iSazonov (COLLABORATOR) identified the cause: it is by design (security) to remove the Authentication header on redirect, citing dotnet/runtime#26475. The reporter asked for an option not to remove headers on redirect, as requested in that .NET issue. Maintainer iSazonov suggested -PreserveAuthorizationOnRedirect, but the reporter tested it and reported no change; iSazonov then suggested redesigning the SSO to use more modern, secure methods, or implementing an SSO client with HttpClient that processes redirections as needed. Note the maintainer also verified -UseDefaultCredentials works against a plain Kerberos web server in all pwsh versions, so the failure is specific to the redirect/SSO flow, not to default credentials generally. An early proxy-autoconfiguration hypothesis was ruled out by the reporter: the failure persisted with -NoProxy in 7.0.3 and 7.1.0-preview.6.",
+  "issue_number": 12023,
+  "issue_title": "Web Cmdlets -UseDefaultCredentials do not work on 7.0",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12023",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12023-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12023#issuecomment-802149663"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12023#issuecomment-801660468"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12023#issuecomment-802500306"
+   }
+  ],
+  "status": "by_design",
+  "summary": "The 401 failures with -UseDefaultCredentials in the reporter's SSO flow are by design (security): .NET removes the Authentication header when following a redirect, so credentials are not forwarded to the redirect target, and PowerShell inherits that behavior from HttpClient.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2023-11-27T17:52:45Z",
+  "confidence": "medium",
+  "confidence_reason": "Two independent community users (CarloToso proposed, michael-o confirmed success on 7.4.0), but no maintainer confirmed this workaround.",
+  "detail": "CarloToso suggested testing: $handler = [System.Net.Http.HttpClientHandler]::new(); $handler.UseDefaultCredentials = $true; $client = [System.Net.Http.HttpClient]::new($handler); $client.GetAsync('YOUR URI HERE').GetAwaiter().GetResult(). michael-o confirmed in 2023-11-20 that this works for him — $client.PutAsync($uri, $content).GetAwaiter().GetResult() returned StatusCode Created with an Authorization: Negotiate header — while the original cmdlet report still held true for him on PowerShell 7.4.0. Svirusx had earlier reported a partial workaround of shelling out to powershell.exe (Windows PowerShell 5.1) for Invoke-WebRequest -UseDefaultCredentials, but noted it is very limited because the session cannot be brought back into PowerShell 7.",
+  "issue_number": 12023,
+  "issue_title": "Web Cmdlets -UseDefaultCredentials do not work on 7.0",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12023",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12023-2",
+  "sources": [
+   {
+    "author": "CarloToso",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12023#issuecomment-1452457223"
+   },
+   {
+    "author": "michael-o",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12023#issuecomment-1819340693"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Where Invoke-RestMethod / Invoke-WebRequest -UseDefaultCredentials fails with 401, using System.Net.Http.HttpClient directly with an HttpClientHandler whose UseDefaultCredentials is $true can succeed, because it bypasses the web cmdlets' redirect/auth handling.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:29Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer vexx32 reproduced the behavior on macOS and assessed that a rewrite is needed for non-Windows support.",
+  "detail": "Repro (PowerShell 7.0.0 on Linux, also macOS Catalina): set $DebugPreference/$WarningPreference/$InformationPreference to Continue, then loop 1..100 calling Write-Progress -Activity 'Test' -Status \"$element of 100\" -PercentComplete $element followed by Write-Debug $element; only the console output is visible, the progress bar is not. Maintainer vexx32 (COLLABORATOR) reproduced it on macOS 10.15 / Darwin 19.3.0 with 7.0.0 and noted Write-Progress behaves quite differently on Unix and probably needs a rewrite to support non-Windows properly. mhamri (Ubuntu 18.04, 7.0) additionally observed the progress bar clearing up multiple lines, including lines that do not belong to it, with Write-Output and Write-Host output going missing. The issue was closed for no activity (2024-05-23) with no fix reported in the thread.",
+  "issue_number": 12113,
+  "issue_title": "Write-Debug and Write-Progress",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12113",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12113-1",
+  "sources": [
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12113#issuecomment-598242861"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Write-Progress behaves quite differently on Unix systems than on Windows: when a loop also writes debug/output (Write-Debug, Write-Host, Write-Output, etc.), the progress bar is not displayed, and it can clear lines that do not belong to it; maintainer vexx32 reproduced this on macOS and said it probably needs a rewrite to support anything other than Windows properly.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:29Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer TylerLeonhardt (MEMBER) stated the effort, the screen-buffer constraint, and the not-a-priority assessment directly.",
+  "detail": "iSazonov noted gui.cs supports a ProgressBar and suggested using it, pending MSFT approval to include gui.cs in the repo. Maintainer TylerLeonhardt (MEMBER) replied that moving to gui.cs for just progress bars would be a pretty substantial effort, because gui.cs operates on an alternate screen buffer, so both script output (Write-Debug) and the progress bar would have to be sent to that buffer; PowerShell today does not use a screen buffer (only a buffer for the progress bar on Windows). TylerLeonhardt later added he was not 100% sure about gui.cs tty output mode, but it could not render non-ASCII characters well and supported Windows Terminal quite poorly, it was fine for Out-ConsoleGridView (external, not GA) but not at the level PowerShell needs, and it was not a priority in the near future. No gui.cs-based progress rendering was adopted in this thread.",
+  "issue_number": 12113,
+  "issue_title": "Write-Debug and Write-Progress",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12113",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12113-2",
+  "sources": [
+   {
+    "author": "TylerLeonhardt",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12113#issuecomment-598544311"
+   },
+   {
+    "author": "TylerLeonhardt",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12113#issuecomment-598570271"
+   }
+  ],
+  "status": "not_planned",
+  "summary": "The maintainers considered rewriting the Unix progress-bar rendering on Terminal.Gui (gui.cs) but rejected it: it would be a substantial effort for just progress bars, gui.cs only writes into an alternate screen buffer, and it was not ready for prime time (poor non-ASCII rendering and Windows Terminal support), so it was not a near-term priority.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2023-12-17T12:37:24Z",
+  "confidence": "high",
+  "confidence_reason": "Root cause stated by reporter mklement0 (community expert) and behavior verified by maintainer TravisEz13 (MEMBER); the $PSHOME/PATH mechanism was corroborated by multiple users.",
+  "detail": "Repro (PowerShell 7.0.0, macOS 10.15.3): dotnet tool install powershell -g, then ~/.dotnet/tools/pwsh -noprofile -c 'pwsh -noprofile -c write-output hi' fails with \"ResourceUnavailable: Program 'pwsh' failed to run: Exec format error\". Maintainer TravisEz13 (MEMBER) verified the behavior on 7.0.0 / macOS 10.15.4. kkshinkai and ins0mniaque noted that #11141 puts $PSHOME at the front of $PATH, which makes the problem unsolvable by editing $Env:Path on macOS, and dlnash18 confirmed that knowing about #11141 explains why changing $PATH did not fix it for him. The issue was still reported on macOS 11.1, 12.2.1 (arm64) and 13.4 / PowerShell 7.3.4, and was linked by maintainer StevenBucher98 to the same bug reported in #18139. The reporter noted the problem mainly affects interactive use of the global-tool install; CI/automation use was considered less affected.",
+  "issue_number": 12205,
+  "issue_title": "PowerShell installed as a .NET global tool cannot invoke its own CLI on macOS",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12205",
+  "labels": [
+   "Issue-Bug",
+   "WG-Maintainers-Build",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12205-1",
+  "sources": [
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12205#issuecomment-610556485"
+   },
+   {
+    "author": "dlnash18",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12205#issuecomment-1272132264"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "When PowerShell is installed as a .NET global tool on macOS, $PSHOME contains an incompatible Linux pwsh binary, and because $PSHOME is prepended to $env:PATH (PR #11141), invoking pwsh by name from inside a session resolves to that Linux binary and fails with 'Exec format error'.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2023-12-17T12:37:24Z",
+  "confidence": "low",
+  "confidence_reason": "Community-only workarounds from individual users; no maintainer confirmation or endorsement.",
+  "detail": "ins0mniaque added to his profile: Set-Alias pwsh \"~/.dotnet/tools/pwsh\". dlnash18 used a filesystem workaround from $PSHOME: mv pwsh pwsh.elf; ln -s ../../../../../../../../../../../.dotnet/tools/pwsh pwsh, and reported running in that state since posting his bug (#18139) with no adverse effects noticed; lukket thanked him for the workaround in 2023. Neither workaround was confirmed by a maintainer, and the underlying bug (Linux binary shipped in $PSHOME on macOS) was still reported on PowerShell 7.3.4 / macOS 13.4.",
+  "issue_number": 12205,
+  "issue_title": "PowerShell installed as a .NET global tool cannot invoke its own CLI on macOS",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12205",
+  "labels": [
+   "Issue-Bug",
+   "WG-Maintainers-Build",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12205-2",
+  "sources": [
+   {
+    "author": "ins0mniaque",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12205#issuecomment-1066013215"
+   },
+   {
+    "author": "dlnash18",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12205#issuecomment-1272132264"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Work around the incompatible Linux pwsh binary in $PSHOME on macOS either by aliasing pwsh to the .NET global-tool binary in your profile (Set-Alias pwsh '~/.dotnet/tools/pwsh'), or by replacing the $PSHOME/pwsh file with a symlink to ~/.dotnet/tools/pwsh.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-06-22T13:47:07Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer SteveL-MSFT (MEMBER) explicitly agreed the -NoWinRmRestart switch / MSI arg was acceptable; the lack of implementation is shown by the up-for-grabs status and no-activity closure.",
+  "detail": "The request: an MSI argument to enable PS remoting at install time without restarting WinRM, instead flagging a reboot to be handled later (DSC PendingReboot philosophy, like /norestart), because upgrading PowerShell via DSC breaks the deployment when WinRM restarts. Maintainer SteveL-MSFT (MEMBER) said it seems OK to add a -NoWinRmRestart type switch to the Enable-PSRemoting cmdlet to skip the restart of WinRM and expose that as an MSI arg. Maintainer iSazonov asked the reporter to submit a PR, noting tests for Enable-PSRemoting did not exist and a manual check might suffice, and that the new parameter would be NoWinRmRestart. jberezanski later noted a complication: Enable-PSRemoting performs several actions, some of which restart the service (Enable-PSSessionConfiguration, Register-PSSessionConfiguration), and it was unclear whether subsequent actions depend on the service having been restarted, so restructuring might be needed. Maintainer kilasuit kept the issue up-for-grabs in December 2023, and it was closed for no activity on 2024-06-22 with no implementation reported. Note: iSazonov's earlier suggestion that Set-WSManQuickConfig might be usable instead was phrased as a guess ('I guess it is possible'), not a confirmed workaround, and is not recorded as one.",
+  "issue_number": 12225,
+  "issue_title": "Install PowerShell and ENABLE_PSREMOTING without service restart",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12225",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Maintainers-Build",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12225-1",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12225#issuecomment-606681735"
+   },
+   {
+    "author": "jberezanski",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12225#issuecomment-1596976250"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Maintainer SteveL-MSFT agreed it seems OK to add a -NoWinRmRestart type switch to Enable-PSRemoting to skip restarting WinRM and expose it as an MSI argument (e.g. ENABLE_PSREMOTING=1 with no WinRM restart), for DSC deployments where the installer restarting WinRM breaks the deployment; the feature was left up-for-grabs and was never implemented in this thread.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-11-18T17:03:40Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer vexx32 (COLLABORATOR) gave the New-PSDrive workaround directly.",
+  "detail": "When the current directory is a UNC path such as \\\\wsl$\\Ubuntu\\home\\stan\\projects, the default prompt displays the full provider-qualified path PS Microsoft.PowerShell.Core\\FileSystem::\\\\wsl$\\Ubuntu\\home\\stan\\projects\\personal\\yarntest>, which consumes most of the line in a non-maximized terminal. Maintainer vexx32 (COLLABORATOR) suggested using New-PSDrive to add a simpler address to the path: New-PSDrive -Provider FileSystem -Root \\\\wsl$\\Ubuntu\\ -Name WSL; Set-Location WSL:\\home. The underlying feature request (display UNC paths as plain paths by default) was not implemented in this thread; the reporter noted in 2020 that @thlac was working on a fix, but no fix outcome appears in the thread and the issue closed for no activity in 2024-11-18.",
+  "issue_number": 12544,
+  "issue_title": "[Feature Request] Better display of UNC paths",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12544",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-Console",
+   "In-PR",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12544-1",
+  "sources": [
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12544#issuecomment-622391674"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "To avoid the long provider-qualified prompt for a UNC working directory (PS Microsoft.PowerShell.Core\\FileSystem::\\\\wsl$\\Ubuntu\\...), map the UNC root to a PSDrive with New-PSDrive and Set-Location to that drive, e.g. New-PSDrive -Provider FileSystem -Root \\\\wsl$\\Ubuntu\\ -Name WSL, then Set-Location WSL:\\home.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-11-18T17:03:40Z",
+  "confidence": "medium",
+  "confidence_reason": "Proposed by SeeminglyScience, the top working-group voice in the corpus, but not confirmed by a maintainer.",
+  "detail": "SeeminglyScience (top WG voice) suggested adding this to the profile: function prompt { if ($null -eq $PWD.Drive -and $PWD.Provider.Name -eq 'FileSystem') { return \"PS $($PWD.ProviderPath)> \" } return \"PS $($PWD.Path)> \" }, and noted it might be worth adding as a default. $PWD.ProviderPath gives the plain UNC path (\\\\wsl$\\Ubuntu\\...) without the Microsoft.PowerShell.Core\\FileSystem:: prefix. This is a profile-level workaround, not a change to the default prompt, and it was not confirmed by a maintainer.",
+  "issue_number": 12544,
+  "issue_title": "[Feature Request] Better display of UNC paths",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12544",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-Console",
+   "In-PR",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12544-2",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12544#issuecomment-622394422"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "A custom prompt function in your profile can display a UNC working directory as a plain path: if $PWD.Drive is $null and the provider is FileSystem, return \"PS $($PWD.ProviderPath)> \", otherwise return \"PS $($PWD.Path)> \".",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-02-23T06:02:20Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer doctordns (COLLABORATOR) gave the move-and-Import-Module workaround and maintainer kilasuit confirmed the on-demand nature of auto-loading.",
+  "detail": "The request was for a per-module 'never auto-import' flag (e.g. a psd1 property or a user-side exclusion list), motivated by assembly-version conflicts — e.g. Az.Storage loading Azure.Storage assemblies incompatible with the user's own .NET 5 cmdlets, and Pester v4/v5 incompatibilities. Maintainer doctordns (COLLABORATOR) replied that if a module is to be loaded explicitly and not auto-loaded, just move it to a nonstandard location, then use Import-Module and specify the full path. Maintainer kilasuit (COLLABORATOR) corrected a premise in the thread: it is not true that every Az.* module is automatically loaded when pwsh starts; modules are auto-loaded only if you run a command that forces them to load (or a profile script loads them), so the reporter should check what is loading Az.Storage. No per-module opt-out feature was implemented in this thread; the issue closed for no activity (2024-02-23).",
+  "issue_number": 12545,
+  "issue_title": "Disable autoloading of specific modules",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12545",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Engine-Module",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12545-1",
+  "sources": [
+   {
+    "author": "doctordns",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12545#issuecomment-622947033"
+   },
+   {
+    "author": "kilasuit",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12545#issuecomment-1022298677"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "To prevent a specific module from being auto-loaded, move it to a non-standard location and load it explicitly with Import-Module specifying the full path; note that modules are not auto-loaded merely by starting pwsh — they load only when a command requires them or something (e.g. a profile script) loads them.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2023-12-07T01:58:49Z",
+  "confidence": "medium",
+  "confidence_reason": "Root-cause link to #15795 comes from mklement0, a high-weight community expert, but no maintainer confirmed it and his wording is tentative ('seems to be').",
+  "detail": "The reporter added a relative path such as `.\\myScript` to the user PATH via the Windows UI; after re-login, PowerShell 7.1.0-preview.2 failed to find `test.ps1` in that folder (`test: The term 'test' is not recognized...`), while PowerShell 7.0.0 worked. Reassigning $env:Path in-session (`$env:Path = \"$env:Path;.\\myScript\"`) made 7.1 work. The issue was still reproduced on 7.1.5. mklement0 commented that the root cause seems to be the bug described in #15795. Maintainer vexx32 questioned whether relative paths in $env:PATH were ever supposed to be supported, but no maintainer confirmed the root cause, and the issue was closed as Resolution-No Activity without a fix.",
+  "issue_number": 12662,
+  "issue_title": "Relative path in $env:Path environment variable don't recognized",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12662",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12662-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12662#issuecomment-1573706542"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Relative paths in $env:Path (e.g. `.\\myScript`) stopped being resolved for command lookup in PowerShell 7.1 preview builds, a regression from 7.0.0, and community expert mklement0 links the root cause to the bug described in issue #15795.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2023-12-07T01:58:49Z",
+  "confidence": "low",
+  "confidence_reason": "Single community report, unverified by any other user or maintainer.",
+  "detail": "Community user panmenghan reported this works on PowerShell 7.2.4: define `function prompt { $env:path = $env:path.replace(';.\\node_modules\\.bin;', '') + \";.\\node_modules\\.bin\"; \"> \" }` in $profile. The replace-then-append avoids accumulating duplicate entries on each prompt invocation. This was a single community report with no maintainer confirmation and no other user confirming it worked for them.",
+  "issue_number": 12662,
+  "issue_title": "Relative path in $env:Path environment variable don't recognized",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12662",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12662-2",
+  "sources": [
+   {
+    "author": "panmenghan",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12662#issuecomment-1145903240"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "As a workaround for relative PATH entries not being honoured, re-append the relative entry in the `prompt` function in $profile so it is re-added on every prompt, e.g. for `.\\node_modules\\.bin`.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-06-04T04:30:43Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) explicitly attributed the behaviour to the upstream dotnet/runtime#802 Console.ReadKey issue.",
+  "detail": "The reporter found Ctrl+Left arrow did not move the caret inside `get-content my-file.json` on Ubuntu 18.04, while the same worked in PowerShell 7 on Windows. Maintainer iSazonov stated that dotnet/runtime#802 tracks issues with Console.ReadKey on Linux. The reporter confirmed in November 2023 that it still did not work for them, and the issue was closed as Resolution-No Activity in 2024 with no fix in PowerShell itself.",
+  "issue_number": 12736,
+  "issue_title": "Move caret using ctrl+arrows on Ubuntu 18.04",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12736",
+  "labels": [
+   "Issue-Question",
+   "WG-Interactive-PSReadLine",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12736-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12736#issuecomment-631500066"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Ctrl+Left/Right arrow not moving the caret by word on Ubuntu 18.04 (PowerShell 7.0.1) is caused by an upstream .NET issue with Console.ReadKey on Linux, tracked in dotnet/runtime#802.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2025-01-13T10:08:56Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) explicitly stated the two-part plan, corroborated by maintainer vexx32.",
+  "detail": "The issue reported that `New-Item -ItemType SymbolicLink -Path .\\link -Target .\\Notice` created a non-functioning link in PowerShell 7.1.0-preview.3, while absolute paths and cmd's mklink worked. Maintainer iSazonov said he would expect two different PRs: (1) a bug fix resolving and checking the absolute path in src/System.Management.Automation/namespaces/FileSystemProvider.cs, and (2) an enhancement adding a new type SymbolicLinkDirectory to force creating a link to a directory, because it is possible to create symbolic links to non-existing targets and the default is always a file symlink. Maintainer vexx32 agreed it had the same cause as a related issue but a slightly different symptom. The issue was later closed as Resolution-No Activity with no record in the thread of either PR landing.",
+  "issue_number": 12784,
+  "issue_title": "New-Item -ItemType SymbolicLink - can't create functioning relative links",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12784",
+  "labels": [
+   "Issue-Bug",
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12784-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12784#issuecomment-633818831"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12784#issuecomment-634006541"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Maintainer iSazonov split this into two pieces of work: a bug fix to resolve and check the absolute path in FileSystemProvider.cs, and an enhancement to add a new SymbolicLinkDirectory item type so a directory symlink can be forced, since symlinks to non-existing targets default to file symlinks.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2025-01-13T10:08:56Z",
+  "confidence": "low",
+  "confidence_reason": "Single community report with no maintainer confirmation or independent verification in the thread.",
+  "detail": "Community user KalleOlaviNiemitalo attributed the bug to #8783 (same as #12785) and reported that starting PowerShell in the desired directory instead of using Set-Location makes `New-Item -ItemType SymbolicLink` correctly create a relative symbolic link, for both directory and file symlinks. This was a single community report with no maintainer confirmation in the thread, and a later 2024 test by the same user showed the underlying directory-vs-file detection problem persisting in 7.4.3 when Set-Location had been used.",
+  "issue_number": 12784,
+  "issue_title": "New-Item -ItemType SymbolicLink - can't create functioning relative links",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12784",
+  "labels": [
+   "Issue-Bug",
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12784-2",
+  "sources": [
+   {
+    "author": "KalleOlaviNiemitalo",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12784#issuecomment-633676063"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "As a workaround for broken relative symlinks, start PowerShell in the desired directory instead of using Set-Location within PowerShell; New-Item -ItemType SymbolicLink then correctly creates a relative symbolic link.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2025-01-13T10:08:56Z",
+  "confidence": "low",
+  "confidence_reason": "Detailed community reproduction with exact versions, but a single reporter and no maintainer confirmation; other comments in the same thread report the basic case working.",
+  "detail": "In July 2024 (PowerShell 7.4.3), KalleOlaviNiemitalo reproduced: after `Set-Location subdir`, `New-Item -ItemType SymbolicLink -Path link -Target target` (where target is an existing directory) created a file symlink (`la---`), so `Set-Location link` failed with 'Cannot find path'. Starting a fresh pwsh process in that directory and retrying created a proper directory symlink (`l----`) and Set-Location worked. The user concluded that when New-Item checks whether -Target is a file or directory, it resolves the target path against the directory in which PowerShell was started, rather than the directory in which the link is being created. Note the thread is contradictory on overall status: darthwalsh reported functional relative links on Windows 7.4.2 and macOS 7.4.0, and that relative paths later produce an error per #18251/#19409, so this record captures only the Set-Location-specific detection failure, not a blanket claim that relative symlinks never work.",
+  "issue_number": 12784,
+  "issue_title": "New-Item -ItemType SymbolicLink - can't create functioning relative links",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/12784",
+  "labels": [
+   "Issue-Bug",
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-12784-3",
+  "sources": [
+   {
+    "author": "KalleOlaviNiemitalo",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/12784#issuecomment-2218153808"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Even in PowerShell 7.4.3, New-Item -ItemType SymbolicLink can create a file symlink instead of a directory symlink when the target is an existing directory, because it resolves the target against the directory PowerShell was started in rather than the current location after Set-Location.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2025-05-12T11:22:31Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer SteveL-MSFT (MEMBER) explicitly reported the PowerShell Committee's agreement on the literal-path decision and its Bucket 3 breaking-change classification.",
+  "detail": "Currently -Target is invariably interpreted as a wildcard pattern that must resolve to exactly one path, so a meant-to-be-literal path such as `[a].txt` mistakenly targets `a.txt` if present, and a wildcard-resolved relative input is invariably resolved to a full path. mklement0 proposed always treating -Target as a literal path, preserving its relative-vs-full status, analogous to the earlier change making Invoke-WebRequest/Invoke-RestMethod -OutFile invariably literal (#11701). Maintainer SteveL-MSFT (MEMBER) stated: '@PowerShell/powershell-committee agrees that -Target should have always have been a literal path and this is a bucket 3 breaking change'. The issue was closed as Resolution-No Activity in 2023 and later marked In-PR; the thread contains no confirmation that the fix itself landed.",
+  "issue_number": 13136,
+  "issue_title": "New-Item: When creating symbolic links (symlinks) / reparse points, the -Target path should always be treated as a *literal* path",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13136",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Committee-Reviewed",
+   "Area-FileSystem-Provider",
+   "In-PR"
+  ],
+  "record_id": "PS-13136-1",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13136#issuecomment-659053840"
+   }
+  ],
+  "status": "by_design",
+  "summary": "The PowerShell Committee agreed that New-Item's -Target (-Value) for symlinks/reparse points should always have been treated as a literal path, and classified changing it as a Bucket 3 (Unlikely Grey Area) breaking change.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2025-09-20T23:58:05Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) explicitly identified the WinCompat proxy-module mechanism as the cause.",
+  "detail": "The reporter ran a scheduled task every 5 minutes importing the ScheduledTasks module under PowerShell 7.0 and accumulated millions of remoteIpMoProxy_ScheduledTasks_1.0.0.0_localhost_<GUID> folders, eventually filling the disk. Maintainer daxian-dbw (MEMBER) explained they are created by the Windows PowerShell module compatibility feature: the ScheduledTasks module was not compatible with PowerShell 7 (missing `CompatiblePSEditions = @('Desktop', 'Core')` in the .psd1), so it was loaded in PS 7 through this feature via a proxy module communicating with a powershell.exe process started in the background. The same pattern was later reported for other modules (DnsClient via Resolve-DnsName, Microsoft.PowerShell.Management via Write-EventLog/Get-WmiObject, NetSecurity, Storage, PKI). The reporter later said the cleanup code had made it into 7.2.x and considered the original root cause resolved, but reports in the same thread from 2025 (7.4.6/7.4.7/7.4.10) show the folders still accumulating in other scenarios, so the root cause is not fully resolved for all triggers.",
+  "issue_number": 13198,
+  "issue_title": "Millions of remoteIPMoProxy_* powershell logs under temp",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13198",
+  "labels": [
+   "Issue-Question",
+   "Resolution-Answered",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13198-1",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-662140720"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The millions of remoteIpMoProxy_* folders in %TEMP% are created by the Windows PowerShell module compatibility (WinCompat) feature: when a module such as ScheduledTasks lacks CompatiblePSEditions in its .psd1, PowerShell 7 loads it through a proxy module that talks to a background powershell.exe process, leaving a temp folder per import.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2025-09-20T23:58:05Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround proposed by maintainer daxian-dbw (MEMBER) and repeated by maintainer iSazonov, though no user confirmation of effectiveness appears in the thread.",
+  "detail": "Maintainer daxian-dbw suggested that since ScheduledTasks is a CDXML module that would work in PowerShell 7 directly despite missing the CompatiblePSEditions declaration, the reporter could try `Import-Module ScheduledTasks -SkipEditionCheck` so the module is forcefully loaded in the pwsh process instead of going through the proxy module. Maintainer iSazonov repeated the -SkipEditionCheck suggestion. No user in the thread explicitly confirmed this workaround stopped the folder accumulation for ScheduledTasks.",
+  "issue_number": 13198,
+  "issue_title": "Millions of remoteIPMoProxy_* powershell logs under temp",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13198",
+  "labels": [
+   "Issue-Question",
+   "Resolution-Answered",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13198-2",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-662140720"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-662232997"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Avoid the WinCompat proxy module (and its temp folders) by importing an incompatible module directly with Import-Module -SkipEditionCheck, which force-loads it in the pwsh process instead.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2025-09-20T23:58:05Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) stated the workaround based on the cleanup code, and maintainer daxian-dbw (MEMBER) confirmed the same rule in his 2025 summary.",
+  "detail": "Maintainer iSazonov pointed to cleanup code in ImportModuleCommand.cs that removes the temp directory on the module-remove event, and concluded: 'explicit module unloading before PowerShell exiting removes the directory. It is good workaround.' Community user vherrlein later applied the same idea for the PKI module, wrapping the certificate access in try/finally with `Remove-Module PKI -ea 0` in the finally block. Maintainer daxian-dbw's 2025 summary confirmed the rule: a remoteIpMoProxy_* folder created by importing a module via WinCompat 'will be cleaned up only when you explicitly run Remove-Module A after using the module. The temporary folder won't be automatically cleaned up otherwise.'",
+  "issue_number": 13198,
+  "issue_title": "Millions of remoteIPMoProxy_* powershell logs under temp",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13198",
+  "labels": [
+   "Issue-Question",
+   "Resolution-Answered",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13198-3",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-891600982"
+   },
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-3314218440"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "A remoteIpMoProxy_* temp folder is removed only when the proxy-loaded module is explicitly unloaded, so explicitly running Remove-Module before PowerShell exits cleans it up.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2025-09-20T23:58:05Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) gave this as a summary of the issue in 2025, with the PSModulePath point corroborated by a community report of a fix.",
+  "detail": "In his 2025 summary, maintainer daxian-dbw explained: (1) remoteIpMoProxy_* folders are cleaned up only on explicit Remove-Module; (2) as of 2025, most (if not all) in-box Windows PowerShell modules are compatible with PowerShell 7 (e.g. PKI, DnsClient), so they load directly with no proxy folder; (3) if Windows PowerShell built-in modules are still being loaded via WinCompat, the user is either using a command no longer available in PowerShell 7 (e.g. Get-WmiObject, which loads the Windows PowerShell Microsoft.PowerShell.Management module via WinCompat/Implicit Remoting) — use the PS 7 equivalent instead, e.g. Get-CimInstance from the CimCmdlets module — or the module-path order is wrong. Community user dmjoker confirmed the PSModulePath cause in his environment: with Windows PowerShell module folders listed before PowerShell 7 folders the problem occurred, and restoring the correct order (PowerShell 7 folders first) resolved it. Community user Joachim-Otahal likewise fixed his case by replacing Write-EventLog with [System.Diagnostics.EventLog]::WriteEntry().",
+  "issue_number": 13198,
+  "issue_title": "Millions of remoteIPMoProxy_* powershell logs under temp",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13198",
+  "labels": [
+   "Issue-Question",
+   "Resolution-Answered",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13198-4",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-3314218440"
+   },
+   {
+    "author": "dmjoker",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13198#issuecomment-2955896282"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "As of 2025, most in-box Windows PowerShell modules are compatible with PowerShell 7 and load directly, so seeing remoteIpMoProxy_MicrosoftPowerShellManagement_* folders means either a command no longer available in PS 7 (e.g. Get-WmiObject) triggered WinCompat, or the PSModulePath order is wrong (PowerShell 7 folders must come before Windows PowerShell folders).",
+  "timeline_fully_covered": true,
+  "type": "answer"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:29Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) explicitly identified it as a parameter binder bug.",
+  "detail": "In PowerShell 7.0.3, `Set-Content aaa bbb` created file aaa with content bbb, but `Set-Content -NoNewline aaa bbb` created file bbb with content aaa. Maintainer daxian-dbw commented: 'This is a parameter binder bug, assign to myself to further investigation/triage.' The reporter confirmed it still happened in 7.3.9 (Nov 2023) and 7.4.2 (June 2024); the issue was closed as Resolution-No Activity in May 2024 with no fix recorded in the thread. The reporter's aside about a possible blue screen when creating a file with a weird name was explicitly uncertain and is not recorded as a PowerShell-caused effect.",
+  "issue_number": 13254,
+  "issue_title": "Set-Content expects different argument order when -NoNewline is specified",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13254",
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13254-1",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13254#issuecomment-663234996"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Set-Content -NoNewline swapping its positional arguments (creating file `bbb` with content `aaa` instead of file `aaa` with content `bbb`) is a parameter binder bug, confirmed by maintainer daxian-dbw.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-06-26T04:04:52Z",
+  "confidence": "high",
+  "confidence_reason": "Root cause identified by maintainer daxian-dbw, with ThomasNieto (CONTRIBUTOR) confirming via 5.1-vs-7.0.3 testing.",
+  "detail": "Maintainer daxian-dbw said the module analysis code can be improved to take into account the DefaultCommandPrefix setting in the .psd1 file. ThomasNieto tested with PowerShellGet 2.2.4.1: command conflict checking worked as expected on PowerShell 5.1 but did not properly check on PowerShell 7.0.3 (e.g. installing a module exporting Get-AcmeAccount produced a conflict error only on 5.1). The reporter's original -AllowClobber symptom was not reproduced by ThomasNieto with PSGet v2 and the reporter later could not reproduce it either; the reporter clarified it came from Export-(ACME)Certificate clashing with Export-Certificate. Related PowerShellGet issues #203/#204 and PowerShell issue #12858 were referenced. The issue was closed for no activity with no fix confirmed in the thread.",
+  "issue_number": 13264,
+  "issue_title": "DefaultCommandPrefix confuses auto-completion and breaks `install-module`",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13264",
+  "labels": [
+   "Issue-Question",
+   "Area-PowerShellGet",
+   "In-PR",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13264-1",
+  "sources": [
+   {
+    "author": "daxian-dbw",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13264#issuecomment-667188210"
+   },
+   {
+    "author": "ThomasNieto",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13264#issuecomment-667239884"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "In PowerShell 7.0.3, module analysis and command-conflict checking do not properly take a module manifest's DefaultCommandPrefix into account, so tab completion can offer the unprefixed command name and Install-Module may not report a clobbering conflict that Windows PowerShell 5.1 does report.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-03-05T18:14:38Z",
+  "confidence": "high",
+  "confidence_reason": "A maintainer (rjmholt, COLLABORATOR) reproduced the failure in NJsonSchema alone and explicitly attributed it upstream.",
+  "detail": "Maintainer rjmholt reproduced the failure using only [NJsonSchema.JsonSchema]::FromUrlAsync() and $schema.Validate($json, @()) and concluded the issue should be migrated to NJsonSchema. The reporter then filed RicoSuter/NJsonSchema#1225 and noted a similar earlier issue, RicoSuter/NJsonSchema#1034, was still open. Maintainer rjmholt explained that PowerShell reuses the community-maintained library rather than writing its own JSON Schema implementation. The original failure occurred on PowerShell 7.0.3 with the OpenAPI 3.0 schema from github.com/OAI/OpenAPI-Specification.",
+  "issue_number": 13318,
+  "issue_title": "Test-Json fails for valid Json.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13318",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13318-1",
+  "sources": [
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13318#issuecomment-666597325"
+   },
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13318#issuecomment-667144906"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Test-Json failing on a valid OpenAPI 3.0 document was reproduced in the underlying NJsonSchema library alone, so the fault was upstream in NJsonSchema, not in PowerShell's own Test-Json code.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-03-05T18:14:38Z",
+  "confidence": "high",
+  "confidence_reason": "Two maintainers (vexx32 and iSazonov, both COLLABORATOR) stated the team's unwillingness to switch and the missing .NET API.",
+  "detail": "Maintainer vexx32 noted that iSazonov had submitted PRs to convert the implementation to System.Text.Json, but the PowerShell team was unwilling to shift as there are some behavioural differences. Maintainer iSazonov added that the .NET team was actively enhancing JSON support but .NET 5 still had no API for JSON Schema validation. This explains why the NJsonSchema-based implementation was retained at the time despite the reported bug.",
+  "issue_number": 13318,
+  "issue_title": "Test-Json fails for valid Json.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13318",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13318-2",
+  "sources": [
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13318#issuecomment-667123138"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13318#issuecomment-667240054"
+   }
+  ],
+  "status": "by_design",
+  "summary": "The PowerShell team was unwilling to switch Test-Json from NJsonSchema to the newer .NET System.Text.Json implementation because of behavioural differences, and .NET 5 still had no JSON Schema validation API.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-03-05T18:14:38Z",
+  "confidence": "high",
+  "confidence_reason": "Known limitation stated by gregsdennis (CONTRIBUTOR, author of JsonSchema.Net), who identified the draft-4 limitation.",
+  "detail": "gregsdennis, author of JsonSchema.Net, reported in July 2023 that the implementation had been updated to JsonSchema.Net in the latest PowerShell snapshot, but that JsonSchema.Net does not support draft 4, required for OAS 3.0.x and prior. He offered unpublished code / a separate package (later published as Graeae.Models) that could add OAS 3.0 support. Maintainer iSazonov questioned how long OAS 3.0 would be supported and how many users still used it, and said supporting different JSON Schema drafts would require a new parameter, a UX complication of dubious usefulness; gregsdennis replied the $schema keyword could select the draft without a new parameter. No adoption decision was recorded and the issue was later closed for no activity.",
+  "issue_number": 13318,
+  "issue_title": "Test-Json fails for valid Json.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13318",
+  "labels": [
+   "Issue-Bug",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13318-3",
+  "sources": [
+   {
+    "author": "gregsdennis",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13318#issuecomment-1641106874"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13318#issuecomment-1641373746"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "After Test-Json's JSON Schema implementation was updated to JsonSchema.Net, it still did not support JSON Schema draft 4, which OpenAPI 3.0.x documents require (OpenAPI 3.1 uses draft 2020-12 directly).",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2024-06-23T14:14:39Z",
+  "confidence": "high",
+  "confidence_reason": "Root cause demonstrated by mkht (CONTRIBUTOR) with a repro script showing the rename-then-move mechanism.",
+  "detail": "mkht explained the two-step behaviour: first it RENAMES src/foo to dest, next it tries to MOVE src/foo.txt to dest, where a foo.txt already exists, producing an error. In short, Move-Item 'moves' an item if the destination already exists but otherwise 'renames' it. The same behaviour was reported again in 2023 by danielniccoli (PowerShell 7.3.6) and BrDewit. Maintainer iSazonov said the Move-Item design needs review and that it does not work like alternative tools; no fix was confirmed in the thread and it was closed for no activity.",
+  "issue_number": 13352,
+  "issue_title": "Move-Item explodes contents of first top-level folder",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13352",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13352-1",
+  "sources": [
+   {
+    "author": "mkht",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13352#issuecomment-669025179"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13352#issuecomment-761825906"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "When Move-Item -Path 'src\\*' -Destination 'dest' is run and 'dest' does not yet exist, Move-Item renames the first source item (e.g. the folder src\\foo) to 'dest' and then tries to move the remaining items into it, so the folder's contents are spilled into 'dest' and a same-named file (foo.txt) then collides.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-06-23T14:14:39Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround given by mkht (CONTRIBUTOR) and confirmed in use by two later users.",
+  "detail": "Workaround from mkht: run `New-Item -ItemType directory -Path dest | Out-Null` before `Move-Item -Path 'src\\*' -Destination 'dest'`. This was confirmed to work by danielniccoli in 2023 (creating \"$PROJECT_ROOT\\app\\static\\geeks\" first made the move work) and by BrDewit, who reported the move consistently works as expected only if the destination folder already exists. mklement0 additionally argued that, following Unix mv, multiple source items should require the target to exist and be a directory, and that on-demand creation of the target should probably be opt-in (e.g. via -Force), but that was a proposal, not an adopted change.",
+  "issue_number": 13352,
+  "issue_title": "Move-Item explodes contents of first top-level folder",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13352",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Area-FileSystem-Provider",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13352-2",
+  "sources": [
+   {
+    "author": "mkht",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13352#issuecomment-669025179"
+   },
+   {
+    "author": "danielniccoli",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13352#issuecomment-1732285942"
+   },
+   {
+    "author": "BrDewit",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13352#issuecomment-1861010469"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Create the destination folder explicitly with New-Item -ItemType Directory before running Move-Item with a wildcard source, so Move-Item moves items into the existing folder instead of renaming the first item to the destination.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2023-11-29T21:05:34Z",
+  "confidence": "high",
+  "confidence_reason": "A maintainer (theJasonHelmick, COLLABORATOR) stated the working-group review outcome explicitly when closing the issue.",
+  "detail": "The request was to add file icons like the Terminal-Icons module does. Maintainer iSazonov asked why PowerShell should duplicate the Terminal-Icons module if it already works. SeeminglyScience noted the module needs a specific custom (Nerd) font installed and selected, which would be difficult to integrate in PowerShell in a way that makes sense. The requester replied the module only works with Nerd Fonts and had not been updated. Maintainer theJasonHelmick closed the issue on 2023-11-29 stating the working group reviewed it and does not believe it should be included in PowerShell; it is better provided by a Gallery module. Labels include Resolution-Declined.",
+  "issue_number": 13363,
+  "issue_title": "Show files icon",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13363",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-Console",
+   "Resolution-Declined"
+  ],
+  "record_id": "PS-13363-1",
+  "sources": [
+   {
+    "author": "theJasonHelmick",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13363#issuecomment-1832699103"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13363#issuecomment-670472288"
+   }
+  ],
+  "status": "not_planned",
+  "summary": "The working group reviewed the request to show file/folder icons in PowerShell and declined it: the feature should be provided by a module in the PowerShell Gallery (e.g. Terminal-Icons) rather than built into PowerShell.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-03-13T06:26:38Z",
+  "confidence": "high",
+  "confidence_reason": "Root cause explained precisely by mklement0 (CONTRIBUTOR), including the exact mechanism.",
+  "detail": "mklement0 analysed that the special PSData entry inside a manifest's PrivateData cannot be updated via -PrivateData; instead dedicated parameters such as -LicenseUri indirectly populate the known entries inside PSData. The bug is that passing a hashtable with a PSData key quietly creates a duplicate entry with the same key, which effectively breaks the manifest. The reporter observed this on PowerShell 7.0.0-rc.2 and 6.2.3. No maintainer commented in the thread and no fix was confirmed; a user in 2025 still reported it relevant (asking how to set Prerelease).",
+  "issue_number": 13376,
+  "issue_title": "New-ModuleManifest parameter PrivateData does not work as expected",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13376",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13376-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13376#issuecomment-1706716794"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Passing a hashtable containing a top-level PSData key to New-ModuleManifest -PrivateData should fail, but instead it quietly creates a duplicate PSData entry whose value is the literal string 'System.Collections.Hashtable', breaking the generated manifest.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-03-13T06:26:38Z",
+  "confidence": "high",
+  "confidence_reason": "Answer given by mklement0 (CONTRIBUTOR).",
+  "detail": "Per mklement0: -PrivateData is meant to create module-specific entries alongside the special PSData entry. De facto, only string values are supported this way: whatever value is specified for the module-specific entries is stringified with .ToString() and enclosed in '...' in the resulting manifest entry. This is unnecessarily restrictive because other data types that can be represented as literals in a hashtable literal, such as [int] (e.g. 42) or [double] (e.g. 42.1), are supported if the manifest is edited directly.",
+  "issue_number": 13376,
+  "issue_title": "New-ModuleManifest parameter PrivateData does not work as expected",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13376",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13376-2",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13376#issuecomment-1706716794"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Use New-ModuleManifest -PrivateData only for module-specific entries alongside the special PSData entry, and use the dedicated parameters (e.g. -LicenseUri) to populate PSData entries; de facto only string values are supported via -PrivateData because values are stringified with .ToString() and enclosed in single quotes.",
+  "timeline_fully_covered": true,
+  "type": "answer"
+ },
+ {
+  "closed_at": "2024-03-13T06:26:38Z",
+  "confidence": "high",
+  "confidence_reason": "Answer given by mklement0 (CONTRIBUTOR): the $MyInvocation.MyCommand.Module.PrivateData pattern, with a tested caveat.",
+  "detail": "mklement0 first suggested (Get-Module -ListAvailable ([IO.Path]::ChangeExtension($PSCommandPath, '.psd1'))).PrivateData, then corrected himself after a pointer from Vishrutm: $MyInvocation.MyCommand.Module.PrivateData is more elegant and efficient, with the caveat that it does not work directly in the top-level scope (during module import, .Module is $null), but does work inside a function called from the top-level scope. Recommended pattern: define an __init function that works with $MyInvocation.MyCommand.Module.PrivateData and call it at the top level for one-time initialisation when the module is loaded.",
+  "issue_number": 13376,
+  "issue_title": "New-ModuleManifest parameter PrivateData does not work as expected",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13376",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13376-3",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13376#issuecomment-1710232115"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "To read a module's private data from inside the module, use $MyInvocation.MyCommand.Module.PrivateData inside a function called from the top-level scope; it does not work directly in the top-level scope during import because the .Module property is not yet populated there.",
+  "timeline_fully_covered": true,
+  "type": "answer"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:28Z",
+  "confidence": "medium",
+  "confidence_reason": "Proposed by a maintainer (iSazonov, COLLABORATOR) with example code, but the reporter reported it did not work reliably for them, so it is not confirmed as effective.",
+  "detail": "Maintainer iSazonov suggested: `Get-Data | % {Write-Progress ...; $_} | ForEach-Object -Parallel { $doLongRunningStuff } | % {Write-Progress ...; $_} | Format-Data | Write-Data`, and gave an experiment with 1..20 items incrementing $iComplete in the downstream block and computing ($iComplete/$iTotal)*100. The reporter found the progress display unreliable in practice (stuck at 0% without a Start-Sleep, and a plain Write-Progress loop freezing past ~22%), and mklement0 later attributed part of that to the Write-Progress bug #18848. So this is a maintainer-suggested pattern, not a confirmed-reliable solution.",
+  "issue_number": 13433,
+  "issue_title": "ForEach-Object -Parallel add ShowProgressBar  functionality",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13433",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13433-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13433#issuecomment-977766126"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13433#issuecomment-979090458"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Without a built-in -ShowProgressBar, progress for ForEach-Object -Parallel can be approximated by piping through Write-Progress before and after the parallel step: count completed items in a downstream ForEach-Object -Process block and update PercentComplete from the completed/total count.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:28Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround demonstrated by mklement0 (CONTRIBUTOR) with a proof-of-concept and sample output.",
+  "detail": "mklement0 posted a proof-of-concept function ForEach-ObjectParallelWithProgress (linked Stack Overflow answer https://stackoverflow.com/a/74905668/45375) that collects all pipeline input first, runs it via `ForEach-Object -AsJob -Parallel $ScriptBlock`, then in a do/while loop sleeps for a polling interval (default 200 ms, minimum 200 to avoid bug #18848), relays output with Receive-Job, computes [int]($completedJobsCount / $job.ChildJobs.Count) * 100, calls Write-Progress, and finally removes the job. An alternative in the same answer calls Write-Progress from inside each thread. This approach necessarily collects all input before starting any threads.",
+  "issue_number": 13433,
+  "issue_title": "ForEach-Object -Parallel add ShowProgressBar  functionality",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13433",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13433-2",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13433#issuecomment-1364736200"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "A working progress display for parallel work can be built with ForEach-Object -AsJob -Parallel plus a polling loop: monitor the job's ChildJobs, count those whose State is no longer NotStarted/Running, and call Write-Progress with that percentage.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:28Z",
+  "confidence": "medium",
+  "confidence_reason": "Reasoned analysis by mklement0, a high-weight community expert, but with no maintainer confirmation in the thread.",
+  "detail": "mklement0 argued the progress display should be tied to thread lifetime, not to output produced, but that requires the total count of input objects/threads to be known ahead of time, which is at odds with spinning up threads based on streaming input, as currently (sensibly) done. So with -ShowProgressBar, ForEach-Object -Parallel would have to internally collect all input first before starting any threads, something that would have to be clearly documented; the alternative of showing only the count of completed threads would not convey overall progress. No maintainer adopted or rejected this analysis in the thread, and the feature was not implemented before the issue was closed for no activity.",
+  "issue_number": 13433,
+  "issue_title": "ForEach-Object -Parallel add ShowProgressBar  functionality",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13433",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13433-3",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13433#issuecomment-1364734320"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "A -ShowProgressBar for ForEach-Object -Parallel cannot simply count output: it should track the percentage of parallel threads completed, which requires knowing the total input count ahead of time and therefore collecting all (streaming) input first before starting any threads.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2024-01-15T09:53:57Z",
+  "confidence": "medium",
+  "confidence_reason": "A maintainer (iSazonov, COLLABORATOR) attributed the fault upstream, but hedged it as a guess ('I guess') with no reproduction in the thread.",
+  "detail": "The reporter showed a draft-07 schema with an if/then/else requiring family and type for azuresql items; Test-Json returned True for JSON missing both, while other validators correctly failed it. Maintainer iSazonov said 'I guess it is NJsonSchema issue and it is better to open new issue there.' No NJsonSchema issue link or maintainer-confirmed diagnosis beyond that guess was recorded in this thread; see also #13318 for the same NJsonSchema attribution pattern.",
+  "issue_number": 13515,
+  "issue_title": "Test-Json ignores if else statement in json-schema",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13515",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13515-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13515#issuecomment-681032302"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Test-Json ignoring if/then/else in a draft-07 JSON Schema was attributed to the underlying NJsonSchema library, and the reporter was directed to open the issue there.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-01-15T09:53:57Z",
+  "confidence": "high",
+  "confidence_reason": "Answer demonstrated by gregsdennis (CONTRIBUTOR) with the fixed evaluation output.",
+  "detail": "In July 2023 gregsdennis reported the implementation had recently been updated to JsonSchema.Net and was available in the latest PowerShell snapshot, and asked the reporter to retest. He showed the JsonSchema.Net evaluation output for the reported instance: valid=false, evaluationPath '/properties/sqlConfig/items/anyOf/0/then', with errors.required = 'Required properties [\"family\",\"type\"] were not present', which he believed was the expected outcome. No retest result from the reporter and no maintainer confirmation of the fix appear in the thread.",
+  "issue_number": 13515,
+  "issue_title": "Test-Json ignores if else statement in json-schema",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13515",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13515-2",
+  "sources": [
+   {
+    "author": "gregsdennis",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13515#issuecomment-1631616413"
+   }
+  ],
+  "status": "resolved",
+  "summary": "After Test-Json's JSON Schema implementation was updated to JsonSchema.Net, the reported if/then/else case is correctly evaluated: the validator reports the instance invalid with 'Required properties [\"family\",\"type\"] were not present'.",
+  "timeline_fully_covered": true,
+  "type": "answer"
+ },
+ {
+  "closed_at": "2024-01-15T09:53:57Z",
+  "confidence": "high",
+  "confidence_reason": "A maintainer (iSazonov, COLLABORATOR) explicitly stated the licence barrier.",
+  "detail": "When C0smin asked in February 2023 whether the library could be changed to Newtonsoft.Json.Schema, maintainer iSazonov replied that the license of the library doesn't allow it. No alternative library switch was adopted in the thread; the implementation instead later moved to JsonSchema.Net (see PS-13515-2).",
+  "issue_number": 13515,
+  "issue_title": "Test-Json ignores if else statement in json-schema",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13515",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13515-3",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13515#issuecomment-1412364943"
+   }
+  ],
+  "status": "not_planned",
+  "summary": "Switching Test-Json to Newtonsoft.Json.Schema was ruled out because that library's license does not allow it.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-10-28T23:06:06Z",
+  "confidence": "low",
+  "confidence_reason": "Clear repro from the reporter (SeeminglyScience) with one user confirming the same behaviour on 5.1 and one +1, but no maintainer confirmation or root-cause analysis in the thread.",
+  "detail": "Repro on PowerShell 7.1.0-preview.6: `using namespace System.Text` twice, then `[StringBuilder]`, throws 'Type name StringBuilder is ambiguous, it could be System.Text.StringBuilder or System.Text.StringBuilder' (FullyQualifiedErrorId AmbiguousTypeReference). The reporter expected the second statement to be ignored or a parse error to be thrown. The reporter noted duplicating `using namespace System` in a dot-sourced script is especially damaging because it breaks concise view for the rest of the session (they suggested using the fully qualified name for Environment in concise view). echalone reported the behaviour is consistent with Windows PowerShell 5.1 but still argued for fixing it; JustinGrote added a +1. No maintainer commented, no fix or workaround was recorded, and the issue was closed for no activity.",
+  "issue_number": 13525,
+  "issue_title": "Duplicate using namespace statements cause all type refs to throw AmbigiousTypeReference",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13525",
+  "labels": [
+   "Issue-Bug",
+   "WG-Language",
+   "In-PR",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13525-1",
+  "sources": [
+   {
+    "author": "echalone",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13525#issuecomment-683656990"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Repeating the same 'using namespace' statement (e.g. 'using namespace System.Text' twice) makes every reference to a type from that namespace fail at runtime with AmbiguousTypeReference, absurdly listing the same type twice as the two candidates.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:28Z",
+  "confidence": "high",
+  "confidence_reason": "Design decision stated by maintainer iSazonov, who objected to per-pool support.",
+  "detail": "The reporter showed that -ThrottleLimit apparently changes a global constant: jobs created with -ThrottleLimit 2 in one pipeline were affected by a later -ThrottleLimit 10 in another pipeline, so a per-API rate limit (e.g. 2 for one API, 10 for another) cannot be enforced separately. The reporter proposed three fixes: per-line ThrottleLimit, a ThreadPool parameter, or storing the limit with each ThreadJob and checking it before starting the next job. Maintainer iSazonov replied only: 'It looks like overhead to have many pools because resources are related to a computer.' No pool/thread-limit change, documentation change, or workaround was adopted in the thread, and the issue was closed for no activity.",
+  "issue_number": 13549,
+  "issue_title": "Bug Start-ThreadJob not pooling and hidden global constant",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13549",
+  "labels": [
+   "Issue-Question",
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13549-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13549#issuecomment-683838480"
+   }
+  ],
+  "status": "not_planned",
+  "summary": "A maintainer pushed back on adding per-pool ThrottleLimit / ThreadPool support to Start-ThreadJob, arguing it would be overhead to have many thread pools because the resources are related to a computer.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:27Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) explicitly stated Jobs are the best alternative, and maintainer vexx32 (COLLABORATOR) provided the concrete pattern.",
+  "detail": "The requester wanted a `#pureFunctions` declaration and `barrier` keyword so independent pipelines could be automatically parallelized. Maintainer iSazonov replied that synchronization is still needed and Jobs are the best alternative. Maintainer vexx32 then showed a refactored Start-ThreadJob pattern: define reusable scriptblocks, start one thread job per independent task, collect them in an array, Wait-Job, and merge the outputs. The requested language feature was not implemented; the issue was later closed for no activity (2024-05-23).",
+  "issue_number": 13558,
+  "issue_title": "Feature Request: More functional and parallel processing functionallity",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13558",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Language",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13558-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-685315073"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-687263263"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "For running independent assignments in parallel, use Jobs (e.g. Start-ThreadJob) instead of a proposed pure-functions/barrier language feature; a maintainer said Jobs are the best alternative.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:27Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer vexx32 (COLLABORATOR) confirmed the runspace-affinity problem and endorsed the string-conversion workaround, which the requester verified works.",
+  "detail": "When the requester passed a nested scriptblock as an argument to Start-ThreadJob, PowerShell crashed with `tcache_thread_shutdown(): unaligned tcache chunk detected` or `malloc(): unaligned tcache chunk detected`. Passing the same code as a string and invoking `& ([ScriptBlock]::Create($ApiAction))` inside the job worked. Maintainer vexx32 confirmed scriptblocks do not behave well between runspaces and that string conversion is the way to go at present, noting a separate issue asks for automatic serialization/re-creation in the target runspace.",
+  "issue_number": 13558,
+  "issue_title": "Feature Request: More functional and parallel processing functionallity",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13558",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Language",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13558-2",
+  "sources": [
+   {
+    "author": "agowa",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-688375354"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-688435109"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Scriptblocks do not behave well when passed between runspaces to thread jobs and can crash the engine; pass the scriptblock as a string and recreate it with [ScriptBlock]::Create() in the job instead.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-05-23T22:12:27Z",
+  "confidence": "medium",
+  "confidence_reason": "Detailed reasoning comes from SeeminglyScience, the most frequent working-group voice, but no maintainer (MEMBER/COLLABORATOR/OWNER) confirmed the decision in the thread.",
+  "detail": "SeeminglyScience (a top working-group voice, CONTRIBUTOR) explained that purity checks would need to ensure no state is changed, essentially calling no outside code, blocking dot-sourcing and event triggers, and changing how locals are handled; automatic purity inference is impractical because many PowerShell command resolutions happen at runtime (including CommandInvocationIntrinsics.PreCommandLookupAction registrations). A C# async/await equivalent was described as either too restrictive or requiring too many architectural changes, and unlikely to be used by more than a handful of people. The suggested next step was drafting an RFC in PowerShell-RFC. No maintainer in the thread adopted the proposal.",
+  "issue_number": 13558,
+  "issue_title": "Feature Request: More functional and parallel processing functionallity",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13558",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Language",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13558-3",
+  "sources": [
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-703093091"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-703123214"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13558#issuecomment-704254200"
+   }
+  ],
+  "status": "not_planned",
+  "summary": "Declaring functions pure, or adding C#-style async/await, would require very large architectural rewrites of PowerShell, so no such feature was adopted; an RFC with concrete motivating examples would be needed to move it forward.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-02-13T04:05:09Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer SteveL-MSFT (MEMBER) reported the WG acceptance, and maintainer jborean93 (COLLABORATOR) reported the implementing PR.",
+  "detail": "The proposal was ConvertFrom-Json -DateKind { Local | Utc | Unspecified | Offset | None }: Local/Utc/Unspecified create [datetime] with the given .Kind, Offset creates [datetimeoffset] preserving the exact UTC offset, and None passes the original timestamp strings through. Maintainer SteveL-MSFT reported the Cmdlets WG would accept adding a new parameter to allow the user to opt in. Maintainer jborean93 then opened PR #20925, which he said implements all the proposed types except Unspecified, which he considered too confusing and not worth the effort. The issue was closed as completed on 2024-02-13.",
+  "issue_number": 13598,
+  "issue_title": "Add a -DateKind parameter to ConvertFrom-Json to control how System.DateTime / System.DateTimeOffset values are constructed",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13598",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "In-PR"
+  ],
+  "record_id": "PS-13598-1",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13598#issuecomment-1341329121"
+   },
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13598#issuecomment-1855205910"
+   }
+  ],
+  "status": "resolved",
+  "summary": "The Cmdlets working group accepted adding an opt-in -DateKind parameter to ConvertFrom-Json, and PR #20925 implemented it for Local, Utc, Offset and None, but not Unspecified.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-02-13T04:05:09Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer jborean93 (COLLABORATOR) demonstrated the offset loss concretely; the limitation is also described in the proposal by community expert mklement0.",
+  "detail": "Since v6, ConvertFrom-Json automatically deserializes round-trip ('o'-formatted) date strings as [datetime]: no time-zone info gives Unspecified, a trailing Z gives Utc, and a trailing UTC offset gives Local after conversion to the caller-local equivalent. Maintainer jborean93 demonstrated the loss with `ConvertFrom-Json -InputObject '{\"Date\": \"2022-11-02T12:01:44.5801388-04:00\"}' | ConvertTo-Json`: the result is a correct Local value, but the original -04:00 offset is no longer known unless the local time zone is also -04:00. The -DateKind Offset (a [datetimeoffset]) and -DateKind None (raw string) options were designed specifically to avoid this loss. The issue also notes any improvement should ripple to other cmdlets performing the same conversion, such as Invoke-RestMethod.",
+  "issue_number": 13598,
+  "issue_title": "Add a -DateKind parameter to ConvertFrom-Json to control how System.DateTime / System.DateTimeOffset values are constructed",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13598",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "In-PR"
+  ],
+  "record_id": "PS-13598-2",
+  "sources": [
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13598#issuecomment-1301068480"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13598#issuecomment-1307632867"
+   }
+  ],
+  "status": "resolved",
+  "summary": "Before -DateKind, ConvertFrom-Json lost information when parsing timestamps: a trailing UTC offset was converted to a caller-local [datetime], losing the original offset, and a Utc [datetime] gives no indication in its default formatting that it is UTC.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2025-03-24T14:19:48Z",
+  "confidence": "medium",
+  "confidence_reason": "The WinRM/AAD statement is relayed second-hand from Microsoft Support by a community user, not stated directly by a maintainer, but it is consistent with maintainer jborean93's conclusion that the failure is outside PowerShell and with the Resolution-By Design label.",
+  "detail": "The reporter could connect to a loopback session without explicit credentials (using the existing logon token/PRT) but `Enter-PSSession localhost -UseSSL -Credential azuread\\trevorsullivan` failed with 'Access is denied', and the Security event log showed event 4625, status 0xc000006d, substatus 0xc0000064 (bad user account), with NTLM as the authentication package. Maintainer jborean93 investigated, could not reproduce the failure in a vanilla Azure AD Domain Services environment (where Kerberos was used), and concluded the error happens outside PowerShell: Windows is unable to process the authentication for that user, possibly because network logons rely on an active connection to Azure AD. A later comment relayed Microsoft Support's answer: WinRM doesn't support AAD authentication and it would be added with a next OS version. The issue carries the Resolution-By Design and Resolution-External labels and was closed in 2025-03.",
+  "issue_number": 13671,
+  "issue_title": "Remoting using Azure Active Directory (AAD) credentials fails with \"access is denied\"",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13671",
+  "labels": [
+   "Issue-Question",
+   "OS-Windows",
+   "Resolution-By Design",
+   "Resolution-External",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13671-1",
+  "sources": [
+   {
+    "author": "najki78",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13671#issuecomment-1036036677"
+   },
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13671#issuecomment-697966887"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "WinRM does not support Azure AD (AAD/Entra) authentication; it supports only Kerberos, NTLM and certificate authentication, so explicit AAD credentials for PowerShell remoting fail with 'Access is denied' by design.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2025-03-24T14:19:48Z",
+  "confidence": "high",
+  "confidence_reason": "All diagnostic steps come from maintainer jborean93 (COLLABORATOR), who reproduced the surrounding behavior in a test environment.",
+  "detail": "Maintainer jborean93 found that PowerShell must already be running as Administrator: a Windows security update makes the underlying WinRM library always fail with this error from a limited process, to stop a limited process elevating itself without a UAC prompt. He verified the check is in WinRM, not PowerShell, by running `winrs -r:http://localhost:5985/wsman -u:jborean93\\testazad whoami.exe` (works elevated, fails limited). He also suggested testing SID resolution with `[Security.Principal.NTAccount]::new('username@DOMAIN.COM').Translate([Security.Principal.SecurityIdentifier])` and `[Security.Principal.WindowsIdentity]::GetCurrent().User`, and trying the UPN form of the credential. The reporter's SID did resolve for all tested forms, and UPN made no difference, pointing to an environment-specific Windows account-resolution problem. MFA was also investigated: jborean93 initially suspected it, but the reporter disabled MFA and still got the same error.",
+  "issue_number": 13671,
+  "issue_title": "Remoting using Azure Active Directory (AAD) credentials fails with \"access is denied\"",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13671",
+  "labels": [
+   "Issue-Question",
+   "OS-Windows",
+   "Resolution-By Design",
+   "Resolution-External",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13671-2",
+  "sources": [
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13671#issuecomment-697105523"
+   },
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13671#issuecomment-697966887"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "To diagnose an AAD remoting 'Access is denied' failure, check whether the session is elevated (a Windows security change makes WinRM fail from a non-elevated process), test the same logon with winrs, verify the account SID resolves, and try the UPN form of the credential.",
+  "timeline_fully_covered": true,
+  "type": "troubleshooting"
+ },
+ {
+  "closed_at": "2025-03-24T14:19:48Z",
+  "confidence": "low",
+  "confidence_reason": "Single community user report with no maintainer confirmation and an explicit caveat that the result may depend on the reporter's network topology.",
+  "detail": "Commenter nkasco (2025-03-23) reported two findings: AAD groups populated in the Administrators group show up as SIDs and work for local admin rights but are not honored for WinRM authentication, while an account listed directly in the admin group can work if the WinRM client SPN registry key is changed to HOST on the calling client: `reg add HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WSMAN\\Client /v spn_prefix /t REG_SZ /d \"HOST\" /f`. The same commenter cautioned this does not scale in an enterprise and that their network topology (direct line-of-sight to DCs via ZScaler ZPA) may have influenced the result, and linked the Microsoft troubleshooting page on the default SPN prefix HTTP preventing Microsoft Entra authentication.",
+  "issue_number": 13671,
+  "issue_title": "Remoting using Azure Active Directory (AAD) credentials fails with \"access is denied\"",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13671",
+  "labels": [
+   "Issue-Question",
+   "OS-Windows",
+   "Resolution-By Design",
+   "Resolution-External",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-13671-3",
+  "sources": [
+   {
+    "author": "nkasco",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13671#issuecomment-2746191466"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "One user reported that WinRM remoting to an AAD-joined machine worked when the account was listed directly (not via an AAD group) in the Administrators group and the WinRM client SPN prefix registry value was changed to HOST.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2023-12-04T13:11:08Z",
+  "confidence": "medium",
+  "confidence_reason": "Multiple non-maintainer users consistently reproduced the behavior across 7.1.x, but no maintainer confirmed it in the thread.",
+  "detail": "Reported against PowerShell 7.1.0-rc.1 and confirmed by other users on 7.1.1, 7.1.2 and 7.1.3: `Write-Debug 'debug' -Debug`, `Write-Verbose 'verbose' -Verbose` and `Write-Information 'information' -InformationAction Continue` inside the parallel scriptblock produce no output, while the same code without -Parallel (and with Start-Job) shows all streams. A later demonstration showed the preference variables inside the parallel block are reset (e.g. $DebugPreference, $VerbosePreference and $InformationPreference become SilentlyContinue, and $WhatIfPreference becomes False even when set to $true in the caller). The issue was closed as completed on 2023-12-04, but the thread contains no maintainer confirmation or fix reference, so the resolution state in the thread is unclear.",
+  "issue_number": 13816,
+  "issue_title": "ForEach-Object -Parallel / Start-ThreadJob don't honor unsilencing of silent-by-default streams via common parameters",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13816",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets"
+  ],
+  "record_id": "PS-13816-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13816#issuecomment-822910883"
+   },
+   {
+    "author": "ghost",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13816#issuecomment-1021700046"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Inside a ForEach-Object -Parallel or Start-ThreadJob scriptblock, -Verbose, -Debug and -InformationAction Continue do not make the verbose, debug and information streams visible to the caller, even though host, output, error and warning streams do appear.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2023-12-04T13:11:08Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround stated by mklement0 (CONTRIBUTOR, issue author) in the issue body (issue-URL source), with ghost confirming use of the $using: variant in-thread.",
+  "detail": "The issue body states the workaround as passing the same common parameter values to ForEach-Object -Parallel / Start-ThreadJob itself, or setting the corresponding preference variables in the caller's scope. A commenter added an in-scriptblock variant: at the start of the parallel scriptblock, set `$DebugPreference = $using:DebugPreference`, `$VerbosePreference = $using:VerbosePreference` and `$InformationPreference = $using:InformationPreference`. No maintainer verified either variant in the thread.",
+  "issue_number": 13816,
+  "issue_title": "ForEach-Object -Parallel / Start-ThreadJob don't honor unsilencing of silent-by-default streams via common parameters",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13816",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets"
+  ],
+  "record_id": "PS-13816-2",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13816"
+   },
+   {
+    "author": "ghost",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13816#issuecomment-822909832"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Work around the silent-stream problem by also passing the common parameters to ForEach-Object -Parallel / Start-ThreadJob itself, or by setting the corresponding preference variables in the caller's scope, or by copying them into the scriptblock with $using:.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2023-11-27T05:50:25Z",
+  "confidence": "high",
+  "confidence_reason": "Root-cause explanation confirmed by two maintainers, jborean93 and vexx32 (both COLLABORATOR).",
+  "detail": "Reported on PowerShell 7.0.3 / 7.1.0-rc.2 on Windows: `Set-Location \\\\stallbacka\\home\\config` works, but `Set-Location \\` then errors with `Set-Location: Cannot find path 'Microsoft.PowerShell.Core\\FileSystem::' because it does not exist.` Maintainer jborean93 could only reproduce it after first setting the location to a UNC path, and explained that `\\` has special logic meaning the root of the current drive and you cannot connect to `\\\\server` or just `\\\\` as they do not exist/are not valid. Maintainer vexx32 agreed it is an issue with how the filesystem provider determines the root directory from the current location for UNC paths, and that the root should be considered `\\\\servername\\current_share` rather than `\\\\servername`. The issue was later closed for no activity; a 2023-11 comment said it still existed in 7.4.0.",
+  "issue_number": 13854,
+  "issue_title": "UNC: Unable to `Set-Location \\`",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13854",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13854-1",
+  "sources": [
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13854#issuecomment-715583890"
+   },
+   {
+    "author": "vexx32",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13854#issuecomment-717215587"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "After Set-Location to a UNC path, Set-Location \\ fails because \\ is treated as the root of the current 'drive', and a bare \\\\server (or \\\\) is not a valid location; the filesystem provider mis-derives the root for UNC paths.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2023-11-27T05:50:25Z",
+  "confidence": "low",
+  "confidence_reason": "Single community user report with no maintainer confirmation or explanation in the thread.",
+  "detail": "Reported by tolgabalci in 2022-06 and re-confirmed in 2023-11 as still present in 7.4.0: `Get-Item c:\\Windows | Set-Location` causes the issue, whereas `Set-Location c:\\Windows` and `Set-Location (Get-Item c:\\Windows)` work fine. No maintainer explained or confirmed this pipeline-specific variant in the thread; it is a single-user report appended to the UNC root issue.",
+  "issue_number": 13854,
+  "issue_title": "UNC: Unable to `Set-Location \\`",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13854",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13854-2",
+  "sources": [
+   {
+    "author": "tolgabalci",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13854#issuecomment-1161175718"
+   },
+   {
+    "author": "tolgabalci",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13854#issuecomment-1817984987"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Set-Location treats a path received from the pipeline differently from the same path passed as an argument: Get-Item c:\\Windows | Set-Location fails, while Set-Location c:\\Windows and Set-Location (Get-Item c:\\Windows) work.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2026-09-17T05:20:48Z",
+  "confidence": "high",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) explicitly stated the single-parser approach was a design decision.",
+  "detail": "In #2480 a deliberate enhancement was introduced to ignore one or more #-prefixed comment (metadata) lines at the start of data passed to Import-Csv / ConvertFrom-Csv, to support common logging file formats. Maintainer iSazonov said one parser is used for all lines and that this was a design decision, that a new parser would be needed for the header, and that performance must be considered; he pointed to the code in CsvCommands.cs (ParseNextRecord). The unquoted-# comment behavior remains by design; only the double-quoted case was disputed.",
+  "issue_number": 13907,
+  "issue_title": "Import-Csv / ConvertFrom-Csv misinterpret a double-quoted hash  (#) as starting a comment line",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13907",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13907-1",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13907#issuecomment-717692234"
+   }
+  ],
+  "status": "by_design",
+  "summary": "Ignoring #-prefixed comment lines in Import-Csv / ConvertFrom-Csv was a deliberate design decision from #2480, implemented with a single parser for all lines, so distinguishing a quoted '#' in the header would require a new header parser.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2026-09-17T05:20:48Z",
+  "confidence": "high",
+  "confidence_reason": "Known limitation confirmed by mklement0 (CONTRIBUTOR) with a repro, independently confirmed by kakogawa on 7.3.3.",
+  "detail": "Reported against PowerShell 7.1.0-rc.2: `[pscustomobject]@{ '#Tag' = 10; Name = 'foo' } | ConvertTo-Csv | ConvertFrom-Csv | ConvertTo-Json -compress` should return `{\"#Tag\":\"10\",\"Name\":\"foo\"}` but returns $null because the first line is treated as a comment. Community expert mklement0 argued a double-quoted '#' is a bug, not the by-design unquoted-# behavior, since Export-Csv/ConvertTo-Csv always double-quote fields by default. Another user (kakogawa, PowerShell 7.3.3) confirmed the same problem for a first data line starting with an unquoted '#' (e.g. `#1,aaa` with -Header, or a value '#aaa' joined into CSV), where the first row silently disappears. The maintainer relabeled the issue Up-for-Grabs, which mklement0 read as agreement it should be fixed; the issue was eventually closed for no activity in 2026-09 with no fix recorded in the thread.",
+  "issue_number": 13907,
+  "issue_title": "Import-Csv / ConvertFrom-Csv misinterpret a double-quoted hash  (#) as starting a comment line",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/13907",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Cmdlets",
+   "Up-for-Grabs",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-13907-2",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13907#issuecomment-717392999"
+   },
+   {
+    "author": "kakogawa",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/13907#issuecomment-1463363901"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "A double-quoted '#' as the first non-whitespace token of the first line (e.g. the header '\"#Tag\",\"Name\"') is misidentified as a comment line, so the whole first row is dropped and a CSV round-trip through ConvertTo-Csv / ConvertFrom-Csv fails.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2026-02-10T01:10:52Z",
+  "confidence": "high",
+  "confidence_reason": "The workaround code was provided by maintainer TravisEz13 (MEMBER).",
+  "detail": "Maintainer TravisEz13 (MEMBER) posted this workaround code: `$dlls = dir $pshome\\*.dll -Recurse -File | Get-AuthenticodeSignature; $dlls | %{ $sanExt = $_.SignerCertificate.Extensions | Where-Object {$_.Oid.FriendlyName -match 'subject alternative name'}; $sanStr = $sanExt.Format(1); $_.SignerCertificate | Add-Member -Type NoteProperty -Value $sanStr -Name SubjectAlternativeName }`. He later clarified this was a suggested enhancement to be used as a knowledge-base entry and that the code should be translated into C#.",
+  "issue_number": 14006,
+  "issue_title": "Add SubjectAlternativeName to get-authenticode signature",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14006",
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "WG-Security",
+   "In-PR"
+  ],
+  "record_id": "PS-14006-1",
+  "sources": [
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14006#issuecomment-723354217"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Until SubjectAlternativeName is exposed on Get-AuthenticodeSignature output, read it from the signer certificate's extensions yourself by finding the extension whose OID friendly name matches 'subject alternative name' and formatting it.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2026-02-10T01:10:52Z",
+  "confidence": "high",
+  "confidence_reason": "The WG position and the implementation approach were stated by maintainers TravisEz13 (MEMBER) and IISResetMe (COLLABORATOR).",
+  "detail": "Maintainer TravisEz13 (MEMBER) recorded that the Security WG said the Subject Alternative Name has important data and this would be worth implementing. Maintainer IISResetMe (COLLABORATOR) suggested adding a ScriptProperty `SubjectAlternativeNames` (or `SubjectAlternativeNameList`) to the extended type data for [X509Certificate2], similar to DnsNameList (which already attempts this specifically for DNS labels in the SAN extension), and linked a sample implementation. Maintainer TravisEz13 thanked IISResetMe and said he would try to get it done when time allows. The issue carries the In-PR label and was closed as completed in 2026-02, but the chunk names no merged PR, so the shipped state is not established from this thread alone.",
+  "issue_number": 14006,
+  "issue_title": "Add SubjectAlternativeName to get-authenticode signature",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14006",
+  "labels": [
+   "Issue-Enhancement",
+   "Up-for-Grabs",
+   "WG-Security",
+   "In-PR"
+  ],
+  "record_id": "PS-14006-2",
+  "sources": [
+   {
+    "author": "TravisEz13",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14006#issuecomment-767139372"
+   },
+   {
+    "author": "IISResetMe",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14006#issuecomment-983951336"
+   }
+  ],
+  "status": "resolved",
+  "summary": "The Security working group considered exposing the Subject Alternative Name worthwhile, and the proposed implementation is a ScriptProperty SubjectAlternativeNames on the extended type data for [X509Certificate2], similar to the existing DnsNameList.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2025-05-13T00:10:07Z",
+  "confidence": "high",
+  "confidence_reason": "Scope statement from maintainer SteveL-MSFT (MEMBER).",
+  "detail": "Maintainer SteveL-MSFT (MEMBER) stated BinaryFormatter is really only used by remoting for TimeZone, with the only other case being communication between the Out-GridView WPF app and the cmdlet, which can be updated as it is internal communication. He warned the remoting change may require a revision to the PSRP protocol specification and will break legacy clients, although a fallback strategy in the protocol could be possible. Context from the issue body: .NET 7 disabled BinaryFormatter by default across all project types and .NET 8 was to remove its infrastructure; the .NET plan was later updated to removal in .NET 9, with functionality possibly moving to an unsupported out-of-band package.",
+  "issue_number": 14054,
+  "issue_title": "Define a PowerShell BinaryFormatter Obsoletion Strategy",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14054",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-14054-1",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14054#issuecomment-803172142"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "BinaryFormatter in PowerShell is used only by remoting (for TimeZone) and by the internal communication between Out-GridView and its WPF app, so removing it mainly affects those two areas.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2025-05-13T00:10:07Z",
+  "confidence": "high",
+  "confidence_reason": "Code-level analysis by maintainer jborean93 (COLLABORATOR).",
+  "detail": "Maintainer jborean93 (COLLABORATOR) examined the code and found that for the SessionCapability message, neither client nor server uses the TimeZone value; it just defaults to the default time zone of that host (EncodeAndDecode.cs). Older versions are also fine if it is omitted: v2 tries to deserialize the value but is fine if omitted, and PowerShell 3 removed the server-side deserialization for security reasons. The value ultimately only surfaces as PSSenderInfo.ClientTimeZone and is used by nothing else internally. He also noted Out-GridView does not work in a remote session at all (`Out-GridView : Out-GridView does not work in a remote session`), so its BinaryFormatter use needs no remoting backward compatibility. This analysis was offered as the simplest path to dropping BinaryFormatter for remoting.",
+  "issue_number": 14054,
+  "issue_title": "Define a PowerShell BinaryFormatter Obsoletion Strategy",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14054",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-14054-2",
+  "sources": [
+   {
+    "author": "jborean93",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14054#issuecomment-1094380050"
+   }
+  ],
+  "status": "resolved",
+  "summary": "The TimeZone value exchanged in the remoting SessionCapability message is effectively unused, so a PowerShell client can safely stop sending it altogether without breaking remoting.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2025-05-13T00:10:07Z",
+  "confidence": "high",
+  "confidence_reason": "Status and proposed replacement approach stated by maintainer iSazonov (COLLABORATOR) in 2025-01.",
+  "detail": "Maintainer iSazonov (COLLABORATOR, 2025-01) said BinaryFormatter is still used in Out-GridView and pointed to PR #20300. After .NET 9 removed BinaryFormatter, he clarified that PowerShell still has BinaryFormatter in its code (FilterRuleExtensions.cs), that .NET keeps the class only as a dummy to support compiling, and that the compatibility package is impossible to use for compliance reasons. He said PowerShell really uses BinaryFormatter only to create a deep copy of RuleFilter objects (about 20 classes based on RuleFilter), so a deep copy could be made by adding a specific virtual method, or possibly a custom JSON serializer. The reporter fMichaleczek linked the breakage to Out-GridView still being broken in #24749. No strategy resolving the 5.1 SDK backward-compatibility question was recorded in the thread.",
+  "issue_number": 14054,
+  "issue_title": "Define a PowerShell BinaryFormatter Obsoletion Strategy",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14054",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Remoting"
+  ],
+  "record_id": "PS-14054-3",
+  "sources": [
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14054#issuecomment-2617899873"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14054#issuecomment-2618043630"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "As of PowerShell 7.5.0 on .NET 9, BinaryFormatter is still present in the Out-GridView code (used only to deep-copy RuleFilter objects), and Out-GridView is broken (#24749); the unsafe compatibility package cannot be used for compliance reasons.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
+  "closed_at": "2024-02-19T17:29:36Z",
+  "confidence": "high",
+  "confidence_reason": "WG decision reported by maintainer doctordns (COLLABORATOR).",
+  "detail": "The reporter hit `Add-Type: error CS1705: Assembly 'PresentationCore' ... uses 'WindowsBase, Version=5.0.0.0 ...' which has a higher version than referenced assembly 'WindowsBase' ... Version=4.0.0.0` on PowerShell 7.1.0 when passing bare assembly names (System.Management.Automation.dll, PresentationFramework.dll, PresentationCore.dll, WindowsBase.dll, etc.) to Add-Type -ReferencedAssemblies; the same code worked on 5.1 and 7.0. Maintainer doctordns (COLLABORATOR, 2023-08-16) reported the WG review: PowerShell (core) is working as intended, fully qualified assembly names are required because there is no GAC with .NET Core, and the documentation could be improved to clarify this point.",
+  "issue_number": 14096,
+  "issue_title": "Add-Type Mismatched Assemblies",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14096",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "PowerShell-Docs needed",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-14096-1",
+  "sources": [
+   {
+    "author": "doctordns",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14096#issuecomment-1680910984"
+   }
+  ],
+  "status": "by_design",
+  "summary": "The working group reviewed this and decided PowerShell is working as intended: Add-Type callers must supply fully qualified assembly names because there is no GAC with .NET Core; the documentation should be improved to clarify this.",
+  "timeline_fully_covered": true,
+  "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-02-19T17:29:36Z",
+  "confidence": "high",
+  "confidence_reason": "Workaround demonstrated by the reporter and explicitly endorsed by maintainer iSazonov (COLLABORATOR).",
+  "detail": "The reporter (IanBAdams) found that replacing the bare assembly names with fully qualified paths for 7.1 let the code complete successfully for 5.1, 7.0.3 and 7.1: `$PwshPath = Split-Path -Parent (Get-Command -Name pwsh.exe).Path; $ReferencedAssemblies = \"$PwshPath\\System.Management.Automation.dll\", \"$PwshPath\\System.Drawing.dll\", \"$PwshPath\\PresentationFramework.dll\", \"$PwshPath\\PresentationCore.dll\", \"$PwshPath\\WindowsBase.dll\", \"$PwshPath\\System.Xaml.dll\"` (with separate branches for 7.0.* and 5.1.*). Maintainer iSazonov endorsed this approach, replying to another affected user that they need to manually create the right reference as demonstrated above.",
+  "issue_number": 14096,
+  "issue_title": "Add-Type Mismatched Assemblies",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14096",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "PowerShell-Docs needed",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-14096-2",
+  "sources": [
+   {
+    "author": "IanBAdams",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14096#issuecomment-731221468"
+   },
+   {
+    "author": "iSazonov",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14096#issuecomment-856446276"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Work around the Add-Type CS1705 assembly mismatch on PowerShell 7.1 by passing fully qualified paths to the referenced assemblies, built from the pwsh.exe directory.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2024-07-08T19:54:03Z",
+  "confidence": "high",
+  "confidence_reason": "Root cause explained by mklement0 (CONTRIBUTOR), citing the Json.NET author.",
+  "detail": "Reproduction: `$a = \"1\" | ConvertFrom-Json; (@{ $a = 2 }).1` returns nothing in PowerShell 7.1.0, because the hashtable key is [Int64] while the `.1` lookup uses an [Int32] key, and hashtable lookup is type-sensitive. Community expert mklement0 quoted the Json.NET author (via the linked Stack Overflow answer): 'Json.NET by default reads integer values as Int64 because there is no way to know whether the value should be Int32 or Int64, and Int64 is less likely to overflow. For a typed property the deserializer knows to convert the Int64 to a Int32 but because your property is untyped you are getting an Int64.' He added that JSON is a lossy format for .NET types (a JSON number is just a Number primitive, with no [char] type either), so round-trips cannot be expected to preserve exact types, and that ConvertFrom-Json in PS Core goes from [long] straight to [bigint], skipping the [decimal] step that PowerShell number literals use. The issue was still present in 7.3.9 and was closed for no activity in 2024-07 with no maintainer decision recorded in the thread.",
+  "issue_number": 14264,
+  "issue_title": "Powershell Core deserializes numbers in JSON as Int64 vs Windows Powershell which does it as Int32",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14264",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-14264-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14264#issuecomment-734901403"
+   },
+   {
+    "author": "jhoneill",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14264#issuecomment-734723474"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "ConvertFrom-Json in PowerShell Core returns JSON integers as [Int64] because the underlying Json.NET deserializer defaults untyped integers to Int64, which is less likely to overflow; Windows PowerShell returned [Int32].",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-07-08T19:54:03Z",
+  "confidence": "medium",
+  "confidence_reason": "Workarounds proposed by community expert mklement0 and the reporter, with the cross-edition trade-off discussed, but no maintainer confirmed them.",
+  "detail": "Community expert mklement0 suggested simpler workarounds: `@{ $a = 2 }.1l`, `@{ $a = 2 }[1l]`, or `@{ $a = 2 }[[long] 1]`. The reporter noted the `.1l` form works in PowerShell Core but not in Windows PowerShell, so mklement0 offered a cross-edition form: `$a = [long] 1; @{ [int] $a = 2 }.1`. The original reporter's own workaround was to recast the number first: `$a = \"1\" | ConvertFrom-Json; $a = 0 + \"$a\"; (@{ $a = 2 }).1` returns 2. The same type-sensitivity applies more broadly to hashtable keys (e.g. [char] vs [string] keys) and to Group-Object -AsHashTable keys, where callers must cast the lookup key to [int32] on 5.1 but [int64] on Core.",
+  "issue_number": 14264,
+  "issue_title": "Powershell Core deserializes numbers in JSON as Int64 vs Windows Powershell which does it as Int32",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/14264",
+  "labels": [
+   "Issue-Question",
+   "WG-Cmdlets",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-14264-2",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14264#issuecomment-734385777"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/14264#issuecomment-734433351"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Work around the Int64 JSON key mismatch by indexing with an explicit [long] key (e.g. @{ $a = 2 }.1l, [1l] or [[long] 1]), or, for cross-edition scripts, by casting the key back to [int] when building the hashtable.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ }
+]
