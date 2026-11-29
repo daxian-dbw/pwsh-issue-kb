@@ -1,0 +1,1572 @@
+{
+  "10002": {
+    "number": 10002,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 18,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2023-11-23T12:44:03Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      },
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2025-02-25T07:02:59Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 19440,
+        "closer_title": "Fix share completion with provider and spaces",
+        "closer_state": "MERGED",
+        "merged_at": "2025-02-25T07:02:57Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2025-02-25T07:02:59Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 19440,
+      "closer_title": "Fix share completion with provider and spaces",
+      "closer_state": "MERGED",
+      "merged_at": "2025-02-25T07:02:57Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 19440,
+    "last_closer_merged_at": "2025-02-25T07:02:57Z"
+  },
+  "15524": {
+    "number": 15524,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 28,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2024-02-23T06:02:25Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2024-02-23T06:02:25Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "16874": {
+    "number": 16874,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 38,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2023-11-22T11:03:27Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      },
+      {
+        "closed_by": "SeeminglyScience",
+        "closed_at": "2025-07-15T17:42:10Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 25726,
+        "closer_title": "Fix debug tracing error with magic extents",
+        "closer_state": "MERGED",
+        "merged_at": "2025-07-15T17:42:09Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "SeeminglyScience",
+      "closed_at": "2025-07-15T17:42:10Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 25726,
+      "closer_title": "Fix debug tracing error with magic extents",
+      "closer_state": "MERGED",
+      "merged_at": "2025-07-15T17:42:09Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 25726,
+    "last_closer_merged_at": "2025-07-15T17:42:09Z"
+  },
+  "19742": {
+    "number": 19742,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 29,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2026-09-25T04:51:42Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2026-09-25T04:51:42Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "19748": {
+    "number": 19748,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 16,
+    "closes": [
+      {
+        "closed_by": "theJasonHelmick",
+        "closed_at": "2024-03-07T21:53:02Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "theJasonHelmick",
+      "closed_at": "2024-03-07T21:53:02Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20222": {
+    "number": 20222,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 9,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2025-10-30T23:27:55Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2025-10-30T23:27:55Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20400": {
+    "number": 20400,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 46,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2024-05-01T05:45:01Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2024-05-01T05:45:01Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20648": {
+    "number": 20648,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 14,
+    "closes": [
+      {
+        "closed_by": "matteocoder",
+        "closed_at": "2026-05-09T10:22:01Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "matteocoder",
+      "closed_at": "2026-05-09T10:22:01Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20711": {
+    "number": 20711,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 14,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2023-11-30T05:13:08Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 20745,
+        "closer_title": "Fix `Group-Object` output using interpolated strings",
+        "closer_state": "MERGED",
+        "merged_at": "2023-11-30T05:13:07Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2023-11-30T05:13:08Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 20745,
+      "closer_title": "Fix `Group-Object` output using interpolated strings",
+      "closer_state": "MERGED",
+      "merged_at": "2023-11-30T05:13:07Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 20745,
+    "last_closer_merged_at": "2023-11-30T05:13:07Z"
+  },
+  "20716": {
+    "number": 20716,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 23,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2024-05-01T05:44:59Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2024-05-01T05:44:59Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20731": {
+    "number": 20731,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 28,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2024-01-11T06:49:33Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 20734,
+        "closer_title": "Fix regression -Tail 0 -Wait",
+        "closer_state": "MERGED",
+        "merged_at": "2024-01-11T06:49:31Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2024-01-11T06:49:33Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 20734,
+      "closer_title": "Fix regression -Tail 0 -Wait",
+      "closer_state": "MERGED",
+      "merged_at": "2024-01-11T06:49:31Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 20734,
+    "last_closer_merged_at": "2024-01-11T06:49:31Z"
+  },
+  "20748": {
+    "number": 20748,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 5,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2023-11-29T11:57:49Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2023-11-29T11:57:49Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20750": {
+    "number": 20750,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 218,
+    "closes": [
+      {
+        "closed_by": "bradwilson",
+        "closed_at": "2024-04-24T00:39:42Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      },
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2024-04-24T23:03:12Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 21529,
+        "closer_title": "Expand `~` to `$home` on Windows with tab completion",
+        "closer_state": "MERGED",
+        "merged_at": "2024-04-24T23:03:11Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2024-04-24T23:03:12Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 21529,
+      "closer_title": "Expand `~` to `$home` on Windows with tab completion",
+      "closer_state": "MERGED",
+      "merged_at": "2024-04-24T23:03:11Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 21529,
+    "last_closer_merged_at": "2024-04-24T23:03:11Z"
+  },
+  "20768": {
+    "number": 20768,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 13,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2023-12-13T19:46:24Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 20913,
+        "closer_title": "Fix four issues for the WDAC logging feature",
+        "closer_state": "MERGED",
+        "merged_at": "2023-12-13T19:46:22Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2023-12-13T19:46:24Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 20913,
+      "closer_title": "Fix four issues for the WDAC logging feature",
+      "closer_state": "MERGED",
+      "merged_at": "2023-12-13T19:46:22Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 20913,
+    "last_closer_merged_at": "2023-12-13T19:46:22Z"
+  },
+  "20785": {
+    "number": 20785,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 37,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2023-12-13T19:46:23Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 20913,
+        "closer_title": "Fix four issues for the WDAC logging feature",
+        "closer_state": "MERGED",
+        "merged_at": "2023-12-13T19:46:22Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2023-12-13T19:46:23Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 20913,
+      "closer_title": "Fix four issues for the WDAC logging feature",
+      "closer_state": "MERGED",
+      "merged_at": "2023-12-13T19:46:22Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 20913,
+    "last_closer_merged_at": "2023-12-13T19:46:22Z"
+  },
+  "20895": {
+    "number": 20895,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 23,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2023-12-12T20:38:26Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2023-12-12T20:38:26Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20914": {
+    "number": 20914,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 8,
+    "closes": [
+      {
+        "closed_by": "chrisdent-de",
+        "closed_at": "2023-12-13T13:29:01Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "chrisdent-de",
+      "closed_at": "2023-12-13T13:29:01Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20920": {
+    "number": 20920,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 12,
+    "closes": [
+      {
+        "closed_by": "mklement0",
+        "closed_at": "2023-12-15T22:29:00Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "mklement0",
+      "closed_at": "2023-12-15T22:29:00Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20934": {
+    "number": 20934,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 32,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2024-01-09T20:57:03Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2024-01-09T20:57:03Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20945": {
+    "number": 20945,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 24,
+    "closes": [
+      {
+        "closed_by": "lbussell",
+        "closed_at": "2024-05-14T22:10:15Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "lbussell",
+      "closed_at": "2024-05-14T22:10:15Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "20984": {
+    "number": 20984,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 13,
+    "closes": [
+      {
+        "closed_by": "MartinGC94",
+        "closed_at": "2024-01-02T10:27:40Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "MartinGC94",
+      "closed_at": "2024-01-02T10:27:40Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "21013": {
+    "number": 21013,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 26,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2024-11-07T19:59:48Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2024-11-07T19:59:48Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "21186": {
+    "number": 21186,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 69,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2025-08-16T10:47:37Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2025-08-16T10:47:37Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "21221": {
+    "number": 21221,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 9,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2024-02-26T23:11:21Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 21223,
+        "closer_title": "Fix $_ type inference crash",
+        "closer_state": "MERGED",
+        "merged_at": "2024-02-26T23:11:19Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2024-02-26T23:11:21Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 21223,
+      "closer_title": "Fix $_ type inference crash",
+      "closer_state": "MERGED",
+      "merged_at": "2024-02-26T23:11:19Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 21223,
+    "last_closer_merged_at": "2024-02-26T23:11:19Z"
+  },
+  "21372": {
+    "number": 21372,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 11,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2024-07-01T22:46:40Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 21387,
+        "closer_title": "Fix up .NET method invocation with Optional arg",
+        "closer_state": "MERGED",
+        "merged_at": "2024-07-01T22:46:39Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2024-07-01T22:46:40Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 21387,
+      "closer_title": "Fix up .NET method invocation with Optional arg",
+      "closer_state": "MERGED",
+      "merged_at": "2024-07-01T22:46:39Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 21387,
+    "last_closer_merged_at": "2024-07-01T22:46:39Z"
+  },
+  "21392": {
+    "number": 21392,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 16,
+    "closes": [
+      {
+        "closed_by": "SeeminglyScience",
+        "closed_at": "2025-10-07T22:34:17Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 25788,
+        "closer_title": "Add property and event for debug attach",
+        "closer_state": "MERGED",
+        "merged_at": "2025-10-07T22:34:16Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "SeeminglyScience",
+      "closed_at": "2025-10-07T22:34:17Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 25788,
+      "closer_title": "Add property and event for debug attach",
+      "closer_state": "MERGED",
+      "merged_at": "2025-10-07T22:34:16Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 25788,
+    "last_closer_merged_at": "2025-10-07T22:34:16Z"
+  },
+  "24014": {
+    "number": 24014,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 11,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2024-08-01T18:19:49Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 24032,
+        "closer_title": "Fix Hyper-V Remoting when using remoting import",
+        "closer_state": "MERGED",
+        "merged_at": "2024-08-01T18:19:47Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2024-08-01T18:19:49Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 24032,
+      "closer_title": "Fix Hyper-V Remoting when using remoting import",
+      "closer_state": "MERGED",
+      "merged_at": "2024-08-01T18:19:47Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 24032,
+    "last_closer_merged_at": "2024-08-01T18:19:47Z"
+  },
+  "24205": {
+    "number": 24205,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 10,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2025-03-13T10:04:04Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 19830,
+        "closer_title": "Improve variable type inference",
+        "closer_state": "MERGED",
+        "merged_at": "2025-03-13T10:04:02Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2025-03-13T10:04:04Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 19830,
+      "closer_title": "Improve variable type inference",
+      "closer_state": "MERGED",
+      "merged_at": "2025-03-13T10:04:02Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 19830,
+    "last_closer_merged_at": "2025-03-13T10:04:02Z"
+  },
+  "24254": {
+    "number": 24254,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 25,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2026-09-25T04:51:36Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2026-09-25T04:51:36Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "24602": {
+    "number": 24602,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 14,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2024-12-04T07:34:16Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2024-12-04T07:34:16Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "24848": {
+    "number": 24848,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 9,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2025-02-24T21:52:28Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2025-02-24T21:52:28Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "24878": {
+    "number": 24878,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 57,
+    "closes": [
+      {
+        "closed_by": "Marc013",
+        "closed_at": "2025-01-27T06:32:01Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "Marc013",
+      "closed_at": "2025-01-27T06:32:01Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "24897": {
+    "number": 24897,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 5,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2025-01-29T16:06:55Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2025-01-29T16:06:55Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "24919": {
+    "number": 24919,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 9,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2025-02-01T16:19:33Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2025-02-01T16:19:33Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "25362": {
+    "number": 25362,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 19,
+    "closes": [
+      {
+        "closed_by": "jshigetomi",
+        "closed_at": "2025-04-28T16:00:23Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 25438,
+        "closer_title": "Update metadata.json",
+        "closer_state": "MERGED",
+        "merged_at": "2025-04-28T16:00:21Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "jshigetomi",
+      "closed_at": "2025-04-28T16:00:23Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 25438,
+      "closer_title": "Update metadata.json",
+      "closer_state": "MERGED",
+      "merged_at": "2025-04-28T16:00:21Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 25438,
+    "last_closer_merged_at": "2025-04-28T16:00:21Z"
+  },
+  "25432": {
+    "number": 25432,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 36,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2025-05-07T17:50:08Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "microsoft-github-policy-service",
+      "closed_at": "2025-05-07T17:50:08Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "26277": {
+    "number": 26277,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 18,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2025-10-23T23:19:56Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 26291,
+        "closer_title": "Fix a regression in the API `CompletionCompleters.CompleteFilename()` that causes null reference exception",
+        "closer_state": "MERGED",
+        "merged_at": "2025-10-23T23:19:55Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2025-10-23T23:19:56Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 26291,
+      "closer_title": "Fix a regression in the API `CompletionCompleters.CompleteFilename()` that causes null reference exception",
+      "closer_state": "MERGED",
+      "merged_at": "2025-10-23T23:19:55Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 26291,
+    "last_closer_merged_at": "2025-10-23T23:19:55Z"
+  },
+  "26497": {
+    "number": 26497,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 13,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2025-11-20T23:17:05Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2025-11-20T23:17:05Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "26568": {
+    "number": 26568,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 9,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2025-12-18T04:17:47Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2025-12-18T04:17:47Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "26601": {
+    "number": 26601,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 17,
+    "closes": [
+      {
+        "closed_by": "iSazonov",
+        "closed_at": "2025-12-12T04:26:47Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 26602,
+        "closer_title": "Fix $PSDefaultParameterValues leak causing tests to skip unexpectedly",
+        "closer_state": "MERGED",
+        "merged_at": "2025-12-12T04:26:46Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "iSazonov",
+      "closed_at": "2025-12-12T04:26:47Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 26602,
+      "closer_title": "Fix $PSDefaultParameterValues leak causing tests to skip unexpectedly",
+      "closer_state": "MERGED",
+      "merged_at": "2025-12-12T04:26:46Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 26602,
+    "last_closer_merged_at": "2025-12-12T04:26:46Z"
+  },
+  "26630": {
+    "number": 26630,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 11,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-01-12T18:49:36Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-01-12T18:49:36Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "26665": {
+    "number": 26665,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 17,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-01-12T18:44:56Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 26669,
+        "closer_title": "Fix the CLR internal error and null ref exception when running `show-command` with PowerShell API",
+        "closer_state": "MERGED",
+        "merged_at": "2026-01-12T18:44:55Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-01-12T18:44:56Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 26669,
+      "closer_title": "Fix the CLR internal error and null ref exception when running `show-command` with PowerShell API",
+      "closer_state": "MERGED",
+      "merged_at": "2026-01-12T18:44:55Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 26669,
+    "last_closer_merged_at": "2026-01-12T18:44:55Z"
+  },
+  "26784": {
+    "number": 26784,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 12,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-02-18T19:39:55Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 26785,
+        "closer_title": "Fix up default value for in parameters",
+        "closer_state": "MERGED",
+        "merged_at": "2026-02-18T19:39:53Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-02-18T19:39:55Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 26785,
+      "closer_title": "Fix up default value for in parameters",
+      "closer_state": "MERGED",
+      "merged_at": "2026-02-18T19:39:53Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 26785,
+    "last_closer_merged_at": "2026-02-18T19:39:53Z"
+  },
+  "27559": {
+    "number": 27559,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 30,
+    "closes": [
+      {
+        "closed_by": "microsoft-github-policy-service",
+        "closed_at": "2026-06-19T21:35:10Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      },
+      {
+        "closed_by": "kilasuit",
+        "closed_at": "2026-06-20T22:58:40Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "kilasuit",
+      "closed_at": "2026-06-20T22:58:40Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "27906": {
+    "number": 27906,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 5,
+    "closes": [
+      {
+        "closed_by": "kilasuit",
+        "closed_at": "2026-09-01T16:57:47Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "kilasuit",
+      "closed_at": "2026-09-01T16:57:47Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "27907": {
+    "number": 27907,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 6,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-09-17T23:43:40Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-09-17T23:43:40Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "27982": {
+    "number": 27982,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 8,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-09-17T23:44:06Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-09-17T23:44:06Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "27995": {
+    "number": 27995,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 4,
+    "closes": [
+      {
+        "closed_by": "pennan71",
+        "closed_at": "2026-09-09T17:00:55Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "pennan71",
+      "closed_at": "2026-09-09T17:00:55Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "28115": {
+    "number": 28115,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 18,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-10-23T22:05:10Z",
+        "closer_kind": "PullRequest",
+        "closer_number": 28116,
+        "closer_title": "Fix Clear-Host for remote Windows PSSession",
+        "closer_state": "MERGED",
+        "merged_at": "2026-10-23T22:05:09Z",
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-10-23T22:05:10Z",
+      "closer_kind": "PullRequest",
+      "closer_number": 28116,
+      "closer_title": "Fix Clear-Host for remote Windows PSSession",
+      "closer_state": "MERGED",
+      "merged_at": "2026-10-23T22:05:09Z",
+      "closer_commit": null
+    },
+    "last_closer_pr": 28116,
+    "last_closer_merged_at": "2026-10-23T22:05:09Z"
+  },
+  "28218": {
+    "number": 28218,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 10,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-10-28T20:09:41Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-10-28T20:09:41Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  },
+  "28245": {
+    "number": 28245,
+    "state": "CLOSED",
+    "timeline_complete": true,
+    "timeline_total_count": 6,
+    "closes": [
+      {
+        "closed_by": "daxian-dbw",
+        "closed_at": "2026-10-28T20:09:54Z",
+        "closer_kind": null,
+        "closer_number": null,
+        "closer_title": null,
+        "closer_state": null,
+        "merged_at": null,
+        "closer_commit": null
+      }
+    ],
+    "last_close": {
+      "closed_by": "daxian-dbw",
+      "closed_at": "2026-10-28T20:09:54Z",
+      "closer_kind": null,
+      "closer_number": null,
+      "closer_title": null,
+      "closer_state": null,
+      "merged_at": null,
+      "closer_commit": null
+    },
+    "last_closer_pr": null,
+    "last_closer_merged_at": null
+  }
+}

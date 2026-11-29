@@ -448,6 +448,44 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2024-01-15T09:53:58Z",
+  "confidence": "low",
+  "confidence_reason": "Precise repro by mklement0 (CONTRIBUTOR) in the body, corroborated by one other user reproducing the same error; no maintainer verdict and no retest after the JsonSchema.Net update.",
+  "detail": "Repro: $obj = [Newtonsoft.Json.JsonConvert]::DeserializeObject('{ \"foo\": \"bar\" }'); $obj.foo.ToString() works, but \"$($obj.foo)\" yields '' and piping $obj.foo to Out-Default throws 'Target type System.Collections.IEnumerator is not a value type or a non-abstract class. (Parameter 'targetType')'. Another user reproduced the same error calling JObject.IsValid with a JsonSchema in 7.3.3. A contributor noted the JSON Schema implementation had since moved to JsonSchema.Net and asked for a retest; no retest was reported. Seen on PowerShell 7.0.0-preview.4 and Windows PowerShell 5.1; no root cause was established and no maintainer ruled on it.",
+  "issue_number": 10652,
+  "issue_title": "Working directly with certain .NET types, such as Newtonsoft.Json's, is broken: implicit stringification",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/10652",
+  "labels": [
+   "Issue-Question",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-10652-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10652"
+   },
+   {
+    "author": "iRon7",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10652#issuecomment-1470736801"
+   },
+   {
+    "author": "gregsdennis",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/10652#issuecomment-1631634040"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "[Newtonsoft.Json.Linq.JValue] instances implicitly convert to the empty string in PowerShell (affecting default output formatting and string interpolation), while calling .ToString() explicitly works as expected.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
   "closed_at": "2026-09-17T05:20:49Z",
   "confidence": "high",
   "confidence_reason": "Workaround demonstrated by mklement0 and dkaszews (both CONTRIBUTOR), who each showed the approach working in-thread.",
@@ -4735,9 +4773,36 @@
   "type": "answer"
  },
  {
+  "closed_at": "2024-08-11T09:04:35Z",
+  "confidence": "medium",
+  "confidence_reason": "Precise repro by the reporter rjmholt (COLLABORATOR) in the body; no maintainer verdict and no second-party confirmation, so medium at most for a reporter self-report.",
+  "detail": "Repro: mod.psm1 defines $script:Counter = 0, Invoke-Script (& $Script) and Add-Counter ($script:Counter++); run.ps1 imports the module and calls Invoke-Script ./inner.ps1 where inner.ps1 calls Add-Counter. Expected output 'Pre-invoke: 0 / Incrementing: 0 / Post-invoke: 1'; actual 'Pre-invoke: 0 / Incrementing: (empty) / Post-invoke: 0'. Reported against 7.2-preview.5 and also seen in Windows PowerShell 5.1. No maintainer verdict, fix, or verified workaround in the thread; the issue was closed for inactivity.",
+  "issue_number": 15465,
+  "issue_title": "Script module scope variables not available to module commands invoked through script",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/15465",
+  "labels": [
+   "WG-Engine",
+   "WG-Reviewed",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-15465-1",
+  "sources": [
+   {
+    "author": "rjmholt",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/15465"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "In a script module, a $script: scoped variable is not visible to a module function when that function is invoked through a script file (inner.ps1 calling Add-Counter sees an empty $script:Counter), while invoking the same function through a scriptblock works as expected.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
   "closed_at": "2024-02-23T06:02:25Z",
   "confidence": "high",
-  "confidence_reason": "Fixed status confirmed by collaborator theJasonHelmick after Interactive Working Group review, with the fixing PR (#18735) cited by another user.",
+  "confidence_reason": "Fixed status confirmed by collaborator theJasonHelmick after Interactive Working Group review, with the fixing PR (#18735) cited by another user. Fix confirmed by PR #18735 (merged 2023-01-25).",
   "detail": "`Write-Progress -PercentComplete 0` displayed a full (yellow) progress bar instead of an empty one, starting in 7.2.0-preview.6 (7.1 and earlier showed an empty black bar). A user reproduced it in 7.3.3 but not in 7.4.0-preview.2; another user identified the fix as PR #18735 (via issue #18850, a duplicate). The author still reproduced it in 7.3.9, but collaborator theJasonHelmick reported the Interactive Working Group reviewed it and it does not reproduce in 7.4, so the fix landed in 7.4 and the bug may still reproduce in 7.3.x. As a workaround on affected versions, start at 1% or a small decimal like 0.1 instead of 0.",
   "issue_number": 15524,
   "issue_title": "Write-Progress and Cmdlet.WriteProgress() display 0% complete as 100% complete",
@@ -4951,6 +5016,38 @@
   "summary": "The Engine WG agrees compiler-generated members like `<Clone>$` on record types should be hidden from `Get-Member` and tab completion by default (visible with `-Force`), but this was never implemented.",
   "timeline_fully_covered": true,
   "type": "design_decision"
+ },
+ {
+  "closed_at": "2024-04-07T06:29:38Z",
+  "confidence": "low",
+  "confidence_reason": "Precise repro by mklement0 (CONTRIBUTOR) plus an inconclusive maintainer investigation; no verdict or fix.",
+  "detail": "Repro on 7.2.0-preview.7: [Custom]::new() shows C first. Maintainer IISResetMe (COLLABORATOR) investigated and found the reflected member order of dynamic types is not consistent even on .NET Framework / Windows PowerShell 5.1, and that whether property metadata is enumerated before or after formatting affects both the created type and the order in the type adapter; the investigation reached no conclusion and no fix or verdict followed. The issue was closed for inactivity.",
+  "issue_number": 15679,
+  "issue_title": "Mixing initialized and uninitialized properties in custom classes breaks the ordering of properties",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/15679",
+  "labels": [
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-15679-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/15679"
+   },
+   {
+    "author": "IISResetMe",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/15679#issuecomment-1125039311"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "In a custom class, mixing uninitialized properties with initialized ones changes the displayed property order: e.g. class Custom with [string] $A, $B and [string] $C = 'value' displays as C, A, B instead of the declared A, B, C order.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
  },
  {
   "closed_at": "2024-06-03T03:43:12Z",
@@ -6153,7 +6250,7 @@
   "detail": "Repro: enable tracing and run a script that constructs a class with a method (or a class with no explicit constructor); the trace throws instead of printing the trace line. Maintainer daxian-dbw confirmed in 2022-05-12 that the WG agreed this is a bug and needs to be fixed (though it is a corner case), and said he would create a PR. The reporter (ghost) created the follow-up issue #17836 at daxian-dbw's request with a minimal repro, where the underlying mechanism was analyzed (the assignment output pipe is swapped to a temporary list and PipelineOps.PipelineResult is supposed to clear it but is not in a finally block, so a return skips the clear and the pipe is flushed). The issue was later fixed by jborean93's PR #25726 (2025-07-04) and closed 2025-07-15.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Bug confirmed by maintainer daxian-dbw, and the fix PR #25726 by collaborator jborean93 closed the issue.",
+  "confidence_reason": "Bug confirmed by maintainer daxian-dbw, and the fix PR #25726 by collaborator jborean93 closed the issue. Fix confirmed by PR #25726 (merged 2025-07-15).",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -8993,6 +9090,38 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2024-02-06T11:41:50Z",
+  "confidence": "medium",
+  "confidence_reason": "Precise repro and analysis by mklement0 (CONTRIBUTOR), but another contributor disputed the premise and no maintainer gave a verdict, so medium.",
+  "detail": "Repro (requires the experimental PSNativeCommandErrorActionPreference feature, 7.4.0-preview.1): './test.ps1' containing '\"hi\"; exit 5' prints 'hi' and triggers 'uh-oh' via ||, but with the preference set it produces no NativeCommandExitException. The reporter argues this is an unjustified inconsistency since the preference acts on $LASTEXITCODE. Another contributor questioned whether a .ps1 script should count as a native command; the reporter rebutted, but no maintainer ruled on it and the issue was closed for inactivity.",
+  "issue_number": 19062,
+  "issue_title": "`$PSNativeCommandUseErrorActionPreference` only acts on child process exit codes, not also on those set by `.ps1` scripts",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/19062",
+  "labels": [
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-19062-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/19062"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/19062#issuecomment-1656749958"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "With $PSNativeCommandUseErrorActionPreference = $true, a nonzero exit code from a native command raises an error, but a nonzero exit code set by a .ps1 script via 'exit $n' does not, even though such scripts are otherwise treated like native programs for $LASTEXITCODE and the && / || pipeline-chain operators.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
   "record_id": "PS-1912-1",
   "issue_number": 1912,
   "issue_title": "Output cutoff at 74 chars per line",
@@ -10787,6 +10916,39 @@
   ],
   "closed_at": "2023-12-14T01:01:20Z",
   "timeline_fully_covered": true
+ },
+ {
+  "closed_at": "2023-12-13T00:42:36Z",
+  "confidence": "low",
+  "confidence_reason": "Core rule is cited secondhand from another issue (#19757) with only one other user agreeing in-thread and no maintainer confirmation, so low.",
+  "detail": "Example: class Foo { $Foo = 'bar'; [string] Get() { return $Foo } } fails; 'return $this.Foo' is required. The scoping rule was quoted in the body from a comment by jhoneill in #19757 and is described as documented behavior. The issue proposed improving the error message with a hint to use $this.<PropertyName>; one user agreed the improved message would help, but the improvement was never implemented and the issue was closed for inactivity.",
+  "issue_number": 19767,
+  "issue_title": "PowerShell custom classes: Improve the error message for ineffective attempts to access instance properties via their declaring variables",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/19767",
+  "labels": [
+   "Issue-Enhancement",
+   "Needs-Triage",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-19767-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/19767"
+   },
+   {
+    "author": "aksarben",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/19767#issuecomment-1581857418"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Inside a class method, an instance property cannot be accessed through its declaring variable (e.g. 'return $Foo' in a method of class Foo fails with 'Variable is not assigned in the method'); it must be referenced as $this.Foo, because scopes are not inherited into methods. The error message gives no hint of this.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
  },
  {
   "record_id": "PS-19775-1",
@@ -12602,7 +12764,7 @@
   "detail": "daxian-dbw (MEMBER): \"This was caused by a race condition in `Add-Type`. The data structure used for caching type names and assemblies were not thread-safe, and when running Add-Type with the same C# code from multiple Runspaces simultaneously, these caches may be accessed at the same time, and that will cause a race condition... This has been fixed by #19471\". The reporter hit it when a module function using Add-Type ran in parallel over images. The issue carries the Resolution-Fixed label.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Diagnosed by maintainer daxian-dbw; fixed by PR #19471.",
+  "confidence_reason": "Diagnosed by maintainer daxian-dbw; fixed by PR #19471. Fix confirmed by PR #19471 (merged 2023-04-13).",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -12939,7 +13101,7 @@
   "detail": "mklement0: it seems \"an exception occurs behind the scenes due to the process handle not being available (for reasons unknown to me), which PowerShell quietly swallows, causing `$null` to be returned from `.ExitCode` (and `.Handle)\". Worked in 7.3.10; broken in 7.4.0; on Unix -NoNewWindow is implied so both forms behave the same. [System.Diagnostics.Process] used directly does not have the problem.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Diagnosed by mklement0 (CONTRIBUTOR) with a detailed mechanism (handle unavailable, exception quietly swallowed); the symptom was confirmed by multiple users; fix expected in 7.4.1 via #20866 and the issue closed Resolution-Fixed.",
+  "confidence_reason": "Diagnosed by mklement0 (CONTRIBUTOR) with a detailed mechanism (handle unavailable, exception quietly swallowed); the symptom was confirmed by multiple users; fix expected in 7.4.1 via #20866 and the issue closed Resolution-Fixed. Fix confirmed by PR #20866 (merged 2023-12-08).",
   "sources": [
    {
     "author": "mklement0",
@@ -13724,7 +13886,7 @@
   "detail": "The completion gap was fixed by PR #24194. MartinGC94 reported the fix in 2026-05-04 and the reporter (matteocoder) confirmed 'Yes, it works now' on 2026-05-09, when the issue closed.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Reporter matteocoder explicitly confirmed ('Yes, it works now'); MartinGC94 (CONTRIBUTOR) identified the fixing PR #24194.",
+  "confidence_reason": "Reporter matteocoder explicitly confirmed ('Yes, it works now'); MartinGC94 (CONTRIBUTOR) identified the fixing PR #24194. Fix confirmed by PR #24194 (merged 2025-02-27).",
   "sources": [
    {
     "author": "MartinGC94",
@@ -14130,7 +14292,7 @@
   "detail": "Since 7.4.0, Group-Object cannot group strings containing curly braces. The cause was PR #20608, which accidentally reverted the call StringBuilder.Append(CultureInfo, $\"{interpolated}\") back to AppendFormat() while keeping the interpolated string, so the interpolated value is treated as the format string and any '{' or '}' in it throws a FormatException.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Confirmed by mawosoft (CONTRIBUTOR), who identified the exact regression in PR #20608 with the code-level mechanism.",
+  "confidence_reason": "Confirmed by mawosoft (CONTRIBUTOR), who identified the exact regression in PR #20608 with the code-level mechanism. Fix confirmed by PR #20745 (merged 2023-11-30).",
   "sources": [
    {
     "author": "mawosoft",
@@ -14180,7 +14342,7 @@
   "detail": "Start-Process with -PassThru and -RedirectStandardOutput in 7.4.0 does not return the process object completely (properties such as ExitCode are missing). mklement0 identified it as a duplicate of #5421 (see also #20400) and noted a fix may land in 7.4.1 via PR #20866, which mentions the related #20400 issue. The issue closed 2024-05-01 with the Resolution-Fixed label.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Confirmed by mklement0 (CONTRIBUTOR), who identified the duplicate (#5421) and the fix PR #20866.",
+  "confidence_reason": "Confirmed by mklement0 (CONTRIBUTOR), who identified the duplicate (#5421) and the fix PR #20866. Fix confirmed by PR #20866 (merged 2023-12-08).",
   "sources": [
    {
     "author": "mklement0",
@@ -14373,7 +14535,7 @@
   "detail": "In 7.4.0, Get-Content -Tail 0 -Wait ignores -Wait and stops immediately. The reporter traced this to PR #19715, whose fast return (if TotalCount == 0 || Tail == 0, return without reading anything) did not consider the meaningful and previously supported combination of -Tail 0 with -Wait. The PR author (CarloToso) confirmed it was an oversight on his part.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Confirmed by CarloToso (CONTRIBUTOR, author of PR #19715), who confirmed the -Tail 0/-Wait combination was an oversight.",
+  "confidence_reason": "Confirmed by CarloToso (CONTRIBUTOR, author of PR #19715), who confirmed the -Tail 0/-Wait combination was an oversight. Fix confirmed by PR #20734 (merged 2024-01-11).",
   "sources": [
    {
     "author": "ghost",
@@ -14625,7 +14787,7 @@
   "detail": "In 7.4.0, tab completion stopped converting a leading '~' to the full home path. The change was intentional (PR #19489): completion results now retain the '~'. On Windows this breaks paths passed to native executables, because PowerShell performs tilde expansion only on Unix-like platforms, so an external program receives '~' verbatim instead of the home directory.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Confirmed by MartinGC94 (CONTRIBUTOR, involved in PR #19489), who confirmed the change was intentional.",
+  "confidence_reason": "Confirmed by MartinGC94 (CONTRIBUTOR, involved in PR #19489), who confirmed the change was intentional. Fix confirmed by PR #21529 (merged 2024-04-24).",
   "sources": [
    {
     "author": "MartinGC94",
@@ -14658,7 +14820,7 @@
   "detail": "The reporter (bradwilson) thanked SteveL-MSFT for the fix on 2024-04-24 and the issue closed the same day, though no fix PR is named in the thread. Separately, mklement0 noted that runtime expansion of unquoted '~' at the start of arguments passed to external programs is coming to Windows via PR #20402, as the experimental feature PSNativeWindowsTildeExpansion, presumably first in 7.5.0-preview.2. Quoted '~' is still not expanded, by design, matching Unix behavior.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Reporter bradwilson thanked maintainer SteveL-MSFT for the fix and the issue closed the same day; mklement0 (CONTRIBUTOR) documented the PSNativeWindowsTildeExpansion follow-up (PR #20402).",
+  "confidence_reason": "Reporter bradwilson thanked maintainer SteveL-MSFT for the fix and the issue closed the same day; mklement0 (CONTRIBUTOR) documented the PSNativeWindowsTildeExpansion follow-up (PR #20402). Fix confirmed by PR #21529 (merged 2024-04-24).",
   "sources": [
    {
     "author": "bradwilson",
@@ -15503,6 +15665,49 @@
   "type": "workaround"
  },
  {
+  "closed_at": "2023-12-07T20:30:56Z",
+  "confidence": "medium",
+  "confidence_reason": "Multiple non-maintainer users agree and the reporter reproduced the failure outside PowerShell under the .NET 8 SDK, but there is no maintainer confirmation, so medium.",
+  "detail": "Repro on 7.4.0: (New-Object System.Net.Http.HttpClient).GetStringAsync('http://www.google.com') faults on the first call and succeeds on the second; Invoke-WebRequest fails the same way. The reporter reproduced it in a C# program built with the .NET 8 SDK outside PowerShell (first run throws the SocketException, second run returns 200), and the discussion points to dotnet/runtime#60644, where the recommended mitigation is application-level retries. PowerShell 5.1 on the same machine is unaffected. The issue was closed as Resolution-External.",
+  "issue_number": 20813,
+  "issue_title": "System.Net.Http.HttpClient always fails on first attempted connection",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/20813",
+  "labels": [
+   "Resolution-External"
+  ],
+  "record_id": "PS-20813-1",
+  "sources": [
+   {
+    "author": "mkellen1",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20813"
+   },
+   {
+    "author": "CarnaViire",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20813#issuecomment-1835242442"
+   },
+   {
+    "author": "mkellen1",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20813#issuecomment-1836411512"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20813#issuecomment-1836418379"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "In PowerShell 7.2 and later, the first HttpClient / Invoke-WebRequest connection attempt in a session fails with 'Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host' (SocketError 10054, ConnectionReset); subsequent attempts in the same session succeed. The cause is external to PowerShell: the .NET 6 change to HttpClient's internal retry policy (dotnet/runtime#60644), confirmed by reproducing the same failure in a standalone .NET 8 SDK console app outside PowerShell.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
   "closed_at": "2025-12-18T19:50:58Z",
   "confidence": "high",
   "confidence_reason": "Confirmed by maintainer TobiasPSP (COLLABORATOR) reporting the Cmdlets working group decision, and the workaround was given by maintainer IISResetMe (COLLABORATOR).",
@@ -15791,6 +15996,38 @@
   ],
   "status": "workaround_available",
   "summary": "Insert a PowerShell `Filter-X509` function between `openssl s_client` and `openssl x509` to pass through only the lines between `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----`; the reporter confirmed it works.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
+ },
+ {
+  "closed_at": "2025-12-19T15:15:08Z",
+  "confidence": "medium",
+  "confidence_reason": "Two non-maintainer users agree the setting works, but no maintainer or contributor confirmed it, so medium.",
+  "detail": "This only silences the notification; it does not implement the requested feature of disabling the update check by default when PowerShell is installed with Microsoft Update (ENABLE_MU/USE_MU) or from the Microsoft Store. That feature request was closed as not_planned, so the environment variable remains the available mitigation, not a change of the default.",
+  "issue_number": 20833,
+  "issue_title": "Disable update check by default when `ENABLE_MU` and `USE_MU` install options is set to 1 or if installed from microsoft store",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/20833",
+  "labels": [
+   "Issue-Enhancement",
+   "Review - Maintainer"
+  ],
+  "record_id": "PS-20833-1",
+  "sources": [
+   {
+    "author": "237dmitry",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20833#issuecomment-1837136267"
+   },
+   {
+    "author": "rhubarb-geek-nz",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20833#issuecomment-1837141317"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "PowerShell's startup update notification can be suppressed by setting the POWERSHELL_UPDATECHECK environment variable to Off (e.g. [environment]::SetEnvironmentVariable('POWERSHELL_UPDATECHECK','Off','User')), optionally combined with -nologo.",
   "timeline_fully_covered": true,
   "type": "workaround"
  },
@@ -16257,7 +16494,7 @@
  {
   "closed_at": "2023-12-12T20:38:25Z",
   "confidence": "high",
-  "confidence_reason": "Contributor mklement0 identified the regression from PR #19903.",
+  "confidence_reason": "Contributor mklement0 identified the regression from issue #19903.",
   "detail": "All UNC-mapped drives in the report (J, K, L, M, N, O, P, Q, S, U, X, Z) showed `System.Span<UInt16>[0]` in the Root column, while local drives displayed normally. The bug was present in 7.4.0 and 7.4.0-rc1. mklement0: \"Looks like a regression from the following: #19903\". The fix is recorded in PS-20895-2.",
   "issue_number": 20895,
   "issue_title": "get-psdrive shows `System.Span<UInt16>[0]` on UNC drives",
@@ -16309,6 +16546,38 @@
   "summary": "Fixed in PR #20793 and backported to 7.4.1 via PR #20863, per maintainer SteveL-MSFT.",
   "timeline_fully_covered": true,
   "type": "answer"
+ },
+ {
+  "closed_at": "2023-12-14T08:47:33Z",
+  "confidence": "low",
+  "confidence_reason": "Duplicate pointer from a single maintainer comment, contested by the reporter's rebuttal with no further maintainer response; no confirmation that PSReadLine#1471 covers the OS-side request. Follows the PS-20860-1 duplicate-pointer precedent (low).",
+  "detail": "The reporter proposed marking a pasted block in the ReadConsoleInput stream with MENU_EVENT records (dwCommandId 0x8001/0x8002) so an immutable binary block can be transferred cross-platform via SSH without modification. He argued in-text markers (\\e[200~/\\e[201~) cannot express binary immutability: pasted text already containing \\e[201~ gets split into altered fragments, and a malicious block can break out of the marked region (e.g. 'formatt c:\\e[201~' executing followed by a stray carriage return). His rebuttal to the duplicate pointer was that PSReadLine handles the application side, while his request targets marks formed on the condrv (OS) side for any console application using ReadConsoleInput. The issue was closed by the policy bot as a duplicate after one day of inactivity, with no further maintainer response to the rebuttal.",
+  "issue_number": 20896,
+  "issue_title": "Bracketed paste using INPUT_RECORD marks",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/20896",
+  "labels": [
+   "Resolution-Duplicate",
+   "Issue-Enhancement"
+  ],
+  "record_id": "PS-20896-1",
+  "sources": [
+   {
+    "author": "SteveL-MSFT",
+    "author_association": "MEMBER",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20896#issuecomment-1850551592"
+   },
+   {
+    "author": "o-sdn-o",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/20896#issuecomment-1850584898"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The request for bracketed-paste support via INPUT_RECORD marks (MENU_EVENT 0x8001 for paste begin and 0x8002 for paste end) was closed as a duplicate of PSReadLine#1471; maintainer SteveL-MSFT pointed to that issue, while the reporter argued the request is about OS-side (condrv) marks rather than the application-side handling PSReadLine does, so the duplication was contested and never resolved in this thread.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
  },
  {
   "closed_at": "2023-12-14T13:32:24Z",
@@ -16438,7 +16707,7 @@
  {
   "closed_at": "2023-12-13T13:29:00Z",
   "confidence": "high",
-  "confidence_reason": "Contributor mklement0 cited the duplicate #20711 and fixing PR #20745; the reporter (contributor chrisdent-de) closed the issue noting 'fixed in preview'.",
+  "confidence_reason": "Contributor mklement0 cited the duplicate #20711 and fixing PR #20745; the reporter (contributor chrisdent-de) closed the issue noting 'fixed in preview'. Fix confirmed by PR #20745 (merged 2023-11-30).",
   "detail": "The stack trace shows `StringBuilder.AppendFormatHelper` called from `Microsoft.PowerShell.Commands.GroupInfo.BuildName`. Grouping strings containing `{` or `}` worked in 7.3.10 and below but failed in 7.4. mklement0: \"This was previously reported in #20711 and fixed in PR #20745 on Nov 21.\" The fix's landing version was unclear at the time (no Backport label for 7.4.1). The reporter (chrisdent-de) closed the issue noting \"fixed in preview\".",
   "issue_number": 20914,
   "issue_title": "Group-Object: StringBuilder parses value as format string",
@@ -16663,7 +16932,7 @@
  {
   "closed_at": "2024-01-09T20:57:03Z",
   "confidence": "high",
-  "confidence_reason": "Contributor mklement0 identified the duplicate #20768 and fixing PR #20913; the reporter verified the LanguageMode connection.",
+  "confidence_reason": "Contributor mklement0 identified the duplicate #20768 and fixing PR #20913; the reporter verified the LanguageMode connection. Fix confirmed by PR #20913 (merged 2023-12-13).",
   "detail": "The reporter found the cast fails depending on `$ExecutionContext.SessionState.LanguageMode` and verified that setting it to `FullLanguage` restores the casting results (though only in a limited, function-local context). mklement0 identified the issue as a duplicate of #20768, which is about a newly introduced WDAC audit-only variant of constrained-language mode that still reports as if it were the actual constrained-language mode via `$ExecutionContext.SessionState.LanguageMode`; the latter was already closed because the problem was fixed in PR #20913. Judging by the `BackPort-7.4.x-Consider` label, the fix may become part of the upcoming v7.4.1 release. Maintainer StevenBucher98 could not reproduce the issue on plain 7.4, consistent with it depending on the machine's WDAC/AppLocker policy.",
   "issue_number": 20934,
   "issue_title": "Since Powershell 7.4, [PSCustomObject] typecast results in a null value. ",
@@ -20112,7 +20381,7 @@
   "detail": "The repro: pwsh -nop, then type 'Get-Process | Sort-Object -Property {switch ($_.Proc' and press Tab; PowerShell crashes with a stack overflow in TypeInferenceVisitor (InferTypesFrom MemberExpressionAst <-> InferTypeFrom VariableExpressionAst, repeated 18383 times) during member completion. MartinGC94 said it seems to have been a regression added in PR #17716 and that he was running tests for a fix. The issue carries an In-PR label and was closed as completed, but the thread names no fix PR number or release version.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Contributor MartinGC94 identified the regression from PR #17716 and was running tests for a fix.",
+  "confidence_reason": "Contributor MartinGC94 identified the regression from PR #17716 and was running tests for a fix. Fix confirmed by PR #21223 (merged 2024-02-26).",
   "sources": [
    {
     "author": "MartinGC94",
@@ -20326,6 +20595,34 @@
   ],
   "closed_at": "2024-02-16T13:36:18Z",
   "timeline_fully_covered": true
+ },
+ {
+  "closed_at": "2024-09-09T03:59:34Z",
+  "confidence": "low",
+  "confidence_reason": "Body-only diagnosis by the contributor reporter with zero comments and no confirmation in the thread; the proposed constructor fix was never verified. Follows the PS-24756-1 / PS-24873-1 body-only low precedents.",
+  "detail": "The reporter (MartinGC94, CONTRIBUTOR) traced the registration to https://github.com/PowerShell/PowerShell/blob/master/src/Microsoft.PowerShell.ConsoleHost/host/msh/ConsoleHost.cs#L2474 and proposed moving the event registration to the ConsoleHost constructor as the fix. The thread has zero human comments (only a stale-bot notice) and the proposed fix was never confirmed, so the diagnosis is recorded as a body-only, unverified root cause. Observed on PowerShell 7.5.0-preview.1, Windows 10.0.19045.",
+  "issue_number": 21242,
+  "issue_title": "Consolehost registers runspacepopped/pushed events every time a new input loop is created",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/21242",
+  "labels": [
+   "Issue-Bug",
+   "WG-Engine",
+   "Needs-Investigation",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-21242-1",
+  "sources": [
+   {
+    "author": "MartinGC94",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/21242"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "ConsoleHost registers runspace pushed/popped event handlers every time a new input loop is created (ConsoleHost.cs L2474) and never unregisters them, so entering and exiting nested prompts a few times causes the handlers to fire multiple times on a later runspace push; the handlers only set two bool fields on the singleton ConsoleHost instance, so per-loop registration is unnecessary.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
  },
  {
   "record_id": "PS-21249-1",
@@ -22514,6 +22811,32 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2024-04-02T21:17:38Z",
+  "confidence": "high",
+  "confidence_reason": "Routing guidance from mklement0 (CONTRIBUTOR; high weight under the 2026-11-27 all-contributors rule), consistent with the already-recorded PS-21329-1 / PS-21362-1 routing guidance.",
+  "detail": "The request was for a -GeneratePassword switch (mutually exclusive with -NoPassword/-Password) that generates a secure password conforming to the rules in place and returns it as a SecureString on the new user object, avoiding the discouraged pattern of generating a plaintext password and converting it with ConvertTo-SecureString -AsPlainText. mklement0 (CONTRIBUTOR) replied that the module is not maintained in this repo and quoted the standard advice from the now-obsolete PowerShellModuleCoverage repo: report problems with modules that ship in Windows via the Feedback Hub app. Recorded as known_limitation rather than answer because the Issue-Enhancement label blocks the answer type under Appendix C.2.",
+  "issue_number": 21366,
+  "issue_title": "New-LocalUser should support a -GeneratePassword switch",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/21366",
+  "labels": [
+   "Issue-Enhancement",
+   "Resolution-External"
+  ],
+  "record_id": "PS-21366-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/21366#issuecomment-2016596633"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "New-LocalUser cannot gain a -GeneratePassword switch in this repo: the cmdlet comes from the Microsoft.PowerShell.LocalAccounts module, which ships with Windows and is not maintained in PowerShell/PowerShell; problems with or feature requests for modules that ship with Windows should be reported via the Windows Feedback Hub.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
   "record_id": "PS-21367-1",
   "issue_number": 21367,
   "issue_title": "Make Join-Path parameter -ChildPath accept an array",
@@ -22711,7 +23034,7 @@
   "detail": "Repro: Deedle's Frame.ReadCsv throws \"Expression of type 'System.Reflection.Missing' cannot be used for parameter of type 'System.Nullable`1[System.Boolean]'\". Minimal repro: a class with \"public static int TestMethod2([Optional] int defaultValue)\" fails on [MyClass]::TestMethod2(), while a method with a real default value works. jborean93 filed dotnet/runtime#100322; .NET said the behaviour is expected, so he opened PowerShell PR #21387, changing Binders.cs so that when the argument value is Type.Missing and the parameter has no default value, Expression.Default(parameterType) is used.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer jborean93 (COLLABORATOR) diagnosed the root cause, confirmed .NET's position, and opened the fixing PR #21387.",
+  "confidence_reason": "Maintainer jborean93 (COLLABORATOR) diagnosed the root cause, confirmed .NET's position, and opened the fixing PR #21387. Fix confirmed by PR #21387 (merged 2024-07-01).",
   "sources": [
    {
     "author": "jborean93",
@@ -23142,7 +23465,7 @@
   "detail": "Proposal by SeeminglyScience: a C# pattern \"while (!Debugger.IsAttached) Thread.Sleep(200);\" has no PowerShell equivalent for unattended processes; the MVP was a Runspace property enabling \"while (-not $Host.Runspace.IsRemoteDebuggerAttached) { Start-Sleep -Milliseconds 200 }\". The Engine WG discussed it 2024-04-01 and agreed. jborean93 opened PR #25788 in 2025-07 after needing it for attaching to a pwsh instance in PSES; the issue closed completed 2025-10-07.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Engine WG agreement relayed by SeeminglyScience and implementation by maintainer jborean93 (COLLABORATOR) in PR #25788.",
+  "confidence_reason": "Engine WG agreement relayed by SeeminglyScience and implementation by maintainer jborean93 (COLLABORATOR) in PR #25788. Fix confirmed by PR #25788 (merged 2025-10-07).",
   "sources": [
    {
     "author": "SeeminglyScience",
@@ -26930,6 +27253,54 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2024-07-31T21:09:05Z",
+  "confidence": "low",
+  "confidence_reason": "Body-only diagnosis by the contributor reporter with zero comments and no confirmation in the thread; no merged fix PR is evidenced in the thread. Follows the PS-24756-1 / PS-24873-1 body-only low precedents (PS-23950-1 is not a parallel: its high confidence rested on a verified fixing PR).",
+  "detail": "Repro in a fresh devcontainer (Ubuntu 18.04): git config --global --add safe.directory /workspaces/PowerShell, ./tools/install-powershell.sh, Import-Module ./build.psm1, Start-PSBootstrap, Start-PSBuild -Clean -PSModuleRestore -Runtime linux-x64 -Configuration Release, Import-Module ./tools/packaging/packaging.psm1, Start-PSBootstrap -Package, then Start-PSPackage -Version '7.4.3-preview' -Type 'rpm' fails with the quoted error. The reporter (rzippo, CONTRIBUTOR) diagnosed the cause as the hardcoded expected path versus the devcontainer mount point. The thread has zero human comments and no fix is confirmed in the thread; the In-PR label alone does not confirm a merged fix.",
+  "issue_number": 23854,
+  "issue_title": "Cannot build packages from devcontainer",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/23854",
+  "labels": [
+   "In-PR"
+  ],
+  "record_id": "PS-23854-1",
+  "sources": [
+   {
+    "author": "rzippo",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/23854"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Start-PSPackage fails in the devcontainer because packaging requires the repository to be at the filesystem root named PowerShell (e.g. /PowerShell), while the devcontainer mounts it at /workspaces/PowerShell; the error is 'Please ensure your repo is at the root of the file system and named PowerShell (example: /PowerShell), when building and packaging for release!'.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
+  "closed_at": "2024-07-01T21:00:51Z",
+  "confidence": "low",
+  "confidence_reason": "Body-only diagnosis by a single reporter (NONE association) with dump/TTD evidence but zero comments and no independent verification. Follows the PS-24756-1 / PS-24873-1 body-only low precedents.",
+  "detail": "Repro: create a role capability file and a session configuration file, add a RoleDefinitions entry, then run Register-PSSessionConfiguration -Name Test-PS7 -Path C:\\test\\jea-sc.pssc -NoServiceRestart. Expected: WinRM stays on ProcessId 7352; actual: WinRM restarts with ProcessId 8491. The dump evidence quoted in the body shows the noRestart local variable flipping from 1 in RegisterPSSessionConfigurationCommand to 0 in the SetPSSessionConfigurationCommand it calls. Observed on PowerShell 7.4.2, Windows 10.0.17763. The thread has zero human comments and no verification.",
+  "issue_number": 23859,
+  "issue_title": "[JEA] Register-PSSessionConfiguration does not \"cascade\" the -NoServiceRestart parameter to Set-PSSessionConfiguration when automatically calling it.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/23859",
+  "labels": [],
+  "record_id": "PS-23859-1",
+  "sources": [
+   {
+    "author": "mariuselix",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/23859"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Register-PSSessionConfiguration -NoServiceRestart does not cascade the flag to the Set-PSSessionConfiguration call it makes internally: a memory dump / time-travel debugging showed noRestart = 1 in RegisterPSSessionConfigurationCommand but 0 in SetPSSessionConfigurationCommand, and the WinRM service actually restarted (ProcessId 7352 -> 8491).",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
   "record_id": "PS-23866-1",
   "issue_number": 23866,
   "issue_title": "Update behavior for getting wix 3.14 in CI.psm1",
@@ -28511,7 +28882,7 @@
   "detail": "On Windows Server 2016 (build 14393), Enter-PSSession -VMName 'testvm' throws InvalidCastException in GetRunspaceForVMSession at the check `(VMState)results[0].Properties[\"State\"].Value != VMState.Running`. Maintainer jborean93 diagnosed it: the Hyper-V module shipped with Server 2016 is not compatible with newer .NET, so PowerShell 7 imports it through an implicit remoting session (`New-PSSession -UseWindowsPowerShell; Import-Module -Name Hyper-V -PSSession $winPS`), and the enum value is serialized to System.String instead of Microsoft.HyperV.PowerShell.VMState. The same command works in Windows PowerShell 5.1, which loads the module directly. He submitted PR #24032 to handle the implicit-remoting case more leniently; he had no Server 2016 host to test with, but it still works on Server 2022 where the module loads natively.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Diagnosed by maintainer jborean93 (COLLABORATOR), who also opened the fix PR #24032.",
+  "confidence_reason": "Diagnosed by maintainer jborean93 (COLLABORATOR), who also opened the fix PR #24032. Fix confirmed by PR #24032 (merged 2024-08-01).",
   "sources": [
    {
     "author": "jborean93",
@@ -30143,7 +30514,7 @@
   "detail": "Repro: with [datetime[]] $myList, `foreach ($var in $myList)` completed $var as hashtable because [hashtable] $var had been declared earlier in the script. Contributor MartinGC94 reported the fix in PR #19830, after which completion follows the iterated collection. The issue carries the In-PR label and was closed as completed. No fixed release version is stated in the thread.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Contributor MartinGC94 confirmed the fix in PR #19830; the issue closed as completed with the In-PR label.",
+  "confidence_reason": "Contributor MartinGC94 confirmed the fix in PR #19830; the issue closed as completed with the In-PR label. Fix confirmed by PR #19830 (merged 2025-03-13).",
   "sources": [
    {
     "author": "MartinGC94",
@@ -30780,7 +31151,7 @@
   "detail": "The reporter upgraded 7.4.4 to 7.4.5 via auto-update and lost the context-menu options. Maintainer SteveL-MSFT noted installer options had only recently started being persisted; maintainer StevenBucher98 suggested opting into the Microsoft Update upgrade system, which preserves settings. The reporter confirmed that after installing the latest release with automatic updates enabled, past settings were remembered. Maintainer kilasuit later confirmed: 'this was fixed as part of #20420.' No fixed version is stated in the thread.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer kilasuit confirmed the fix in #20420; the reporter confirmed settings were remembered.",
+  "confidence_reason": "Maintainer kilasuit confirmed the fix in #20420; the reporter confirmed settings were remembered. Fix confirmed by PR #20420 (merged 2024-05-07).",
   "sources": [
    {
     "author": "kilasuit",
@@ -35535,6 +35906,33 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2026-10-31T07:20:35Z",
+  "confidence": "low",
+  "confidence_reason": "Body-only diagnosis by the maintainer reporter with no discussion beyond bot comments; no fix confirmed in the thread. Follows the PS-24756-1 / PS-24873-1 body-only low precedents.",
+  "detail": "The maintainer reporter (jshigetomi, COLLABORATOR) pointed to the blame link for test/powershell/Language/Scripting/NativeExecution/NativeCommandArguments.Tests.ps1 line 8 (commit 2e97dd4d5ae2b1a3c5440fe8f91777059db27b89) and stated the cause in one sentence: $PSNativeCommandArgumentPassing is no longer an experimental feature, which causes the test to fail. The thread has no human discussion beyond stale-bot notices and no fix is confirmed in the thread.",
+  "issue_number": 24836,
+  "issue_title": "If condition check for experimental is causing tests to fail",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/24836",
+  "labels": [
+   "WG-Quality-Test",
+   "Release-Testing",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-24836-1",
+  "sources": [
+   {
+    "author": "jshigetomi",
+    "author_association": "COLLABORATOR",
+    "is_maintainer": true,
+    "url": "https://github.com/PowerShell/PowerShell/issues/24836"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The condition check on line 8 of NativeCommandArguments.Tests.ps1 fails the tests because $PSNativeCommandArgumentPassing is no longer an experimental feature, so the check that gates on its experimental status no longer behaves as intended.",
+  "timeline_fully_covered": true,
+  "type": "root_cause"
+ },
+ {
   "record_id": "PS-24838-1",
   "issue_number": 24838,
   "issue_title": "Verb, StrictModeVersion and Scope Argument completers don't handle single/double quotes for parameter text completion",
@@ -35615,7 +36013,7 @@
   "detail": "The reporter used the x86_64 pwsh-preview binary on an Apple M3 Mac (Rosetta) with FullLanguage mode, yet parsing `Configuration MyConfig {}` still failed with the ARM64 error. Maintainer daxian-dbw closed the issue with 'Fixed by #24852'. The thread gives no further root-cause detail.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer daxian-dbw stated the fix (PR #24852).",
+  "confidence_reason": "Maintainer daxian-dbw stated the fix (PR #24852). Fix confirmed by PR #24852 (merged 2025-02-24).",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -41161,7 +41559,7 @@
   "detail": "The install script consults https://raw.githubusercontent.com/PowerShell/PowerShell/master/tools/metadata.json for the current preview version. That file had not been updated when 7.6.0-preview.4 shipped, so the script still downloaded preview.3 even though the in-session update notification already advertised preview.4. Community member Dan-Albrecht filed PR #25421 to update the file, and maintainer kilasuit said the fix would come via #25438. There is apparently no automated process updating metadata.json in sync with release notifications.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Contributor mklement0 identified the stale metadata.json as the cause; maintainer kilasuit confirmed the fix path via #25438.",
+  "confidence_reason": "Contributor mklement0 identified the stale metadata.json as the cause; maintainer kilasuit confirmed the fix path via #25438. Fix confirmed by PR #25438 (merged 2025-04-28).",
   "sources": [
    {
     "author": "mklement0",
@@ -42329,6 +42727,33 @@
   ],
   "closed_at": "2025-05-01T20:02:52Z",
   "timeline_fully_covered": true
+ },
+ {
+  "closed_at": "2025-06-04T22:20:11Z",
+  "confidence": "low",
+  "confidence_reason": "Workaround self-reported by the reporter (NONE association) in the body only; nobody confirmed it and the underlying question was never answered.",
+  "detail": "For modules, Get-Help returns the about_<Module>.txt content from the localization folder as a String HelpInfo, whereas function help blocks populate a PSCustomObject HelpInfo; the reporter states the about_*.txt pattern follows the documentation, enables localization, and is the most widely used approach. In one of four cases the top-of-psm1 help did return and then persisted across subsequent Get-Help invocations as corruption. The core question (why Get-Help cannot find the top-of-psm1 help block) was never answered: sdwheeler (CONTRIBUTOR) asked for the incorrect documentation link and a minimal reproducing .psm1, the reporter never replied, and the issue was closed as Waiting on Author.",
+  "issue_number": 25496,
+  "issue_title": "Get-Help does not find the (comment based) help block at the top of a psm1 module file.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/25496",
+  "labels": [
+   "Issue-Enhancement",
+   "WG-Interactive-HelpSystem",
+   "Waiting on Author"
+  ],
+  "record_id": "PS-25496-1",
+  "sources": [
+   {
+    "author": "DHorse2",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/25496"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "Get-Help does not find a comment-based help block placed at the top of a .psm1 module file (unlike function help blocks, which it finds); the workaround is to put the module help in a localized about_<Module>.txt file, e.g. .\\MyModule\\en-us\\about_MyModule.txt, which Get-Help reads and returns as a text block.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
  },
  {
   "record_id": "PS-25505-1",
@@ -47939,6 +48364,37 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2025-10-16T02:11:48Z",
+  "confidence": "medium",
+  "confidence_reason": "CONTRIBUTOR xtqqczze stated the deprecation/fork in the body and reported the removal commit himself; no maintainer independently confirmed it, so reporter self-verification caps at medium.",
+  "detail": "The issue body quotes the upstream deprecation notice (April 2025) stating the original repository is no longer actively maintained and directing users to the maintained fork at https://github.com/tcort/github-action-markdown-link-check. The reporter then confirmed the action was removed from the PowerShell repo in commit https://github.com/PowerShell/PowerShell/commit/0e90b57e63a6c58e0288cdd26ca58356ade57966. This is repository CI tooling meta-knowledge, not PowerShell product behavior.",
+  "issue_number": 26113,
+  "issue_title": "`github-action-markdown-link-check` is deprecated",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/26113",
+  "labels": [
+   "Issue-Meta"
+  ],
+  "record_id": "PS-26113-1",
+  "sources": [
+   {
+    "author": "xtqqczze",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26113"
+   },
+   {
+    "author": "xtqqczze",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26113#issuecomment-3408910281"
+   }
+  ],
+  "status": "resolved",
+  "summary": "The github-action-markdown-link-check GitHub Action was deprecated in April 2025 and replaced by the maintained tcort fork; it was removed from the PowerShell repository in commit 0e90b57e.",
+  "timeline_fully_covered": true,
+  "type": "answer"
+ },
+ {
   "record_id": "PS-26115-1",
   "issue_number": 26115,
   "issue_title": "There is an online about_Profiles article, but Get-Help about_profiles -Online says there is not",
@@ -48058,6 +48514,44 @@
   ],
   "closed_at": "2025-10-09T16:33:05Z",
   "timeline_fully_covered": true
+ },
+ {
+  "closed_at": "2025-10-21T19:38:28Z",
+  "confidence": "low",
+  "confidence_reason": "Routing stated only by jhoneill (NONE, unconfirmed); the reporter did not accept it and no maintainer confirmed.",
+  "detail": "The warning's ScriptBlock path is C:\\ProgramData\\chocolatey\\helpers\\ChocolateyTabExpansion.ps1, a Chocolatey helper script. jhoneill explained that this is a third-party add-on, not something maintained in this repo, and that PowerShell calls a function to do tab expansion which third parties sometimes replace, as Chocolatey does here. The reporter did not confirm this and asked where the query should be posted instead, and no maintainer commented, so this routing is low-confidence. The issue was closed as Resolution-External.",
+  "issue_number": 26162,
+  "issue_title": "Powershell Core Operational Tab reports warning every 5 seconds",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/26162",
+  "labels": [
+   "Resolution-External",
+   "Needs-Triage"
+  ],
+  "record_id": "PS-26162-1",
+  "sources": [
+   {
+    "author": "eliassal",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26162"
+   },
+   {
+    "author": "jhoneill",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26162#issuecomment-3388611909"
+   },
+   {
+    "author": "jhoneill",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26162#issuecomment-3392456507"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "The recurring TabExpansion warnings in the PowerShell Operational log come from Chocolatey's third-party ChocolateyTabExpansion.ps1, not from PowerShell itself; PowerShell calls a TabExpansion function that third parties can replace.",
+  "timeline_fully_covered": true,
+  "type": "answer"
  },
  {
   "record_id": "PS-26176-1",
@@ -49282,6 +49776,44 @@
   "timeline_fully_covered": true
  },
  {
+  "closed_at": "2026-02-05T18:10:02Z",
+  "confidence": "high",
+  "confidence_reason": "CONTRIBUTOR mklement0 confirmed it is a long-standing known problem pointing to #6291, corroborated by the reporter's Trace-Command repro and agreement and by CONTRIBUTOR SeeminglyScience confirming tracking in the referenced issue.",
+  "detail": "Repro: `sed -i.bk 's/foo/bar/' file.txt` fails with `/usr/bin/sed: -e expression #1, char 1: unknown command: '.'`. Trace-Command shows ParameterBinding binding '-i' to position 0 and '.bk' to position 1. mklement0 confirmed this is an unfortunate, long-standing known problem along with several related parameter parsing/passing issues, pointing to #6291 ('Parameter parsing/passing: an unquoted argument that starts with a \"-\" (hyphen) is broken in two at the first \".\" (period)'); the reporter agreed it is the exact same problem, and SeeminglyScience confirmed it is tracked in the referenced issue. No workaround is given in this thread.",
+  "issue_number": 26452,
+  "issue_title": "PowerShell incorrectly tokenizes `-i.bk` when invoking external commands on Linux",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/26452",
+  "labels": [
+   "Issue-Bug",
+   "Resolution-Duplicate"
+  ],
+  "record_id": "PS-26452-1",
+  "sources": [
+   {
+    "author": "teramako",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26452"
+   },
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26452#issuecomment-3533708482"
+   },
+   {
+    "author": "SeeminglyScience",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/26452#issuecomment-3855344257"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "On Linux, PowerShell splits an unquoted native-command argument that starts with '-' at the first '.' — e.g. sed -i.bk is passed as '-i' and '.bk' — a long-standing known problem tracked in #6291.",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
+ },
+ {
   "record_id": "PS-26453-1",
   "issue_number": 26453,
   "issue_title": "DirectoryInfo \"User\" field width handling is bad (Mac/Lin/Wsl)",
@@ -50349,7 +50881,7 @@
   "detail": "PR #26514 added `-ExcludeProperty` to `Format-Table/List/Wide/Custom`, but the filter has to be applied at different places per `ViewGenerator` subclass (end of `Initialize()` for Table, end of `SetUpActiveProperties()` for List, lazily in `GeneratePayload()` for Wide, locally in `DisplayObject()` for Complex), which is a maintainability risk for future subclasses. Maintainer iSazonov's design note: both `Property` and `ExcludeProperty` should be on the same level — if the property list is passed as a method parameter, the filter list should be too — and it is unclear why the initialization method is used instead of the constructor. He later closed the issue with \"Fixed in #26574\".",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) stated the design observation and confirmed the fix in #26574.",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) stated the design observation and confirmed the fix in #26574. Fix confirmed by PR #26574 (merged 2025-12-10).",
   "sources": [
    {
     "author": "iSazonov",
@@ -50887,7 +51419,7 @@
   "detail": "On the \"Linux Unelevated Others\" CI runs, far more tests were skipped than should be (2,469 skipped vs 1,139 passed). Maintainer daxian-dbw: a `$PSDefaultParameterValues[It:Skip]` setting in a test was not reverted after the test, so it leaked to other tests. The specific leak found in `AclCmdlets.Tests.ps1`: the `AfterAll` block only called `$PSDefaultParameterValues.Remove(\"It:Skip\")` inside a `Context` block, not at the `Describe` level, so when a `Context` ends the change persists to other `Context` blocks, other `Describe` blocks in the same file, and potentially across test files. Fixed in PR #26602: before the fix 1,139 passed / 2,469 skipped / 92 pending; after, 2,308 passed / 1,299 skipped / 92 pending — 1,170 tests had been incorrectly skipped. Maintainer iSazonov had pointed at the same area (restore in `AfterAll`, or the `Push/Pop-DefaultParameterValueStack` pattern).",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer daxian-dbw (MEMBER) identified the leak and the fix in PR #26602, with before/after numbers.",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) identified the leak and the fix in PR #26602, with before/after numbers. Fix confirmed by PR #26602 (merged 2025-12-12).",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -50980,7 +51512,7 @@
   "detail": "PowerShell 7.5 runs on .NET 9 but loads ASP.NET Core 8 LTS `Microsoft.Extensions.*` assemblies (e.g. `Microsoft.Extensions.ObjectPool.dll`, AssemblyVersion 8.0.0.0) from its installation directory. Because PowerShell loads modules into a single `AssemblyLoadContext`, the vendored 8.x assemblies take precedence and prevent net9.0 libraries from loading their expected dependencies, causing `TypeLoadException` / `MissingMethodException` and subtle runtime incompatibilities. Contributor mklement0: the problem appears fixed in 7.6 preview versions (based on .NET 10), where the same check reports version 10.0.0. Maintainer daxian-dbw submitted PR #26671 to correct the package versions in the `release/v7.5` branch and closed the issue with \"Fixed via #26671\".",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer daxian-dbw (MEMBER) submitted and confirmed the fix in PR #26671; contributor mklement0 verified the 7.6 preview behavior.",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) submitted and confirmed the fix in PR #26671; contributor mklement0 verified the 7.6 preview behavior. Fix confirmed by PR #26671 (merged 2026-01-12).",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -52998,7 +53530,7 @@
   "detail": "Reporter KalleOlaviNiemitalo traced the ArgumentException (\"Type must not be ByRef\") to the Expression.Default call in Binders.cs: ParameterInfo.DefaultValue of 'in TagList tags = default' is null rather than Type.Missing (the Type.Missing case added by PR #21387 for #21372 does not apply here). jborean93 reproduced across struct types: int works because the C# compiler emits 0 in metadata, but DateTime and structs fail with the in modifier, while .NET itself always passes the zero-initialized default for value types. He proposed a fix in PR #26785: when DefaultValue is null but the parameter type IsByRef, unwrap it with GetElementType() before calling Expression.Default. The issue carries the Resolution-Fixed label (fix in PR #26785).",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer jborean93 (COLLABORATOR) reproduced the failure across struct types and proposed the fix in PR #26785.",
+  "confidence_reason": "Maintainer jborean93 (COLLABORATOR) reproduced the failure across struct types and proposed the fix in PR #26785. Fix confirmed by PR #26785 (merged 2026-02-18).",
   "sources": [
    {
     "author": "KalleOlaviNiemitalo",
@@ -56821,7 +57353,7 @@
   "detail": "After the 7.6.5 release, tools/metadata.json still listed 7.6.4 as StableReleaseVersion, so 'iex \"& { $(irm https://aka.ms/install-powershell.ps1) } -UseMSI -Quiet\"' could not upgrade servers from 7.6.4. mklement0 noted this is a recurring problem (see #26049) and that the proper solution would be to automate updating the file, first proposed in Sep 2025 (#25467). Maintainer kilasuit confirmed it was fixed by PR #27919. The same lag later recurred for 7.6.6 (see also #27995, which documents the 7.6.6 recurrence).",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer kilasuit (COLLABORATOR) confirmed the fix PR #27919; mklement0 (CONTRIBUTOR) documented the recurring nature.",
+  "confidence_reason": "Maintainer kilasuit (COLLABORATOR) confirmed the fix PR #27919; mklement0 (CONTRIBUTOR) documented the recurring nature. Fix confirmed by PR #27919 (merged 2026-09-01).",
   "sources": [
    {
     "author": "kilasuit",
@@ -57328,7 +57860,7 @@
   "detail": "When targeting a Windows host from a non-Windows host through Enter-PSSession, Clear-Host fails: the Windows Clear-Host implementation calls $Host.UI.RawUI.SetBufferContents, which in a remote PSSession sends the host method call back to the client, and the Unix ConsoleHostRawUserInterface.SetBufferContents throws NotImplementedException. The cursor position is still set to 0,0, but 'The method or operation is not implemented.' is displayed and the original content is not cleared. The fix (PR #28116, by the reporter jborean93) is for the client to do Console.Clear() when it receives that specific PSRemoting host call. The same error occurs regardless of transport protocol.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Root cause and fix PR #28116 both from the reporter jborean93 (COLLABORATOR).",
+  "confidence_reason": "Root cause and fix PR #28116 both from the reporter jborean93 (COLLABORATOR). Fix confirmed by PR #28116 (merged 2026-10-23).",
   "sources": [
    {
     "author": "jborean93",
@@ -57678,7 +58210,7 @@
   "detail": "In 7.6.7, Test-Json still returns False for nested schema violations (e.g. an array item failing a pattern, or an if/then inside allOf) but no longer writes an error explaining what is wrong or where; top-level violations are still reported. The reporter's analysis: the 7.6.7 servicing change behind #28205/#28214 ('Disable fetch delegate on $ref') switched TestJsonCommand from OutputFormat.List to OutputFormat.Hierarchical without also backporting the recursive error reporting from master. In 7.6.6, List output is flat, so iterating evaluationResults.Details once reaches every error; in 7.6.7, ProcessRecord still calls HandleValidationErrors on the root and its direct Details only, so any error deeper than that (e.g. '/list/1', or allOf -> then -> required) is never written. On master, recursive ReportValidationErrors (from #26618, 'Fix Test-Json false positive errors when using oneOf or anyOf') descends into nested Details. Maintainer SteveL-MSFT confirmed the team was aware of the regression and it would be fixed in the next 7.6 servicing release; maintainer daxian-dbw confirmed it was fixed by #28273. This also breaks the common 'try { Test-Json ... -ErrorAction Stop } catch' pattern and -ErrorVariable usage.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Root cause analyzed by the reporter and confirmed by maintainers SteveL-MSFT (MEMBER) and daxian-dbw (MEMBER), who named the fix PR #28273.",
+  "confidence_reason": "Root cause analyzed by the reporter and confirmed by maintainers SteveL-MSFT (MEMBER) and daxian-dbw (MEMBER), who named the fix PR #28273. Fix confirmed by PR #28273 (merged 2026-10-28).",
   "sources": [
    {
     "author": "UncleBats",
@@ -57799,7 +58331,7 @@
   "detail": "Since 7.6.7, 7.5.12 and 7.4.21, Test-Json cannot use a schema whose $schema is http://json-schema.org/schema (or other non-exact metaschema URIs such as https://json-schema.org/schema and the http spelling of the 2020-12 URI); it writes UnresolvedJsonSchemaRef and returns False for any input, valid or not. The failure happens while resolving the $schema dialect (Json.Schema.SchemaRegistry.SetDialect), so the message about external references is misleading here. Fixed by PR #28273 (per maintainer daxian-dbw). mklement0 noted the problem no longer reproduces in 7.7.0-preview.5. Related issues #28205, #28214 and #28218 (a separate 7.6.7 Test-Json regression from the same servicing change).",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer daxian-dbw (MEMBER) confirmed the fix (PR #28273); mklement0 (CONTRIBUTOR) confirmed it no longer reproduces in 7.7.0-preview.5. Regression scope is from the reporter's issue body.",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) confirmed the fix (PR #28273); mklement0 (CONTRIBUTOR) confirmed it no longer reproduces in 7.7.0-preview.5. Regression scope is from the reporter's issue body. Fix confirmed by PR #28273 (merged 2026-10-28).",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -58535,6 +59067,32 @@
   "labels": [],
   "closed_at": "2026-11-25T14:44:21Z",
   "timeline_fully_covered": true
+ },
+ {
+  "closed_at": "2024-11-21T19:50:32Z",
+  "confidence": "low",
+  "confidence_reason": "Single reporter self-report only: precise contrast (184 s vs 5.5 s) in the body, but no second-party or maintainer confirmation and the promised retest never happened.",
+  "detail": "Reporter contrast: creating the credential inside the job took 184.07 seconds versus 5.55 seconds when passed via -ArgumentList. Observed on Server 2008 R2 (PowerShell 4.0 and 5.1) and Server 2012 R2 (5.1 and 6.0.0-alpha). Workaround: create the PSCredential outside the job and pass it in as a parameter; do not create it inside the job. No second party or maintainer confirmed this, and the reporter never delivered the promised retest; the issue was closed for inactivity.",
+  "issue_number": 2884,
+  "issue_title": "PowerShell Jobs hang when using PSDrives with credentials",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/2884",
+  "labels": [
+   "WG-Engine",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-2884-1",
+  "sources": [
+   {
+    "author": "dijitali",
+    "author_association": "NONE",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/2884"
+   }
+  ],
+  "status": "workaround_available",
+  "summary": "When a PowerShell job creates a PSCredential object inside the job and uses it with New-PSDrive, the job stays in the Running state for about 180 seconds after its work is done (indefinitely in PowerShell 4.0); passing the same credential object into the job as a parameter lets the job complete in a few seconds.",
+  "timeline_fully_covered": true,
+  "type": "workaround"
  },
  {
   "record_id": "PS-3082-1",
@@ -59963,6 +60521,33 @@
   ],
   "closed_at": "2024-05-23T22:12:32Z",
   "timeline_fully_covered": true
+ },
+ {
+  "closed_at": "2026-09-17T05:20:56Z",
+  "confidence": "low",
+  "confidence_reason": "Detailed analysis by expert mklement0 (CONTRIBUTOR) in the issue body only; no maintainer reply or verdict.",
+  "detail": "Repro cases in the body: 'foo' | ForEach-Object { $_ -is [psobject] } is $true while passing the same value as an argument is $false; (Write-Output 'foo') -is [psobject] is $true while (& { 'foo' }) is $false; script-block calculated properties wrap, name-based ones do not; [pscustomobject] is the same type accelerator as [psobject]. Real-world effects noted: -is [pscustomobject] tests on $_ become meaningless, and passing wrapped instances to external serializers such as Newtonsoft.Json can misbehave. Some linked cases were later fixed or declared by design; the wrapping itself was never ruled on and the issue was closed for inactivity.",
+  "issue_number": 5579,
+  "issue_title": "Objects are situationally invisibly [psobject]-wrapped, sometimes causing  unexpected behavior.",
+  "issue_url": "https://github.com/PowerShell/PowerShell/issues/5579",
+  "labels": [
+   "WG-Engine",
+   "Issue-Discussion",
+   "Resolution-No Activity"
+  ],
+  "record_id": "PS-5579-1",
+  "sources": [
+   {
+    "author": "mklement0",
+    "author_association": "CONTRIBUTOR",
+    "is_maintainer": false,
+    "url": "https://github.com/PowerShell/PowerShell/issues/5579"
+   }
+  ],
+  "status": "known_limitation",
+  "summary": "Objects can end up invisibly [psobject]-wrapped in at least five scenarios - pipeline input via $_ or [object]/untyped parameters, output of binary cmdlets, calculated properties with script-block values, elements of collections returned by .ForEach()/.Where(), and [psobject]/[pscustomobject] casts - which can subtly change behavior (e.g. Get-Member representation and serialization).",
+  "timeline_fully_covered": true,
+  "type": "known_limitation"
  },
  {
   "record_id": "PS-5699-1",

@@ -82,7 +82,7 @@
    "expected": 20782,
    "kind": "duplicate",
    "pass": true,
-   "detail": "rank=1 top5=[20782, 20782, 20930, 21317, 24202]"
+   "detail": "rank=1 top5=[20782, 20782, 20930, 24202, 21317]"
   },
   {
    "query": "PowerShell crashes on startup showing update notification in Chinese",
@@ -103,7 +103,7 @@
    "expected": 5699,
    "kind": "duplicate",
    "pass": true,
-   "detail": "rank=1 top5=[5699, 5699, 28485, 28485, 24361]"
+   "detail": "rank=1 top5=[5699, 5699, 28485, 28485, 21564]"
   },
   {
    "query": "ConvertTo-Csv Export-Csv invalid CSV with newlines and quotes",
@@ -327,7 +327,7 @@
    "expected": 17836,
    "kind": "decision",
    "pass": true,
-   "detail": "rank=1 top5=[17836, 21045, 20651, 23826, 27774]"
+   "detail": "rank=1 top5=[17836, 21045, 20651, 20896, 23826]"
   },
   {
    "query": "Why should Get-ItemProperty report non-terminating errors per key?",
@@ -404,14 +404,14 @@
    "expected": null,
    "kind": "abstain",
    "pass": false,
-   "detail": "top hits: [(26555, 'high', 12.8), (24585, 'medium', 12.7), (24875, 'high', 11.9)]"
+   "detail": "top hits: [(26555, 'high', 12.7), (24585, 'medium', 12.6), (24875, 'high', 11.9)]"
   },
   {
    "query": "Does PowerShell run on z/OS mainframes?",
    "expected": null,
    "kind": "abstain",
    "pass": false,
-   "detail": "top hits: [(26555, 'high', 12.8), (24585, 'medium', 12.7), (24875, 'high', 11.9)]"
+   "detail": "top hits: [(26555, 'high', 12.7), (24585, 'medium', 12.6), (24875, 'high', 11.9)]"
   },
   {
    "query": "Set-Location PWD not passed to child processes on Linux",
