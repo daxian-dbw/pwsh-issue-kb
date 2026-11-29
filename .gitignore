@@ -13,6 +13,10 @@ data/checkpoint_*.json
 # ---- generated artifacts: rebuild with scripts/build_mvp.py ----
 mvp/index.html
 
+# ---- vector experiment outputs: re-runnable via scripts/embed_bge_m3.py / scripts/eval_vector.py, kept out of git ----
+data/vectors_*.npz
+data/eval_vector_result.json
+
 # ---- scratch ----
 logs/
 tmp/
