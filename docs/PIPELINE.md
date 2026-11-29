@@ -133,7 +133,7 @@ issue），步骤与初建相同，只是输入换成新时间窗：
    重建，与本条意图不符，已修正。）
 5. 跑 `scripts/eval_formal.py` 当验收门：57/60、Recall@5 0.98、MRR 0.88
    不变，视为质量等价；新时间窗的 case 可后续补进评估集。
-6. 刷新 MVP：`scripts/build_mvp.py`；网页版 Space 随之刷新。
+6. 刷新 MVP：`scripts/build_mvp.py`（默认合并 `data/` 下全部 `issues_index*.json`，多窗口的索引页一次生成；`--index` 可指定文件）；网页版 Space 随之刷新。
 
 ## 重建（同一时间窗推倒重来）
 

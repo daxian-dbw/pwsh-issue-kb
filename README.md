@@ -87,7 +87,7 @@ powershell-kb/
 | `scripts/apply_timeline_changes.py` | 应用复核改动清单（含主审撤销规则与 sources_add 身份核对；只改 status/confidence/reason/summary/detail/sources） | 标准库 | `python3 scripts/apply_timeline_changes.py` |
 | `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
 | `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
-| `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + `data/issues_index.json` 重新生成 `mvp/index.html` | 标准库 | `python3 scripts/build_mvp.py` |
+| `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + 全部 `data/issues_index*.json`（多窗口自动合并，按 issue 号去重）重新生成 `mvp/index.html`；`--index` 可指定文件 | 标准库 | `python3 scripts/build_mvp.py` |
 | `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
 | `scripts/eval_vector.py` | 正式评估在 BM25 / 向量 / 混合 RRF 三种检索下的对照，含 #9284 与拒答信号的 focus 分析；不是 CI 门 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--mode all\|bm25\|vector\|hybrid]` |
@@ -147,7 +147,8 @@ python3 scripts/split_api.py --src data/issues_raw_api_<A>_<B>.json \
 # 5. 抽取：按 docs/DESIGN.md 第 3、4 章的记录格式与置信度规则，
 #    对每个分片抽取 knowledge record，写入 data/knowledge_batch_<窗>_N.json，
 #    再合并进 data/knowledge_base.json（去重 key：record_id）
-# 6. 重新生成 MVP 页并重跑评估
+# 6. 重新生成 MVP 页并重跑评估（build_mvp.py 默认合并 data/ 下全部
+#    issues_index*.json，多窗口的索引页一次生成；--index 可指定文件）
 python3 scripts/build_mvp.py
 python3 scripts/eval_formal.py
 ```

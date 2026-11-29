@@ -1,11 +1,66 @@
 #!/usr/bin/env python3
-"""Build the PS-KB MVP static page: embeds knowledge_base.json and implements
-client-side token search + duplicate-check mode. No server needed."""
+"""Build the PS-KB MVP static page: embeds knowledge_base.json and the issue
+index, and implements client-side token search + duplicate-check mode.
+No server needed.
+
+The index may span several time windows, one file per window
+(data/issues_index.json, data/issues_index_2023-2026.json, ...). This
+script merges them: --index accepts one or more files (repeatable, and
+the shell can glob: --index data/issues_index*.json); with no --index
+it reads every data/issues_index*.json. Entries are deduped by issue
+number (a later file wins on conflict) and sorted by number, so the
+merged index is the same no matter which order the files are given in
+-- the per-window files stay the single source of truth and no combined
+index file is maintained (a maintained copy would go stale, the way
+the old batch files lagged the KB).
+
+Display counts (records, indexed issues, covered issues, zero-record
+issues, date range, comment total) are computed from the loaded data,
+never hardcoded -- with a second window every total changes.
+
+Usage:
+    python3 scripts/build_mvp.py [--index FILE ...] [--kb FILE] [--out FILE]
+Defaults: --index = all data/issues_index*.json, --kb =
+data/knowledge_base.json, --out = mvp/index.html.
+"""
+import argparse
+import glob
 import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KB = json.load(open(os.path.join(ROOT, 'data', 'knowledge_base.json')))
-IDX = json.load(open(os.path.join(ROOT, 'data', 'issues_index.json')))
+
+ap = argparse.ArgumentParser(description=__doc__)
+ap.add_argument("--index", nargs="+", action="append", default=None,
+                help="index file(s); repeatable, shell glob works "
+                     "(default: all data/issues_index*.json)")
+ap.add_argument("--kb", default=os.path.join(ROOT, "data", "knowledge_base.json"),
+                help="knowledge base JSON (default: data/knowledge_base.json)")
+ap.add_argument("--out", default=os.path.join(ROOT, "mvp", "index.html"),
+                help="output HTML file (default: mvp/index.html)")
+ARGS = ap.parse_args()
+
+
+def load_index(paths):
+    """Union of one or more index files, deduped by issue number.
+
+    Later files win on conflict (same rule as the fetch scripts' union
+    merge); the result is sorted by issue number.
+    """
+    union = {}
+    for p in paths:
+        for it in json.load(open(p, encoding="utf-8")):
+            union[it["number"]] = it
+    return [union[n] for n in sorted(union)]
+
+
+if ARGS.index:
+    index_paths = sorted({p for group in ARGS.index for p in group})
+else:
+    index_paths = sorted(glob.glob(os.path.join(ROOT, "data", "issues_index*.json")))
+if not index_paths:
+    raise SystemExit("no index file found (looked for data/issues_index*.json)")
+KB = json.load(open(ARGS.kb, encoding="utf-8"))
+IDX = load_index(index_paths)
 
 from collections import Counter
 by_type = dict(Counter(r['type'] for r in KB))
@@ -68,13 +123,13 @@ h1 { font-size: 20px; margin: 18px 0 4px; }
 .hidden { display: none; }
 </style></head><body>
 <h1>PowerShell Issue 知识库 · MVP</h1>
-<p class="sub">范围：PowerShell/PowerShell 2023-11-27 至 2026-11-26 间已关闭的 issue（共 1,627 个），全量抽取 2,019 条知识记录，覆盖 1,289 个 issue。
+<p class="sub">范围：PowerShell/PowerShell __RANGE__ 间已关闭的 issue（共 __IDX_COUNT__ 个），全量抽取 __KB_COUNT__ 条知识记录，覆盖 __COVERED__ 个 issue。
 搜索在浏览器本地进行，不上传数据。</p>
 <div class="stats" id="stats"></div>
 <div class="tabs">
   <button id="tabSearch" class="active" onclick="showTab('search')">🔎 查知识</button>
   <button id="tabDup" onclick="showTab('dup')">🧭 新问题查答案</button>
-  <button id="tabIdx" onclick="showTab('idx')">📋 全部 1,627 个 issue 索引</button>
+  <button id="tabIdx" onclick="showTab('idx')">📋 全部 __IDX_COUNT__ 个 issue 索引</button>
 </div>
 <div id="paneSearch">
   <input id="q" type="text" placeholder="输入问题，例如：Export-Csv milliseconds / PSReadLine crash / Ctrl+Z suspend…" autocomplete="off">
@@ -93,12 +148,12 @@ h1 { font-size: 20px; margin: 18px 0 4px; }
   <div id="dupResults"></div>
 </div>
 <div id="paneIdx" class="hidden">
-  <p class="sub">1,627 个已关闭 issue 的标题索引（按 issue 号排序）。点击标题打开 GitHub 原 issue。</p>
+  <p class="sub">__IDX_COUNT__ 个已关闭 issue 的标题索引（按 issue 号排序）。点击标题打开 GitHub 原 issue。</p>
   <input id="iq" type="text" placeholder="在索引里过滤，例如：输入 cmdlet 名或关键词…" autocomplete="off" style="width:100%;padding:10px 12px;font-size:15px;border-radius:8px;border:1px solid var(--hatch-widget-border,#ccc);background:var(--hatch-widget-surface,#fff);color:var(--hatch-widget-text,#1a1a1a)">
   <div id="idxCount" style="color:var(--hatch-widget-muted,#666);font-size:13px;margin:8px 0"></div>
   <ul id="idxList" class="idx"></ul>
 </div>
-<p class="note">已知局限：全量语料来自 GitHub API（11,588 条评论），8 个 issue 各缺 1–2 条评论（应为评论被删，无法恢复）；338 个 issue 无结论性内容、记零记录；low 置信度记录多为未经证实的社区说法，使用时请点进原 issue 核对。点赞（reactions）数据正在另行抓取，尚未纳入置信度。检索为 BM25 关键词匹配（未含语义向量）：换说法可能查不到；没有可靠的拒答机制，与主题无关的查询（如某个未覆盖的操作系统）仍可能返回不相关的记录，需向量检索或重排阶段解决。每条记录都附有出处链接，回答时请以原 issue 为准。</p>
+<p class="note">已知局限：全量语料来自 GitHub API（__COMMENTS__ 条评论），8 个 issue 各缺 1–2 条评论（应为评论被删，无法恢复）；__ZERO__ 个 issue 无结论性内容、记零记录；low 置信度记录多为未经证实的社区说法，使用时请点进原 issue 核对。点赞（reactions）数据正在另行抓取，尚未纳入置信度。检索为 BM25 关键词匹配（未含语义向量）：换说法可能查不到；没有可靠的拒答机制，与主题无关的查询（如某个未覆盖的操作系统）仍可能返回不相关的记录，需向量检索或重排阶段解决。每条记录都附有出处链接，回答时请以原 issue 为准。</p>
 <script>
 const KB = __KB__;
 const IDX = __IDX__;
@@ -189,11 +244,25 @@ doSearch();
 </script></body></html>
 """
 
+# Display counts are computed from the loaded data, never hardcoded:
+# with a second window every total changes, and a hardcoded number
+# silently goes stale (the page used to say 2,019 records / 1,289
+# issues after the KB had already grown to 2,046 / 1,315).
+closed_dates = sorted(i.get('closed_at', '')[:10] for i in IDX if i.get('closed_at'))
+date_range = f"{closed_dates[0]} 至 {closed_dates[-1]}" if closed_dates else "—"
+total_comments = sum(i.get('comment_count') or 0 for i in IDX)
 stats = {'issues': issues_covered, 'by_type': by_type, 'by_status': by_status, 'by_conf': by_conf}
 html = (HTML.replace('__KB__', kb_json)
             .replace('__IDX__', idx_json)
-            .replace('__STATS__', json.dumps(stats, ensure_ascii=False)))
-os.makedirs(os.path.join(ROOT, 'mvp'), exist_ok=True)
-out = os.path.join(ROOT, 'mvp', 'index.html')
-open(out, 'w', encoding='utf-8').write(html)
-print('wrote', out, os.path.getsize(out), 'bytes')
+            .replace('__STATS__', json.dumps(stats, ensure_ascii=False))
+            .replace('__IDX_COUNT__', f"{len(IDX):,}")
+            .replace('__KB_COUNT__', f"{len(KB):,}")
+            .replace('__COVERED__', f"{issues_covered:,}")
+            .replace('__ZERO__', f"{len(IDX) - issues_covered:,}")
+            .replace('__RANGE__', date_range)
+            .replace('__COMMENTS__', f"{total_comments:,}"))
+os.makedirs(os.path.dirname(ARGS.out) or '.', exist_ok=True)
+open(ARGS.out, 'w', encoding='utf-8').write(html)
+print(f"wrote {ARGS.out} ({os.path.getsize(ARGS.out)} bytes): "
+      f"{len(KB)} records, {len(IDX)} indexed issues "
+      f"from {len(index_paths)} index file(s)")
