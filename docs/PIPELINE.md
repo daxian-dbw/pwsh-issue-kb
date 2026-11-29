@@ -63,7 +63,9 @@
   issue 号。
 - 合并：`scripts/merge_batches.py`，校验唯一性、14 字段、无空来源、无 bot
   来源，写 `data/knowledge_base.json`。首次合并：2,019 条、1,289 个 issue、
-  338 个零记录 issue。
+  338 个零记录 issue。**2026-11-29 起为增量合并**：以现有 KB 为基底，新批次
+  按 record_id upsert；内容冲突时默认保留 KB 版，须用 `--update <record_id>`
+  （或 `--update-from <文件>`）显式指定才覆盖。
 
 ### 第 2 轮：置信度复核（半确定性：规则定，逐条判断不定）
 
@@ -109,8 +111,8 @@
   接在原有 confidence_reason 之后；已用其他措辞写明的，不必改写。
   2026-11-28 执行 4 条（PS-14054-1/-3、PS-8106-1、PS-9552-2），脚本
   `scripts/apply_fix_wording.py`（一次性脚本，已于 2026-11-28 按用户决定
-  从仓库删除；执行记录见本轮与 DESIGN.md C.3），改前备份
-  `data/knowledge_base_pre_fix_wording.json`。
+  从仓库删除；执行记录见本轮与 DESIGN.md C.3），改前备份已于 2026-11-29
+  删除（仅存于 git 历史）。
 - 验收：`scripts/eval_formal.py` 重跑，须保持 57/60、Recall@5 0.98、MRR 0.88。
 
 ## 扩展到新时间窗（主要应用）
@@ -124,9 +126,11 @@ issue），步骤与初建相同，只是输入换成新时间窗：
    再抓 reactions、timeline；新切片、新批次编号顺延（record_id 含 issue 号，
    跨时间窗不会冲突）。
 3. 抽取、复核、核查：同一 brief、同一规则、同一脚本（第 1–4 轮）。
-4. **合并是增量的，不要直接替换旧库。** 新批次合并进
-   `data/knowledge_base.json`（`scripts/merge_batches.py`）；已有的记录不动，
-   只新增新时间窗的记录。
+4. **合并是增量的，不要直接替换旧库。** 新批次文件当参数显式传入
+   `scripts/merge_batches.py`，合并进 `data/knowledge_base.json`（仓库里
+   不保留 batch 文件）；已有的记录不动，只新增新时间窗的记录。（2026-11-29 起脚本本身
+   已实现此语义：冲突默认保留 KB 版，`--update` 显式覆盖；此前脚本是全量
+   重建，与本条意图不符，已修正。）
 5. 跑 `scripts/eval_formal.py` 当验收门：57/60、Recall@5 0.98、MRR 0.88
    不变，视为质量等价；新时间窗的 case 可后续补进评估集。
 6. 刷新 MVP：`scripts/build_mvp.py`；网页版 Space 随之刷新。
@@ -168,10 +172,7 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 `data/pr_status_check.json`、`data/pr_merged_check.json`（内含跨仓库同号误查，
 勿直接复用）、`data/issues_crossrefs_api_graphql_empty.json`（阴性结果留档）。
 
-衍生文件：`data/knowledge_full_batch_01..33.json`、
-`data/knowledge_base.json`（金标准）、
-`data/knowledge_base_pre_timeline_sweep.json`、
-`data/knowledge_base_pre_fix_wording.json`、各核查报告与改动清单（见上）、
+衍生文件：`data/knowledge_base.json`（金标准）、各核查报告与改动清单（见上）、
 `data/eval_formal.json` / `data/eval_formal_result.json` /
 `data/eval_formal_report.md`。
 

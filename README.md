@@ -43,33 +43,42 @@ powershell-kb/
 │   ├── DESIGN.md              # 详细设计文档（架构、数据模型、抽取、检索、评估、附录 C 权重规则）
 │   ├── PIPELINE.md            # 构建流水线：初建/重建/扩展通用流程
 │   └── BACKEND_DESIGN.md      # 后端与更新循环设计草稿（待定稿）
-├── scripts/                   # 全部可复用的程序（见下表）
+├── scripts/                   # 18 个可复用的程序（详见下表）
 │   ├── fetch_issues.py        # HTML 抓取：索引 + 详情（无 token 时的备用路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
 │   ├── fetch_timeline.py      # REST API 抓取：每个 issue 的 timeline events（必抓项，需只读 PAT）
 │   ├── split_api.py           # 把 API 全量切成抽取分片
 │   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
-├── data/                      # 全部生成的数据（21 MB）
+│   └── ……（其余见下表）
+├── data/                      # 生成的数据（磁盘 123 MB；进 git 的 81 个文件共 11.2 MB，其余本地）
 │   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
-│   ├── issues_raw_sample.json # HTML 抓取的 311 个 issue 详情（正文 + 评论）
-│   ├── issues_raw_api.json    # API 抓取的全量详情（进行中；完成后含 1627 个 issue 的完整评论）
-│   ├── knowledge_base.json    # 合并后的知识库：346 条记录，覆盖 148 个 issue
+│   ├── knowledge_base.json    # 合并后的知识库：2,046 条记录，覆盖 1,315 个 issue
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
-│   ├── knowledge_batch_1..5.json  # 5 组抽取的原始产出（每组 30 个 issue）
-│   ├── slices/slice_1..5.json     # 抽取输入分片（150 个样本 issue）
-│   ├── api_slices/            # （全量抽取时生成）API 全量的抽取分片
-│   ├── eval_formal.json       # 正式评估集 v2：60 条（duplicate 25 / 问答 22 / 设计决策 11 / 应拒答 2）
-│   ├── fetch_report.md        # 第一阶段采集报告（含 GitHub 搜索 1000 条上限的发现）
-│   └── checkpoint_*.json      # 各脚本的断点续跑 checkpoint
+│   ├── slices/slice_1..5.json  # 样本期（150 个 issue）的抽取输入分片
+│   ├── comment_reactions.json # 11,585 条评论的 reactions（点赞数；抽取后置的置信度信号）
+│   ├── issues_pr_refs_api.json # 390 个 resolved 相关 issue 的 PR 引用（核查用）
+│   ├── issues_crossrefs_api_graphql_empty.json  # GraphQL cross-refs 阴性结果（全库 0 条）
+│   ├── eval_formal.json / eval_formal_result.json / eval_formal_report.md  # 正式评估集 v2（60 条）与结果：57/60
+│   ├── audit_batch_*.md / reaudit_batch_15.md / reactions_review.md  # 抽取审计与复核报告
+│   ├── timeline_pr_*.json/.md / pr_status_*.json/.md  # timeline + PR 核查的证据与裁决
+│   ├── work36/                # 2026-11-28 措辞统一 + 漏记补录的裁决与证据
+│   ├── archive/               # 已退役的样本评估与 batch_03 分片
+│   ├── issues_raw_api.json    # （本地，不进 git）API 抓取的全量详情：1627 个 issue、11,588 条评论
+│   ├── issues_timeline_api.json  # （本地，不进 git）全量 timeline：31,909 个事件
+│   ├── issues_raw_sample.json # （本地，不进 git）HTML 抓取的 311 个 issue 详情（样本期）
+│   ├── api_slices/            # （本地，不进 git）API 全量的抽取分片（33 片；split_api.py 可重切）
+│   └── checkpoint_*.json      # （本地，不进 git）各脚本的断点续跑 checkpoint
 ├── mvp/
-│   └── index.html             # MVP 检索页（查知识 / 新 issue 去重检查 / 1627 索引；本地搜索，无需服务器）
-├── raw/                       # HTML 抓取的原始页面（165 MB：311 个详情页 + 113 个列表页）
-│                              # 仅作溯源与 reparse 用；交接时可删，删后可用脚本重新抓取
-└── logs/                      # 各次抓取的日志
+│   └── index.html             # MVP 检索页（查知识 / 新问题查答案 / 1627 索引；本地搜索，无需服务器；生成物，不进 git）
+├── raw/                       # （本地，不进 git）HTML 抓取的原始页面（165 MB：311 个详情页 + 113 个列表页）
+│                              # 仅作溯源与 reparse 用；交接时可不带，删后可用脚本重新抓取
+└── logs/                      # （本地，不进 git）各次抓取的日志（fetch_api.log、fetch_remaining.log）
 ```
 
-总大小约 187 MB，其中 `raw/` 占 165 MB。如需交接给别人：`raw/` 可以不带（脚本可重抓），
-其余部分约 22 MB。
+大小说明：本机工作区总计约 300 MB，其中 `raw/` 165 MB、`data/` 123 MB（含本地原始数据约 112 MB）。
+进 git 的仓库内容约 11.5 MB（代码 + 文档 + 入库数据 11.2 MB）。如需交接给别人：`raw/` 与
+`data/` 里标“本地”的文件可以不带——脚本可重抓（复现方法见下文复用手册），原始数据快照
+也在 GitHub Release 里（raw-data-2026-11-26，34 MB）。
 
 ## 脚本一览（全部可直接复用）
 
@@ -89,7 +98,7 @@ powershell-kb/
 | `scripts/build_timeline_review.py` | 生成逐 issue 证据对照表（记录 status + 搜索 PR + timeline 关闭事件 + 自动标记 A/B/C/D） | 标准库 | `python3 scripts/build_timeline_review.py` |
 | `scripts/apply_timeline_changes.py` | 应用复核改动清单（含主审撤销规则与 sources_add 身份核对；只改 status/confidence/reason/summary/detail/sources） | 标准库 | `python3 scripts/apply_timeline_changes.py` |
 | `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
-| `scripts/merge_batches.py` | 合并各批抽取结果为 knowledge_base.json（校验唯一性、14 字段、无空来源、无 bot 来源） | 标准库 | `python3 scripts/merge_batches.py [--out ...]` |
+| `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
 | `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + `data/issues_index.json` 重新生成 `mvp/index.html` | 标准库 | `python3 scripts/build_mvp.py` |
 | `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
 
