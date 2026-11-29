@@ -10742,7 +10742,7 @@
   "detail": "PowerShell shipped the old ThreadJob module 2.0.3, unmaintained since 2019, instead of Microsoft.PowerShell.ThreadJob 2.1.0. This was fixed for 7.6.0-preview.4: 7.6.0 removed the ThreadJob module. It has not been backported to the 7.5.x release branch.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Fix confirmed by maintainer kilasuit (COLLABORATOR). 2026-11-27 PR 状态横扫修正：kilasuit 评论中写的 #25352 经核对是无关的未合入 bot PR （'Update outdated package references'），已从 summary/detail 中去掉该归因；修复本身有 Resolution-Fixed 标签与 kilasuit 两次确认支撑，status 维持 resolved。疑似真正移除 PR 为 #26120（'Remove ThreadJob module'，2025-09-30 已合入），但未见其与本 issue 的显式关联，未写入记录。",
+  "confidence_reason": "Fix confirmed by maintainer kilasuit (COLLABORATOR). 2026-11-27 PR status sweep correction: #25352 as written in kilasuit's comment was verified to be an unrelated, unmerged bot PR ('Update outdated package references'), and that attribution was removed from the summary/detail; the fix itself is supported by the Resolution-Fixed label and kilasuit's two confirmations, so the status stays resolved. The likely actual removal PR is #26120 ('Remove ThreadJob module', merged 2025-09-30), but no explicit link between it and this issue was found, so it was not written into the record.",
   "sources": [
    {
     "author": "kilasuit",
@@ -18043,7 +18043,7 @@
   "detail": "The new WriteLine()/Write*() methods introduced with PSAnsiRendering (PR #13758 / #15864) call WriteToConsole() directly, while the old code path went through a wrapper protected by the global lock `_instanceLock`. Without that lock, concurrent console writes from many threads race: verbose/host output pushes progress bars out of the window and ProgressPane.Hide() throws NullReferenceException. Evidence: the bug only appears with concurrent progress updates plus host-stream writes (Write-Verbose/Write-Host/Write-Information, e.g. Start-ThreadJob with StreamingHost), ForEach-Object -Parallel does not trigger it, suppressing VT support (TERM=dumb) avoids it, and re-introducing the lock on a local fork fixed it. WG-Engine reviewed and agreed it is a bug; draft PR #24911 re-introduces the lock.",
   "status": "known_limitation",
   "confidence": "high",
-  "confidence_reason": "Root cause identified by maintainer iSazonov (COLLABORATOR), confirmed by the reporter's fork test and by WG-Engine review (relayed by powercode, COLLABORATOR). 状态按 2026-11-27 resolved 分档线改为 known_limitation：报告者的 fork 测试只验证了 _instanceLock 修复思路在本地 fork 有效，并非确认产品已修复；草稿 PR #24911 串内无合入确认、无 Resolution-Fixed 标签。",
+  "confidence_reason": "Root cause identified by maintainer iSazonov (COLLABORATOR), confirmed by the reporter's fork test and by WG-Engine review (relayed by powercode, COLLABORATOR). Status changed to known_limitation under the 2026-11-27 resolved tiering line: the reporter's fork test only verified that the _instanceLock fix approach works in a local fork, not that the product was fixed; draft PR #24911 has no in-thread merge confirmation and no Resolution-Fixed label.",
   "sources": [
    {
     "author": "iSazonov",
@@ -18824,7 +18824,7 @@
   "detail": "Get-Error hangs when it formats an error record whose data includes a Type[] - for example the Types property of a ReflectionTypeLoadException produced by Assembly.GetTypes(). The formatter attempts to serialize the deeply nested Type instances and never completes. A single [Type] property does not trigger it; only a Type collection does. Reproducer: define a custom exception class with a [Type[]]$Types property, throw an instance, then call Get-Error. Fix PR #21085 was opened to handle this (and other primitive types).",
   "status": "known_limitation",
   "confidence": "high",
-  "confidence_reason": "Root cause and fix stated by maintainer jborean93 (COLLABORATOR). 状态按 2026-11-27 resolved 分档线改为 known_limitation：串内只有 jborean93 提出的 PR #21085，无合入确认、无 Resolution-Fixed 标签、无报告者确认已修复。",
+  "confidence_reason": "Root cause and fix stated by maintainer jborean93 (COLLABORATOR). Status changed to known_limitation under the 2026-11-27 resolved tiering line: in-thread there is only PR #21085 proposed by jborean93, with no merge confirmation, no Resolution-Fixed label, and no reporter confirmation that it was fixed.",
   "sources": [
    {
     "author": "jborean93",
@@ -18924,7 +18924,7 @@
   "detail": "A non-admin calling Set-Acl gets \"Some or all identity references could not be translated\" when the existing or target security descriptor contains a SID that cannot be translated, because the fallback comparison of SACL, Owner, and Group translates each SID to an NTAccount. Administrators do not take this code path. Reproducer: set a group SID to an untranslatable value such as S-1-5-1234-5678 and then call Set-Acl. The issue body is by jborean93 (maintainer); the thread has no comments besides the bot close notice, and although the issue carries an In-PR label and was closed as completed, no PR number is given in the thread.",
   "status": "known_limitation",
   "confidence": "high",
-  "confidence_reason": "Root cause stated in the issue body by maintainer jborean93 (COLLABORATOR). 状态按 2026-11-27 resolved 分档线改为 known_limitation：全串零评论，串内无 PR、无合入确认、无 Resolution-Fixed 标签、无报告者确认已修复（仅有 In-PR 标签）。",
+  "confidence_reason": "Root cause stated in the issue body by maintainer jborean93 (COLLABORATOR). Status changed to known_limitation under the 2026-11-27 resolved tiering line: the thread has zero comments, with no PR, no merge confirmation, no Resolution-Fixed label, and no reporter confirmation that it was fixed (only the In-PR label).",
   "sources": [
    {
     "author": "jborean93",
@@ -27674,7 +27674,7 @@
   "detail": "Community measurements show the idiomatic pipeline/foreach assignment allocates about 0 GB for 10,000 items (iRon7 measured 0 GB with [GC]::GetTotalAllocatedBytes), versus about 1.5 GB with +=. SeeminglyScience agreed this is the recommended idiom even if += becomes comparable, and noted the engine-side Add is marginally faster than a method call anyway. SeeminglyScience later measured the same idiom at about 4 MB — the '0 GB' figure is a GB-rounding artifact.",
   "status": "workaround_available",
   "confidence": "high",
-  "confidence_reason": "Measured by community members and endorsed by top WG voice SeeminglyScience (CONTRIBUTOR). Re-audit batch_15 follow-up (2026-11-27,主审): the record's detail already relied on SeeminglyScience's confirmation ('I totally agree that it's still what I would recommend'), but that comment was missing from sources; added issuecomment-2161231102 to sources and upgraded to high per the all-contributors rule (same precedent as PS-13816-2).",
+  "confidence_reason": "Measured by community members and endorsed by top WG voice SeeminglyScience (CONTRIBUTOR). Re-audit batch_15 follow-up (2026-11-27, lead reviewer): the record's detail already relied on SeeminglyScience's confirmation ('I totally agree that it's still what I would recommend'), but that comment was missing from sources; added issuecomment-2161231102 to sources and upgraded to high per the all-contributors rule (same precedent as PS-13816-2).",
   "sources": [
    {
     "author": "iRon7",
@@ -31194,7 +31194,7 @@
   "detail": "The reporter, running a native FreeBSD build, observed $IsLinux True while [System.OperatingSystem]::IsLinux() returned False (and IsFreeBSD() True). Maintainer iSazonov replied that in pwsh code $IsLinux is defined exactly from OperatingSystem.IsLinux(), and that a $IsFreeBSD automatic variable 'will be in' PR #20041. Note iSazonov's statement does not by itself explain the observed mismatch on the reporter's build.",
   "status": "known_limitation",
   "confidence": "high",
-  "confidence_reason": "Maintainer iSazonov confirmed the $IsFreeBSD variable in PR #20041. 引用的 PR #20041 经核对未合入（open，未合入，核对日期 2026-11-27），串内亦无其他已修复证据。",
+  "confidence_reason": "Maintainer iSazonov confirmed the $IsFreeBSD variable in PR #20041. The referenced PR #20041 was verified as unmerged (open, not merged, checked 2026-11-27), and there is no other in-thread evidence of a fix.",
   "sources": [
    {
     "author": "iSazonov",
@@ -45250,7 +45250,7 @@
   "detail": "SeeminglyScience offered this admittedly unwieldy workaround:\n```powershell\nfunction example {\n    $catchHit = $tryCompleted = $false\n    try {\n        sleep 5\n        # actual try content here\n        $tryCompleted = $true\n    } catch {\n        $catchHit = $true\n    } finally {\n        if (-not ($catchHit -or $tryCompleted)) {\n            [Console]::WriteLine(\"stopping\")\n        }\n    }\n}\n```\nThe workaround was not confirmed as working by the reporter in-thread.",
   "status": "workaround_available",
   "confidence": "medium",
-  "confidence_reason": "Workaround proposed by contributor SeeminglyScience (the top WG voice in the corpus) from the Engine WG discussion. 按 2026-11-27 口径降为 medium：contributor 自己提出、串内无人验证的 workaround 上限 medium（提议≠确认）；提问者 God-damnit-all 在 SeeminglyScience 留言后未再回复，无人试过该绕法。",
+  "confidence_reason": "Workaround proposed by contributor SeeminglyScience (the top WG voice in the corpus) from the Engine WG discussion. Downgraded to medium under the 2026-11-27 standard: a workaround proposed by a contributor themself and verified by nobody in-thread caps at medium (a proposal is not a confirmation); the asker God-damnit-all never replied after SeeminglyScience's comment, and nobody tried the workaround.",
   "sources": [
    {
     "author": "SeeminglyScience",
@@ -45830,7 +45830,7 @@
   "detail": "mklement0 proposed this pragmatic but suboptimal solution for targeting only user-defined variables, since there is currently no reliable way to programmatically distinguish user-defined from automatic/well-known ones (see #4394). He also noted ReadOnly variables (as opposed to Constant ones) can generally be cleared with -Force. Removing attributes to make clearing succeed was discussed but would be a breaking change, and would be undesirable for the built-in preference variables, which should stay type-constrained.",
   "status": "workaround_available",
   "confidence": "medium",
-  "confidence_reason": "Workaround given by contributor mklement0. 按 2026-11-27 口径降为 medium：contributor 自己提出、串内无人验证的 workaround 上限 medium（提议≠确认）；提问者 Nilas1994 在串内从未回复，无人确认试过该绕法。",
+  "confidence_reason": "Workaround given by contributor mklement0. Downgraded to medium under the 2026-11-27 standard: a workaround proposed by a contributor themself and verified by nobody in-thread caps at medium (a proposal is not a confirmation); the asker Nilas1994 never replied in-thread, and nobody confirmed trying the workaround.",
   "sources": [
    {
     "author": "mklement0",
@@ -46465,7 +46465,7 @@
   "detail": "mklement0 demonstrated that the equivalent [pscustomobject] instance works correctly with both Export-Csv and ConvertTo-Csv.",
   "status": "workaround_available",
   "confidence": "medium",
-  "confidence_reason": "Workaround demonstrated by contributor mklement0. 按 2026-11-27 口径降为 medium：contributor 自己提出、串内无人验证的 workaround 上限 medium（提议≠确认）；mklement0 的演示是其本人提议的一部分，提问者 exchange12rocks 与其他人均未在串内确认试过该绕法。",
+  "confidence_reason": "Workaround demonstrated by contributor mklement0. Downgraded to medium under the 2026-11-27 standard: a workaround proposed by a contributor themself and verified by nobody in-thread caps at medium (a proposal is not a confirmation); mklement0's demonstration was part of his own proposal, and neither the asker exchange12rocks nor anyone else confirmed in-thread that they tried the workaround.",
   "sources": [
    {
     "author": "mklement0",
@@ -48903,7 +48903,7 @@
   "detail": "On 7.6.0-preview.5, `[System.Management.Automation.CompletionCompleters]::CompleteFilename(\"\")` throws a NullReferenceException (wrapped in MethodInvocationException) instead of returning a CompletionResult. Maintainer iSazonov reproduced and confirmed the issue, located the throw in CompletionCompleters.cs (CompleteFilename at line 4583, called from the string overload at line 4440), and traced it to #20017, asking MartinGC94 to look and noting a Copilot-created fix in #26286. Maintainer daxian-dbw replied \"Thanks for reporting this regression. I will submit a fix soon.\" The merge status of fix PR #26286 is not confirmed anywhere in-thread.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) confirmed and traced the regression to #20017; maintainer daxian-dbw (MEMBER) committed to submitting a fix. 2026-11-27 PR 状态横扫更正：串内提到的 #26286（Copilot 提交）确未合入，但全仓库 PR 搜索发现 PR #26291（正文写明 'Fix #26277'）已于 2025-10-23 合入，另有 backport #26487 于 2025-12-05 合入——修复真实存在，只是未出现在串内，故恢复 resolved。",
+  "confidence_reason": "Maintainer iSazonov (COLLABORATOR) confirmed and traced the regression to #20017; maintainer daxian-dbw (MEMBER) committed to submitting a fix. 2026-11-27 PR status sweep correction: #26286 mentioned in-thread (a Copilot submission) is indeed unmerged, but a full-repo PR search found PR #26291 (whose body states 'Fix #26277') merged 2025-10-23, plus backport #26487 merged 2025-12-05 — the fix genuinely exists, it just never appeared in-thread, so the status was restored to resolved.",
   "sources": [
    {
     "author": "iSazonov",
@@ -52027,7 +52027,7 @@
   "detail": "Maintainer daxian-dbw found that GraphicalHostReflectionWrapper always tries to load Microsoft.PowerShell.GraphicalHost with assembly version v3.0.0.0, the version of the Windows PowerShell 5.1 assemblies. The SDK package does not contain that assembly, but the v3.0.0.0 version is available in the GAC (as part of Windows PowerShell 5.1), and the engine falls back to the GAC as a last resort, so the .NET Framework assembly gets loaded and causes the CLR internal error 0x80131506, which is unrecoverable. On .NET 9 the same call fails instead with an error in .Streams.Error (Could not load type 'RECT' from assembly 'WindowsBase'); from a PowerShell session the error is a NullReferenceException in ShowCommandHelper.GetHostWindow(). The null-ref itself is a small bug to be fixed by PR #26669.",
   "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Maintainer daxian-dbw (MEMBER) diagnosed the GAC fallback mechanism in-thread. 2026-11-27 PR 状态核对：PR #26669（'Fix the CLR internal error and null ref exception when running `show-command` with PowerShell API'）已合入（2026-01-12T18:44:55Z）；daxian-dbw 在串内说明已更新该 PR 以加载正确版本的 GraphicalHost 程序集，使程序集缺失时报可捕获的 terminating error 而非进程崩溃；issue 于合入后 1 秒关闭，故改回 resolved。",
+  "confidence_reason": "Maintainer daxian-dbw (MEMBER) diagnosed the GAC fallback mechanism in-thread. 2026-11-27 PR status check: PR #26669 ('Fix the CLR internal error and null ref exception when running `show-command` with PowerShell API') was merged (2026-01-12T18:44:55Z); daxian-dbw explained in-thread that the PR was updated to load the correct version of the GraphicalHost assembly, so a missing assembly raises a catchable terminating error instead of crashing the process; the issue was closed 1 second after the merge, so the status was changed back to resolved.",
   "sources": [
    {
     "author": "daxian-dbw",
@@ -55715,7 +55715,7 @@
   "detail": "PR #26565 rewrote ModuleIntrinsics.GetModulePath, replacing AddToPath with UpdatePath (HashSet dedup). In the \"process exists\" branch, when hklmMachineModulePath is non-empty, systemModulePathToUse is the HKLM path and psHomeModulePath ($PSHOME/Modules) is never added to the process PSModulePath. The new test 103778/103842 asserts $PSHOME/Modules is already present at IndexOf > 0 in $env:PSModulePath, but on portable distributions it lands at position 0, so the assertion fails. Test 108309 (WinCompat process must not inherit PowerShell-Core-specific paths) passed on the 7.6.0-rc.1 baseline and now fails, so it is a real product-side regression, not just a test artifact. Suggested product-side fix: always add psHomeModulePath in addition to the HKLM path (UpdatePath already dedups). Caveat: this is a body-only analysis by the reporter (COLLABORATOR jshigetomi); no in-thread confirmation, and the issue was closed as completed with no fixing PR named in-thread.",
   "status": "known_limitation",
   "confidence": "medium",
-  "confidence_reason": "Body-only analysis by the reporter jshigetomi (COLLABORATOR); detailed mechanism with code references but no in-thread confirmation, so medium per the batch_30 body-only precedent. 2026-11-27 timeline/PR 复核：引用的 #26565 是导致回归的 PR（2025-12-12 已合入），并非修复 PR；串内无修复 PR、无 Resolution-Fixed 标签、无修复确认，搜索亦未发现 Fix #27346 的 PR，故 status 改为 known_limitation。",
+  "confidence_reason": "Body-only analysis by the reporter jshigetomi (COLLABORATOR); detailed mechanism with code references but no in-thread confirmation, so medium per the batch_30 body-only precedent. 2026-11-27 timeline/PR re-verification: the referenced #26565 is the PR that introduced the regression (merged 2025-12-12), not a fix PR; there is no fix PR in-thread, no Resolution-Fixed label, and no fix confirmation, and a search found no PR fixing #27346 either, so the status was changed to known_limitation.",
   "sources": [
    {
     "author": "jshigetomi",
@@ -59026,7 +59026,7 @@
   "detail": "The workaround (which mklement0 notes is conceptually the right thing to do anyway) is to use -LiteralPath rather than -Path, so the leaf is not treated as a wildcard pattern. A Test-Path guard or -Depth 0 also avoids the full-subtree scan (per the reporter's measurements).",
   "status": "workaround_available",
   "confidence": "high",
-  "confidence_reason": "Workaround provided by mklement0 (CONTRIBUTOR). 主审修正 (2026-11-27)：核查员误删了有来源的 'Test-Path guard'——提问者 Gernotti 在正文本身写了 'A simple Test-Path guard or -Depth 0 avoids it'；已恢复并补引 issue URL 来源（同 PS-13816-2 / PS-23993-2 正文来源先例）。",
+  "confidence_reason": "Workaround provided by mklement0 (CONTRIBUTOR). Lead-reviewer correction (2026-11-27): the verifier had deleted a sourced 'Test-Path guard' — the asker Gernotti wrote in the issue body itself, 'A simple Test-Path guard or -Depth 0 avoids it'; restored with the issue-URL source added (same body-as-source precedent as PS-13816-2 / PS-23993-2).",
   "sources": [
    {
     "author": "mklement0",
