@@ -170,7 +170,9 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 `data/README.md`。
 
 抓取输出（原始快照，勿改）：`data/issues_index.json`（进 git）、
-`data/issues_raw_api.json`、`data/issues_timeline_api.json`（本地保存，不进 git）。
+`data/issues_raw_api.json`、`data/issues_timeline_api.json`（本地保存，不进 git；
+`issues_raw_api.json` 已于 2026-11-29 从本机删除，需要时用 `fetch_api.py`
+重抓或从 Release 快照包 `raw-data-2026-11-26` 恢复）。
 
 衍生文件：`data/knowledge_base.json`（金标准）、
 `data/eval_formal.json` / `data/eval_formal_result.json` /

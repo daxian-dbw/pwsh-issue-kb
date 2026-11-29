@@ -11,7 +11,7 @@
 | `eval_formal.json` | 是 | 9 KB | 人工维护（验收集 v2） | `eval_formal.py`、`eval_vector.py` |
 | `eval_formal_result.json` | 是 | 12 KB | `eval_formal.py` | 人工查阅（最新成绩） |
 | `eval_formal_report.md` | 是 | 10 KB | 人工撰写（2026-11-27） | 人工查阅 |
-| `issues_raw_api.json` | 否（本地） | 14.6 MB | `fetch_api.py` | `split_api.py`、`fetch_reactions.py`、抽取与核查 |
+| `issues_raw_api.json` | 否（本地） | —（已删） | `fetch_api.py` | `split_api.py`、`fetch_reactions.py`、抽取与核查 |
 | `issues_timeline_api.json` | 否（本地） | 74 MB | `fetch_timeline.py` | `build_timeline_review.py` |
 
 ## knowledge_base.json — 知识库本体（金标准）
@@ -89,6 +89,11 @@ API 抓取的全量详情：1,627 个 issue、11,588 条评论（正文与全部
 
 使用：抽取的分片来源（`split_api.py`）、reactions 抓取的 `--src`、
 以及一切需要回看原文的核查。**原始快照，勿改**。
+
+**已于 2026-11-29 从本机删除**（本地文件，从未进 git；真正的核心
+资产是进 git 的 `knowledge_base.json` 与 `issues_index.json`）。需要时
+用 `fetch_api.py` 重抓（需 PAT，内容字段可复现）或从 Release 快照包
+`raw-data-2026-11-26` 恢复。
 
 ## issues_timeline_api.json — 全量 timeline（本地，不进 git）
 
