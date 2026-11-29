@@ -72,14 +72,14 @@
 - 01–11 批复核：按 contributor / sdwheeler / 提问者确认规则升级，253 升、0 降。
 - Reactions 复核：28 条候选逐条读原文，9 升；PS-10983-3 由用户决定升 high。
   规则：单一来源评论 +1 ≥ 5、内容实质、确实确认结论；票数不累加；玩笑、抱怨、
-  情绪评论不算来源。报告 `data/reactions_review.md`。
-- batch_15 复核：34 条 medium，17 升。报告 `data/reaudit_batch_15.md`。
+  情绪评论不算来源。
+- batch_15 复核：34 条 medium，17 升。
 
 ### 第 3 轮：全量 AI 核查（非确定性）
 
 - 7 组覆盖 33 批，逐条对照切片原文，338 个零记录 issue 全部复查；共改 364 条
   记录（降级 17、升级 5）。抓到的最重错误：编造引文/报错/命令、结论颠倒、
-  hedging 当确认、双引号内意译当逐字引文。各组报告 `data/audit_batch_*.md`。
+  hedging 当确认、双引号内意译当逐字引文。
 - 用户随后拍板四条口径（见附录 C.3），并补录 8 条漏记（路由类）。
 
 ### 第 4 轮：PR / Timeline 核查（确定性脚本 + 人工裁决）
@@ -158,21 +158,21 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 - 8 个 issue 各缺 1–2 条评论（评论被删，API 拿不到）：#11147、#12784、
   #21318、#23993、#25261、#25300、#25461、#25588。
 - 3 条评论拿不到 reactions：ID 1841947014、1501096095、2719200109。
-- 36 条 resolved 记录在 confidence_reason 里提到 PR 号但未写合入日期——2026-11-28 晚已完成核查与统一（裁决见 data/work36/wording_decisions_part1.json、wording_decisions_part2.json，证据见 data/work36/evidence36.json）：重算为 35 条提到本仓库真实 PR（文档的 36 是约数，含 PS-20895-1 的“PR #19903”误称——#19903 实际是 issue，已改为“issue #19903”）；28 条追加标准措辞 `Fix confirmed by PR #N (merged YYYY-MM-DD).`，7 条不改（回归来源 PR、设计定论本身即决议、理由已写明合入日期、或所指 PR 与 resolved 依据无关）。知识库由 2,027 条增至 2,046 条时一并应用，评估重测仍 57/60。
-- 约 22 条漏记候选——2026-11-28 晚已完成复核（裁决见 data/work36/missed_decisions.json，候选清单见 data/work36/missed_candidates.json）：审计点名的未定夺候选实际是 29 条（16 强 + 3 弱 + 10 边界，文档“约 22 条”是约数），补录 19 条、不补 10 条（#26366 截图文字不可读、#26635 纯重复指向、#26071 纯文档指路且 Enhancement 标签禁 answer 等，理由见裁决文件）。知识库由 2,027 条增至 2,046 条（1,315 个 issue），评估重测仍 57/60。
+- 36 条 resolved 记录在 confidence_reason 里提到 PR 号但未写合入日期——2026-11-28 晚已完成核查与统一：重算为 35 条提到本仓库真实 PR（文档的 36 是约数，含 PS-20895-1 的“PR #19903”误称——#19903 实际是 issue，已改为“issue #19903”）；28 条追加标准措辞 `Fix confirmed by PR #N (merged YYYY-MM-DD).`，7 条不改（回归来源 PR、设计定论本身即决议、理由已写明合入日期、或所指 PR 与 resolved 依据无关）。知识库由 2,027 条增至 2,046 条时一并应用，评估重测仍 57/60。
+- 约 22 条漏记候选——2026-11-28 晚已完成复核：审计点名的未定夺候选实际是 29 条（16 强 + 3 弱 + 10 边界，文档“约 22 条”是约数），补录 19 条、不补 10 条（#26366 截图文字不可读、#26635 纯重复指向、#26071 纯文档指路且 Enhancement 标签禁 answer 等）。知识库由 2,027 条增至 2,046 条（1,315 个 issue），评估重测仍 57/60。
 - 正式评估三处旧账未定：Ctrl+Z、PWD 应拒答用例的期望值，#13129 的去留。
 - 无显式 "Fix #N" 的修复 PR（如 #19742 的 #26120）对串内、timeline、搜索
   三个渠道均不可见。
 
 ## 数据文件清单
 
-抓取输出（原始快照，勿改）：`data/issues_index.json`、
-`data/issues_raw_api.json`、`data/api_slices/`、`data/comment_reactions.json`、
-`data/issues_timeline_api.json`、`data/issues_pr_refs_api.json`、
-`data/pr_status_check.json`、`data/pr_merged_check.json`（内含跨仓库同号误查，
-勿直接复用）、`data/issues_crossrefs_api_graphql_empty.json`（阴性结果留档）。
+抓取输出（原始快照，勿改）：`data/issues_index.json`（进 git）、
+`data/issues_raw_api.json`、`data/issues_timeline_api.json`（本地保存，不进 git）。
+采集报告 `data/fetch_report.md`。
 
-衍生文件：`data/knowledge_base.json`（金标准）、各核查报告与改动清单（见上）、
+衍生文件：`data/knowledge_base.json`（金标准）、核查报告与改动清单
+（`data/timeline_pr_sweep.md`、`data/pr_status_sweep.md`、
+`data/timeline_pr_changes.json`）、
 `data/eval_formal.json` / `data/eval_formal_result.json` /
 `data/eval_formal_report.md`。
 

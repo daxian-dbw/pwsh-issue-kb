@@ -50,24 +50,15 @@ powershell-kb/
 │   ├── split_api.py           # 把 API 全量切成抽取分片
 │   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
 │   └── ……（其余见下表）
-├── data/                      # 生成的数据（磁盘 123 MB；进 git 的 81 个文件共 11.2 MB，其余本地）
+├── data/                      # 生成的数据（磁盘 89 MB；进 git 的 10 个文件共 4.2 MB，其余本地）
 │   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
 │   ├── knowledge_base.json    # 合并后的知识库：2,046 条记录，覆盖 1,315 个 issue
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
-│   ├── slices/slice_1..5.json  # 样本期（150 个 issue）的抽取输入分片
-│   ├── comment_reactions.json # 11,585 条评论的 reactions（点赞数；抽取后置的置信度信号）
-│   ├── issues_pr_refs_api.json # 390 个 resolved 相关 issue 的 PR 引用（核查用）
-│   ├── issues_crossrefs_api_graphql_empty.json  # GraphQL cross-refs 阴性结果（全库 0 条）
 │   ├── eval_formal.json / eval_formal_result.json / eval_formal_report.md  # 正式评估集 v2（60 条）与结果：57/60
-│   ├── audit_batch_*.md / reaudit_batch_15.md / reactions_review.md  # 抽取审计与复核报告
-│   ├── timeline_pr_*.json/.md / pr_status_*.json/.md  # timeline + PR 核查的证据与裁决
-│   ├── work36/                # 2026-11-28 措辞统一 + 漏记补录的裁决与证据
-│   ├── archive/               # 已退役的样本评估与 batch_03 分片
+│   ├── timeline_pr_sweep.md / pr_status_sweep.md / timeline_pr_changes.json  # timeline + PR 核查的报告与改动清单
+│   ├── fetch_report.md        # 第一阶段采集报告（时间段划分与采集方法）
 │   ├── issues_raw_api.json    # （本地，不进 git）API 抓取的全量详情：1627 个 issue、11,588 条评论
-│   ├── issues_timeline_api.json  # （本地，不进 git）全量 timeline：31,909 个事件
-│   ├── issues_raw_sample.json # （本地，不进 git）HTML 抓取的 311 个 issue 详情（样本期）
-│   ├── api_slices/            # （本地，不进 git）API 全量的抽取分片（33 片；split_api.py 可重切）
-│   └── checkpoint_*.json      # （本地，不进 git）各脚本的断点续跑 checkpoint
+│   └── issues_timeline_api.json  # （本地，不进 git）全量 timeline：31,909 个事件
 ├── mvp/
 │   └── index.html             # MVP 检索页（查知识 / 新问题查答案 / 1627 索引；本地搜索，无需服务器；生成物，不进 git）
 ├── raw/                       # （本地，不进 git）HTML 抓取的原始页面（165 MB：311 个详情页 + 113 个列表页）
@@ -75,8 +66,8 @@ powershell-kb/
 └── logs/                      # （本地，不进 git）各次抓取的日志（fetch_api.log、fetch_remaining.log）
 ```
 
-大小说明：本机工作区总计约 300 MB，其中 `raw/` 165 MB、`data/` 123 MB（含本地原始数据约 112 MB）。
-进 git 的仓库内容约 11.5 MB（代码 + 文档 + 入库数据 11.2 MB）。如需交接给别人：`raw/` 与
+大小说明：本机工作区总计约 266 MB，其中 `raw/` 165 MB、`data/` 89 MB（含本地原始数据约 85 MB）。
+进 git 的仓库内容约 4.4 MB（代码 + 文档 + 入库数据 4.2 MB）。如需交接给别人：`raw/` 与
 `data/` 里标“本地”的文件可以不带——脚本可重抓（复现方法见下文复用手册），原始数据快照
 也在 GitHub Release 里（raw-data-2026-11-26，34 MB）。
 
