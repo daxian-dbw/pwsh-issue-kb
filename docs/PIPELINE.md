@@ -41,7 +41,9 @@
 ### 第 0 轮：抓取（确定性）
 
 - 索引：`scripts/fetch_issues.py`，按关闭日期分 5 段抓（GitHub 搜索上限 1000
-  条，必须分段），结果 `data/issues_index.json`。
+  条，必须分段），结果 `data/issues_index.json`。有 PAT 时也可用
+  `scripts/fetch_index_search.py`（走 Search API，不用 HTML；输出格式与
+  前者相同，超 1000 条时拒绝执行）建同一份索引。
 - 正文 + 全量评论：`scripts/fetch_api.py`（token 从 stdin 读，不落盘），REST
   分页，每 25 个 issue 存一次断点，可断点续抓。结果
   `data/issues_raw_api.json`（1,627 个 issue、11,588 条评论）。
@@ -94,8 +96,9 @@
   - **GraphQL `ClosedEvent.closer` 直接给得出"closed in #PR"**（2026-11-28
     用户给临时 PAT 实测：#26277→#26291、#27969→#28141、#14054→#25497，
     均为已合入；#14054 首次关闭为 stale-bot、closer 为 null，以最后一次
-    关闭为准）。核查优先走 closer，搜索 API 退为兜底。验证脚本
-    `scripts/test_closer.py`。
+    关闭为准）。核查优先走 closer，搜索 API 退为兜底。批量脚本
+    `scripts/fetch_closer.py`（2026-11-28 写成并实测通过，三例复现），
+    验证脚本 `scripts/test_closer.py`。
 - 核查触发规则（2026-11-27 晚用户决定）：按证据缺口按需触发，不批量抓取。
   带 Resolution-Fixed 标签且串内确认不了合入的才验证；其他 issue 仅当串内
   提到已修复但不明确时才按需验证。
@@ -177,6 +180,7 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 脚本：`scripts/` 下可复用的脚本全部保留（含 `fetch_issues.py`、`fetch_api.py`、
 `split_api.py`、`fetch_reactions.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、
 `fetch_crossrefs.py`、`check_prs.py`、`verify_pr_status.py`、
+`fetch_closer.py`、`fetch_index_search.py`、
 `build_timeline_review.py`、`apply_timeline_changes.py`、`merge_batches.py`、
 `bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`）。
 一次性脚本 `scripts/build_batch_25.py` 与 `scripts/apply_fix_wording.py` 已于
