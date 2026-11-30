@@ -1,19 +1,32 @@
 #!/usr/bin/env python3
-"""Run the formal eval (data/eval_formal.json, 60 cases) under BM25, vector
-search, and their hybrid, and compare the three side by side.
+"""Run a case set (formal eval by default) under BM25, vector search, and
+their hybrid, and compare the three side by side.
 
 This is the experiment harness for the vector-retrieval decision, not a CI
 gate -- the gate stays in scripts/eval_formal.py (BM25 only, 57/60).
-The question it answers: do BGE-M3 vectors fix the three known BM25 gaps
-without breaking the 57 passing cases?
-    - QA #9284 (Export-Csv newlines): paraphrase gap, the record's wording
-      does not match the query's wording.
-    - Abstain Haiku / z/OS: BM25 returns confident-looking false positives.
-      Vectors cannot "fix" abstention by ranking alone; what they can give
-      is a similarity score, so this script also reports the top-1 cosine
-      for the two abstain cases against the answerable cases' distribution
-      -- if the abstain scores sit clearly below the answerable ones, a
-      threshold exists and abstention becomes possible.
+
+Case sets (--cases):
+    data/eval_formal.json (default, 60 cases): the frozen acceptance set.
+        Reproduces the 57/60 baseline and the three known BM25 gaps:
+        QA #9284 (Export-Csv newlines) and abstain Haiku / z/OS.
+    data/eval_vector_ext.json (50 cases): extended set for the vector
+        experiment -- paraphrase QA, exact-term controls, paraphrase
+        design decisions, and far/near abstention cases. It is separate
+        from the formal gate and must not replace the 57/60 score; use it
+        to measure semantic recall, regression, and abstention threshold
+        headroom.
+    Any JSON with a top-level "cases" array works. Optional case fields:
+        category (grouping), expected_record_id (record-level diagnostics),
+        note. The pass rule stays issue-level: expected issue in top-5.
+
+The question it answers: do BGE-M3 vectors close lexical gaps without
+breaking BM25's exact-term strengths?
+    - #9284: paraphrase gap, the record's wording does not match the query.
+    - Abstention: BM25 returns confident-looking false positives; vectors
+      give a similarity score, so this script reports top-1 cosine for
+      every abstain case (by category) against the answerable distribution.
+      If abstain scores sit clearly below answerable ones, a threshold
+      exists and abstention becomes possible.
 
 Modes (--mode, default all):
     bm25    BM25 only (scripts/bm25.py). Needs no model; reproduces the
@@ -31,10 +44,15 @@ model's recommended query format. Records were embedded as plain text
 without it, for an ablation.
 
 Usage:
-    python3 scripts/eval_vector.py [--mode all|bm25|vector|hybrid]
+    python3 scripts/eval_vector.py [--cases data/eval_formal.json]
+        [--mode all|bm25|vector|hybrid]
         [--vectors data/vectors_bge_m3.npz] [--model BAAI/bge-m3]
         [--top-k 5] [--vector-top 50] [--rrf-k 60]
         [--out data/eval_vector_result.json]
+
+    # expanded set, keep its result separate from the formal one
+    python3 scripts/eval_vector.py --cases data/eval_vector_ext.json \
+        --out data/eval_vector_ext_result.json
 
 Requirements for vector/hybrid modes: torch + sentence-transformers
 (see scripts/embed_bge_m3.py for install notes) and a vectors file from
@@ -114,52 +132,121 @@ def top_cosine(matrix, qvec, records, top):
     return [(float(scores[i]), records[i]) for i in order]
 
 
+def best_abstention_threshold(answerable_scores, abstain_values):
+    """Sweep cosine thresholds and pick the best balanced accuracy.
+
+    A query answers when top1 >= t and abstains when top1 < t. Candidates are
+    midpoints between observed scores, so the result is independent of the
+    ordering of the input lists. Returns None when either group is empty.
+    """
+    if not answerable_scores or not abstain_values:
+        return None
+    ordered = sorted(set(answerable_scores) | set(abstain_values))
+    candidates = [ordered[0] - 1e-6]
+    candidates += [(a + b) / 2 for a, b in zip(ordered, ordered[1:])]
+    candidates.append(ordered[-1] + 1e-6)
+    best = None
+    n_ans = len(answerable_scores)
+    for t in candidates:
+        tp = sum(1 for s in answerable_scores if s >= t) / n_ans
+        tn = sum(1 for s in abstain_values if s < t) / len(abstain_values)
+        acc = (sum(1 for s in answerable_scores if s >= t)
+               + sum(1 for s in abstain_values if s < t)) / (
+                   n_ans + len(abstain_values))
+        balanced = (tp + tn) / 2
+        if (best is None
+                or (balanced, acc) > (best["balanced_accuracy"], best["accuracy"])):
+            best = {
+                "threshold": round(t, 4),
+                "accuracy": round(acc, 4),
+                "balanced_accuracy": round(balanced, 4),
+                "answerable_pass_rate": round(tp, 4),
+                "abstain_pass_rate": round(tn, 4),
+            }
+    return best
+
+
+def _metrics(rows):
+    """Aggregate pass/Recall/MRR for a group of eval rows.
+
+    Issue-level pass is the formal rule (expected issue in top-5); record-level
+    metrics are reported only when a case carries expected_record_id, which the
+    extended vector set does and the frozen formal set does not.
+    """
+    findable = [r for r in rows if r["expected"] is not None]
+    rec = [r for r in rows if r.get("expected_record_id")]
+    return {
+        "n": len(rows),
+        "passed": sum(1 for r in rows if r["pass"]),
+        "recall_at_5": (sum(1 for r in findable if r["pass"]) / len(findable)
+                        if findable else 0.0),
+        "mrr": (sum(1.0 / r["rank"] for r in findable if r["rank"])
+                / len(findable) if findable else 0.0),
+        "record_n": len(rec),
+        "record_passed": sum(1 for r in rec if r["record_pass"]),
+        "record_recall_at_5": (sum(1 for r in rec if r["record_pass"]) / len(rec)
+                               if rec else None),
+        "record_mrr": (sum(1.0 / r["record_rank"] for r in rec if r["record_rank"])
+                       / len(rec) if rec else None),
+    }
+
+
 def run_eval(rank_fn, cases):
-    """Score one retrieval function against the formal cases.
+    """Score one retrieval function against a case list.
 
     rank_fn(query) -> ranked [(score, record)] best-first. Pass rules are
     identical to scripts/eval_formal.py: the expected issue number must be
     in the top-5, and an abstain case passes only when there are no hits or
-    the top hit's confidence is low. Returns (rows, summary).
+    the top hit's confidence is low. Each case is ranked once; MRR is derived
+    from the stored rank so a case cannot be scored differently on the second
+    call. Returns (rows, summary).
     """
     rows = []
     for c in cases:
         q, exp, kind = c["query"], c.get("expected"), c["kind"]
+        exp_rec = c.get("expected_record_id")
         hits = rank_fn(q)[:5]
         nums = [r["issue_number"] for _, r in hits]
+        rids = [r["record_id"] for _, r in hits]
+        rank = nums.index(exp) + 1 if exp is not None and exp in nums else None
+        rec_rank = (rids.index(exp_rec) + 1
+                    if exp_rec and exp_rec in rids else None)
         if exp is None:
             ok = (not hits) or hits[0][1]["confidence"] == "low"
             detail = ("top hits: "
                       f"{[(r['issue_number'], r['confidence'], round(s, 3)) for s, r in hits[:3]]}")
         else:
-            ok = exp in nums
-            rank = nums.index(exp) + 1 if ok else None
+            ok = rank is not None
             detail = f"rank={rank} top5={nums}"
+            if exp_rec:
+                detail += f" record_rank={rec_rank}"
         rows.append({"query": q, "expected": exp, "kind": kind,
-                     "pass": ok, "detail": detail})
-    n = len(rows)
-    passed = sum(1 for r in rows if r["pass"])
+                     "category": c.get("category"),
+                     "expected_record_id": exp_rec,
+                     "pass": ok, "rank": rank,
+                     "record_pass": rec_rank is not None if exp_rec else None,
+                     "record_rank": rec_rank,
+                     "detail": detail})
+
     by_kind = {}
+    by_category = {}
     for r in rows:
         by_kind.setdefault(r["kind"], []).append(r)
-    findable = [r for r in rows if r["expected"] is not None]
-    recall5 = (sum(1 for r in findable if r["pass"]) / len(findable)
-               if findable else 0.0)
-    mrr = 0.0
-    for r in findable:
-        hits = rank_fn(r["query"])[:5]
-        nums = [x["issue_number"] for _, x in hits]
-        if r["expected"] in nums:
-            mrr += 1.0 / (nums.index(r["expected"]) + 1)
-    mrr = mrr / len(findable) if findable else 0.0
-    summary = {"n": n, "passed": passed, "recall_at_5": recall5, "mrr": mrr,
-               "by_kind": {k: {"passed": sum(1 for r in rs if r["pass"]), "n": len(rs)}
-                           for k, rs in by_kind.items()}}
+        if r["category"]:
+            by_category.setdefault(r["category"], []).append(r)
+    summary = _metrics(rows)
+    summary["by_kind"] = {k: _metrics(rs) for k, rs in by_kind.items()}
+    if by_category:
+        summary["by_category"] = {k: _metrics(rs)
+                                  for k, rs in by_category.items()}
     return rows, summary
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval_formal.json"),
+                    help="case set JSON (default: data/eval_formal.json; "
+                         "use data/eval_vector_ext.json for the expanded set)")
     ap.add_argument("--mode", default="all", choices=["all", "bm25", "vector", "hybrid"],
                     help="which retrieval to evaluate (default: all)")
     ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "vectors_bge_m3.npz"),
@@ -167,7 +254,8 @@ def main():
     ap.add_argument("--model", default=DEFAULT_MODEL,
                     help="sentence-transformers model for queries (default: BAAI/bge-m3)")
     ap.add_argument("--top-k", type=int, default=5,
-                    help="eval depth: top-k records scored (default: 5)")
+                    help="candidate depth returned per path (default: 5; "
+                         "pass/Recall/MRR always use top-5)")
     ap.add_argument("--vector-top", type=int, default=50,
                     help="candidates per path fed to RRF (default: 50)")
     ap.add_argument("--rrf-k", type=int, default=60,
@@ -182,8 +270,10 @@ def main():
 
     kb = load_kb()
     index = BM25Index(kb)
-    cases = json.load(open(os.path.join(ROOT, "data", "eval_formal.json")))["cases"]
-    print(f"KB: {len(kb)} records, cases: {len(cases)}", flush=True)
+    case_doc = json.load(open(args.cases))
+    cases = case_doc["cases"]
+    print(f"KB: {len(kb)} records, case set: {case_doc.get('name', args.cases)} "
+          f"({len(cases)} cases)", flush=True)
 
     modes = ["bm25", "vector", "hybrid"] if args.mode == "all" else [args.mode]
     need_vectors = any(m in ("vector", "hybrid") for m in modes)
@@ -207,13 +297,15 @@ def main():
         model = SentenceTransformer(args.model, device=device)
 
     instruction = "" if args.no_instruction else args.query_instruction
+    # Pass/Recall/MRR always use top-5; never return fewer than that.
+    depth = max(args.top_k, 5)
 
     def embed_query(q):
         return model.encode([instruction + q], normalize_embeddings=True,
                             show_progress_bar=False, convert_to_numpy=True)[0]
 
-    # Cache one query embedding per distinct query string: run_eval calls
-    # rank_fn twice per findable case (once for the row, once for MRR).
+    # Cache one query embedding per distinct query string: a query can be
+    # scored in run_eval and again in the focus/abstention analysis.
     qvec_cache = {}
 
     def vector_hits(q, top):
@@ -222,15 +314,15 @@ def main():
         return top_cosine(matrix, qvec_cache[q], kb, top)
 
     def rank_bm25(q):
-        return [(s, r) for s, r, _ in index.search(q, top=args.top_k)]
+        return [(s, r) for s, r, _ in index.search(q, top=depth)]
 
     def rank_vector(q):
-        return vector_hits(q, args.top_k)
+        return vector_hits(q, depth)
 
     def rank_hybrid(q):
         bm25_hits = [(s, r) for s, r, _ in index.search(q, top=args.vector_top)]
         vec_hits = vector_hits(q, args.vector_top)
-        return rrf_merge(bm25_hits, vec_hits, rrf_k=args.rrf_k)[: args.top_k]
+        return rrf_merge(bm25_hits, vec_hits, rrf_k=args.rrf_k)[:depth]
 
     rank_fns = {"bm25": rank_bm25, "vector": rank_vector, "hybrid": rank_hybrid}
 
@@ -242,12 +334,21 @@ def main():
               f"Recall@5 {summary['recall_at_5']:.2f} MRR {summary['mrr']:.2f} ==")
         for kind, s in summary["by_kind"].items():
             print(f"  {kind}: {s['passed']}/{s['n']}")
+        if summary.get("by_category"):
+            for cat, s in summary["by_category"].items():
+                print(f"  category {cat}: {s['passed']}/{s['n']} "
+                      f"Recall@5 {s['recall_at_5']:.2f} MRR {s['mrr']:.2f}")
+        if summary["record_n"]:
+            print(f"  record-level: {summary['record_passed']}/{summary['record_n']} "
+                  f"Recall@5 {summary['record_recall_at_5']:.2f} "
+                  f"MRR {summary['record_mrr']:.2f}")
         for r in rows:
             if not r["pass"]:
                 print(f"  [FAIL] ({r['kind']}) exp={r['expected']} "
                       f"q={r['query']!r} :: {r['detail']}")
 
-    # Focus: the three known BM25 gaps, per mode.
+    # Focus: #9284 when the case set contains it (the frozen formal set does;
+    # the extended vector set does not), plus the abstention cosine signal.
     focus = {}
     for mode in modes:
         rank_fn = rank_fns[mode]
@@ -258,37 +359,65 @@ def main():
             nums = [r["issue_number"] for _, r in rank_fn(qa["query"])[:5]]
             qa_rank = nums.index(FOCUS_QA) + 1 if FOCUS_QA in nums else None
         focus[mode] = {"qa_9284_rank": qa_rank}
-        print(f"\n-- focus {mode}: #9284 rank in top-5: {qa_rank}")
+        if qa is not None:
+            print(f"\n-- focus {mode}: #9284 rank in top-5: {qa_rank}")
+        else:
+            print(f"\n-- focus {mode}: #9284 is not in this case set")
     if need_vectors:
-        # Abstention signal: top-1 vector cosine for the two must-refuse
-        # cases vs the answerable cases. A threshold exists only if the
-        # abstain scores sit clearly below the answerable ones.
+        # Abstention signal: top-1 vector cosine for every must-refuse case
+        # vs the answerable cases. A threshold exists only if the abstain
+        # scores sit clearly below the answerable ones. Categories let us see
+        # whether far-domain and near-domain abstains behave differently.
         answerable_scores = []
         abstain_scores = {}
+        abstain_by_category = {}
+        abstain_values = []
         for c in cases:
             top1 = vector_hits(c["query"], 1)
             s = top1[0][0] if top1 else 0.0
             if c.get("expected") is None:
                 abstain_scores[c["query"]] = round(s, 3)
+                abstain_values.append(s)
+                cat = c.get("category") or "abstain"
+                abstain_by_category.setdefault(cat, {})[c["query"]] = round(s, 3)
             else:
                 answerable_scores.append(s)
         answerable_scores.sort()
         n_ans = len(answerable_scores)
+        abstain_max = max(abstain_values) if abstain_values else None
+        answerable_min = answerable_scores[0] if n_ans else None
+        best_threshold = best_abstention_threshold(answerable_scores, abstain_values)
         focus["abstention_cosine"] = {
             "abstain_top1": abstain_scores,
-            "answerable_top1_min": round(answerable_scores[0], 3) if n_ans else None,
+            "abstain_by_category": abstain_by_category,
+            "abstain_top1_max": round(abstain_max, 3) if abstain_max is not None else None,
+            "answerable_top1_min": round(answerable_min, 3) if answerable_min is not None else None,
             "answerable_top1_p10": round(answerable_scores[n_ans // 10], 3) if n_ans else None,
             "answerable_top1_median": round(answerable_scores[n_ans // 2], 3) if n_ans else None,
+            "separation": (round(answerable_min - abstain_max, 3)
+                           if answerable_min is not None and abstain_max is not None
+                           else None),
+            "best_threshold": best_threshold,
         }
         print("\n-- abstention signal (top-1 vector cosine) --")
-        for q, s in abstain_scores.items():
-            print(f"  abstain {q!r}: {s}")
+        for cat, items in abstain_by_category.items():
+            print(f"  [{cat}]")
+            for q, s in items.items():
+                print(f"    abstain {q!r}: {s}")
         print(f"  answerable top-1: min {focus['abstention_cosine']['answerable_top1_min']}, "
               f"p10 {focus['abstention_cosine']['answerable_top1_p10']}, "
               f"median {focus['abstention_cosine']['answerable_top1_median']}")
+        print(f"  abstain top-1 max {focus['abstention_cosine']['abstain_top1_max']}, "
+              f"separation {focus['abstention_cosine']['separation']}")
+        if best_threshold:
+            print(f"  best threshold {best_threshold['threshold']}: "
+                  f"balanced accuracy {best_threshold['balanced_accuracy']} "
+                  f"(answerable {best_threshold['answerable_pass_rate']}, "
+                  f"abstain {best_threshold['abstain_pass_rate']})")
 
     params = {"model": args.model, "vectors": args.vectors,
-              "top_k": args.top_k, "vector_top": args.vector_top,
+              "cases": args.cases, "case_name": case_doc.get("name"),
+              "top_k": args.top_k, "depth": depth, "vector_top": args.vector_top,
               "rrf_k": args.rrf_k,
               "query_instruction": instruction or None,
               "modes": modes}

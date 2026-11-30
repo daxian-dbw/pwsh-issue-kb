@@ -10,6 +10,7 @@
 | `issues_index.json` | 是 | 0.9 MB | `fetch_index_search.py` | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
 | `author_weights.json` | 是 | 9 KB | 人工维护（冻结规则） | 抽取与核查时人工/模型查阅，**没有脚本读取它** |
 | `eval_formal.json` | 是 | 9 KB | 人工维护（验收集 v2） | `eval_formal.py`、`eval_vector.py` |
+| `eval_vector_ext.json` | 是 | 17 KB | 人工维护（向量实验扩展集，2026-11-29） | `eval_vector.py --cases` |
 | `eval_formal_result.json` | 是 | 12 KB | `eval_formal.py` | 人工查阅（最新成绩） |
 | `eval_formal_report.md` | 是 | 10 KB | 人工撰写（2026-11-27） | 人工查阅 |
 | `issues_raw_api.json` | 否（本地） | —（已删） | `fetch_api.py` | `split_api.py`、`fetch_reactions.py`、抽取与核查 |
@@ -110,11 +111,31 @@ REST 的关闭事件不带 PR 信息（全部 1,814 个的 commit 字段为空�
 `fetch_timeline.py` 重抓（需 PAT）或从 Release 快照包
 `raw-data-2026-11-26` 恢复。
 
+## eval_vector_ext.json — 向量实验扩展集（不进验收门）
+
+50 条 case，用于判断向量检索是否值得接入，**不替代** `eval_formal.json`
+的 60 条正式验收门。构成：`paraphrase_qa` 18、`exact_term` 8、
+`paraphrase_decision` 10、`abstain_far` 8、`abstain_near` 6。
+
+字段：`id`、`kind`（qa / decision / abstain）、`category`、`query`、
+`expected`（期望 issue 号；abstain 为 `null`）、`expected_record_id`
+（记录级诊断）、`note`。通过规则与正式集一致：期望 issue 出现在 Top-5
+即通过；`expected_record_id` 只用于额外的记录级指标，不改变通过规则。
+
+用途：`eval_vector.py --cases data/eval_vector_ext.json --out
+data/eval_vector_ext_result.json`。BM25 基线为 33/50（paraphrase_qa
+16/18、exact_term 8/8、paraphrase_decision 7/10）；向量/混合应重点
+改善 paraphrase 类，同时保持 exact_term 不退化。abstain 的 14 条只表示
+“KB 里没有答案”，不表示现实中不支持该平台；主题已逐条核对不在
+1,627 个 index 标题与 2,046 条记录正文中。
+
 ## 以后会出现的文件（向量实验的生成物，不进 git）
 
 - `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,046×1024，
   float32，约 8 MB）及对应的 `record_ids`；可随时重算，不提交。
-- `eval_vector_result.json`：`eval_vector.py` 的三方对照结果
+- `eval_vector_result.json`：`eval_vector.py` 在正式集上的三方对照结果
   （`params` / `modes` / `focus` 三节）；不提交。
-- 建议在 `.gitignore` 里加 `data/vectors_*.npz` 与
-  `data/eval_vector_result.json`。操作步骤见 `docs/VECTOR_EXPERIMENT.md`。
+- `eval_vector_ext_result.json`：`eval_vector.py` 在扩展集上的结果；
+  不提交。
+- `.gitignore` 已排除 `data/vectors_*.npz`、
+  `data/eval_vector_result.json` 与 `data/eval_vector_*_result.json`。

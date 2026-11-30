@@ -78,12 +78,13 @@
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  索引层（Index / Retrieval Layer）                                │
-│  - 混合检索：BM25（关键词） + 向量（语义），RRF 融合              │
-│  - 元数据过滤：label / 状态 / 版本 / 时间 / 记录类型               │
-│  - Reranker：cross-encoder 对 Top-N 重排                          │
-│  - 向量库：待选型（见 2.3）；BM25：与向量库同库或独立索引均可       │
+│  - 当前：BM25（内存索引，标题 + 正文分字段；scripts/bm25.py）      │
+│  - 实验：BGE-M3 向量（data/vectors_bge_m3.npz）+ RRF 融合          │
+│  - 元数据过滤：type / status / confidence / labels / closed_at     │
+│  - Reranker：未上线，是否上以评估结果定（见 5.3）                  │
+│  - 没有向量库：2,046 条规模下用内存暴力余弦（见 3.8、D2）           │
 └──────────────────────────────┬──────────────────────────────────┘
-                               │ knowledge_record + chunk + embedding
+                               │ knowledge_record（+ 实验向量）
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  清洗与知识抽取层（Cleaning & Extraction Layer）                   │
@@ -96,9 +97,10 @@
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  原始存储层（Raw Store）                                          │
-│  - issues / comments / links：关系型存储（见第 3 章）              │
-│  - 原始快照：每次采集的原始 payload 原样保存，可追溯、可重跑        │
-│  - embeddings：向量与 chunk 的对应关系存关系库，向量存向量库        │
+│  - issues_index.json：issue 索引（进 git，见 3.2）                 │
+│  - knowledge_base.json：抽取后的知识记录，金标准（进 git，见 3.3）  │
+│  - issues_raw_api.json / timeline / reactions：本地中间产物，可重抓 │
+│  - 向量：data/vectors_bge_m3.npz（实验 sidecar，不进 git，见 3.8）  │
 └──────────────────────────────┬──────────────────────────────────┘
                                │ 采集请求
                                ▼
@@ -110,7 +112,7 @@
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-数据只向一个方向流动：采集 → 原始存储 → 抽取 → 索引 → 服务。任何一层重跑都不应破坏上游原始数据；抽取与索引都可以从原始快照重建。
+数据只向一个方向流动：采集 → 原始语料 → 抽取 → `knowledge_base.json` → BM25 / 向量索引 → 服务。任何一层重跑都不应破坏上游原始数据；抽取与索引都可以从原始快照重建。
 
 ### 2.2 采集层：现状约束与策略
 
@@ -118,7 +120,7 @@
 
 - 本机未登录 GitHub；匿名 REST API 在共享出口 IP 上已被限流，返回 403 `rate limit exceeded`。
 - `github.com` 的 HTML 页面可正常抓取（已验证：issue 列表页和单个 issue 页 HTTP 200；页面内嵌有 `application/json` 的 React payload，含 issue 正文 `bodyHTML` 与 timeline 评论）。
-- 如用户后续提供只读 PAT，可改走 REST / GraphQL（5000 次/小时）。
+- 当前走 REST + Search API（需只读 PAT，5,000 次/小时）；GraphQL 只用于 `ClosedEvent.closer` 等 REST 给不出的字段（见下）。
 
 **据此定采集策略（2026-11-29 更新：全走 API，HTML 路线已删）：**
 
@@ -127,7 +129,7 @@
 
 **采集范围界定：**
 
-- 只采 issue，不采 PR 本体（PR 只作为 `links` 表中的关联对象出现）。
+- 只采 issue，不采 PR 本体；PR 号只作为正文/评论中的引用或 `sources[].url` 出现，当前没有独立的 `links` 表。
 - 时间窗以 `closed_at` 落在 2023-11-27 至 2026-11-26 为准；`created_at` 可以早于窗口。
 - 状态只取 `closed`；`open` 的 issue 不进入 MVP 知识库（避免把未定论的问题当成知识）。
 - **timeline events 是标准采集内容（2026-11-27 用户决定）**：每个 issue 除正文、评论外，必须抓取 timeline（`GET /repos/{owner}/{repo}/issues/{n}/timeline`，脚本 `scripts/fetch_timeline.py`，结果存 `data/issues_timeline_api.json`）。timeline 给出：`closed` 事件（谁关的、何时关的、关过几次——812 个 issue 至少被 stale-bot 关过一次，161 个 issue 被 reopen 过）、`labeled`/`unlabeled` 历史（Resolution-Fixed 何时加上）、`marked_as_duplicate`（31 个）、`referenced` 事件（221 条，均为 commit 引用，带 commit_url）。
@@ -139,13 +141,13 @@
 
 | 层 | MVP 推荐 | 备注 |
 |---|---|---|
-| 关系存储 | SQLite（单机）或 Postgres（已有则用） | 先 SQLite 足够；数据量小，备份就是复制文件 |
-| 向量库 | Chroma / Qdrant（本地单机） | 待实测后二选一；关键是支持元数据过滤与批量写入 |
-| BM25 | 向量库自带 BM25（如 Qdrant）或独立 `tantivy` / `sqlite-fts5` | 与向量检索结果做 RRF 融合（见 5.3） |
-| Embedding 模型 | 待实测后选型 | 候选：BGE-M3、OpenAI `text-embedding-3` 系列；选型标准是 duplicate 测试集上的 Recall@k，不是通用榜单分 |
-| Reranker | cross-encoder（如 BGE reranker 系列） | 待实测；若效果提升不明显，MVP 可先不上 |
+| 关系存储 | **JSON 文件**：`issues_index.json` + `knowledge_base.json` | 当前实现；2,046 条规模下不需要数据库（D1）；备份就是 git + 复制文件 |
+| 向量存储 | **无向量库**：`data/vectors_bge_m3.npz` + 内存暴力余弦 | 当前实现（D2）；FAISS / Chroma / Qdrant 只在规模暴涨或需要服务端并发时再考虑 |
+| BM25 | `scripts/bm25.py` 现建内存索引；MVP 页内 JS 同逻辑 | Okapi BM25，k1=1.2、b=0.75，标题/正文分字段；见 5.2 |
+| Embedding 模型 | **BGE-M3 实验中** | 选型标准是扩展评估集上的 Recall@5 / MRR 与拒答信号，不是通用榜单分；见 6.2–6.3 |
+| Reranker | 暂不上 | 是否上以评估结果定（5.3） |
 | LLM 抽取 | 待实测后选型 | 选型标准是抽取准确率与成本；prompt 见第 4 章 |
-| 服务 | Python（FastAPI）+ 简单 Web 界面 | MCP Server 与 FastAPI 共用同一检索核心 |
+| 服务 | 当前是静态 MVP 页；后端 FastAPI 待定 | MCP Server 与 FastAPI 共用同一检索核心（见 PROGRESS 待办 2） |
 
 以上凡写“待实测”的，均指“在 100 个样本上跑完再定”，不先拍板。
 
@@ -153,204 +155,239 @@
 
 ## 3. 数据模型
 
-### 3.1 总体说明
+> **实现口径（2026-11-29）**：本章以仓库里实际进 git 的 JSON 文件为准。
+> 原设计稿的 `issues` / `comments` / `knowledge_records` / `links` /
+> `embeddings` 五张关系表没有落地；当前实现是“JSON 文件 + 内存索引”，
+> 决策见 `docs/PROGRESS.md` 的 D1/D2。未落地的字段与表在 3.9 集中列出；
+> 检索、评估、抽取与合并程序不得依赖它们。
 
-共五张表：`issues`、`comments`、`knowledge_records`、`links`、`embeddings`。另加一个原始快照约定（3.6），不单独建表也可以用文件存储，但必须与 `issues` 通过 `issue_number` 关联。
+### 3.1 文件与规模
 
-通用约定：
+当前知识库由两个进 git 的 JSON 文件、五个评估/规则文件，以及若干本地中间产物组成：
 
-- 时间字段一律存 UTC ISO 8601；另存一份原始字符串以备核查。
-- 文本字段存清洗后的 Markdown/纯文本；原始 HTML 只存快照，不进主表。
-- 所有外键均为逻辑外键（SQLite 下不强制），由写入程序保证一致性。
-- 删除策略：不物理删除；用 `status` / `is_superseded` 等标志位做逻辑删除，便于追溯。
+| 文件 | 进 git | 大小 | 作用 | 主要使用者 |
+|---|---|---|---|---|
+| `data/issues_index.json` | 是 | 0.9 MB | 1,627 个已关闭 issue 的索引（不含正文） | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
+| `data/knowledge_base.json` | 是 | 3.4 MB | 2,046 条知识记录，**金标准** | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py`、`embed_bge_m3.py` |
+| `data/author_weights.json` | 是 | 9 KB | 冻结的作者权重规则；**没有脚本读取**，供抽取/核查查阅 | 人工、抽取模型 |
+| `data/eval_formal.json` | 是 | 9 KB | 60 条正式评估集（验收门） | `eval_formal.py`、`eval_vector.py` |
+| `data/eval_vector_ext.json` | 是 | 17 KB | 50 条向量实验扩展集（不是验收门） | `eval_vector.py --cases` |
+| `data/eval_formal_result.json` | 是 | 12 KB | 最近一次正式评估结果 | 人工查阅 |
+| `data/eval_formal_report.md` | 是 | 10 KB | 2026-11-27 的文字报告；其中成绩是历史快照 | 人工查阅 |
+| `data/vectors_bge_m3.npz` | 否 | 约 8 MB | 向量 sidecar（实验阶段） | `eval_vector.py` |
+| `data/eval_vector_result.json` | 否 | 待生成 | BM25 / 向量 / 混合三方对照结果 | 人工查阅 |
+| `data/issues_raw_api.json`、`data/issues_timeline_api.json`、`data/comment_reactions*.json`、`data/api_slices/` | 否 | — | 抓取与抽取的本地中间产物；2026-11-29 已删，可重抓 | `split_api.py`、抽取、核查 |
 
-### 3.2 `issues`（issue 主表）
+**当前规模（从上面两个 JSON 直接计算）**：
 
-每行对应 `PowerShell/PowerShell` 的一个 issue（不含 PR）。
+- 索引：1,627 个 issue；知识库：2,046 条记录，覆盖 1,315 个 issue；312 个 issue 零记录。
+- 每 issue 记录数：1 条 713 个、2 条 485 个、3 条 106 个、4 条 10 个、5 条 1 个。
+- 记录类型：`workaround` 526、`root_cause` 467、`answer` 435、`design_decision` 424、`known_limitation` 141、`troubleshooting` 53。
+- 状态：`workaround_available` 571、`known_limitation` 494、`resolved` 421、`by_design` 355、`not_planned` 205。
+- 置信度：`high` 1,632、`medium` 287、`low` 127。
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `issue_number` | INTEGER，**主键** | GitHub issue 号，如 `12345`；URL 为 `https://github.com/PowerShell/PowerShell/issues/<issue_number>` |
-| `title` | TEXT，NOT NULL | issue 标题（清洗后） |
-| `body_markdown` | TEXT | issue 正文（Markdown/纯文本，清洗后）；为空时记 `NULL` 并在 `body_empty` 标记 |
-| `body_empty` | BOOLEAN | 正文是否为空/只有模板占位 |
-| `state` | TEXT | MVP 只存 `closed`；预留 `open` 供扩展 |
-| `state_reason` | TEXT | 关闭原因：`completed` / `not_planned` / `duplicate` / `NULL`（以 GitHub 返回为准；HTML 抓取拿不到时记 `NULL`，标注来源） |
-| `author_login` | TEXT | 提问者 GitHub 登录名 |
-| `author_type` | TEXT | `maintainer` / `member` / `contributor` / `user` / `bot`（按作者身份判定，见 4.3；无法判定时记 `user` 并标注不确定） |
-| `labels` | JSON 数组 | label 名数组，如 `["Issue-Bug", "WG-Engine"]`；原样保存，不做归一化之外的改写 |
-| `milestone` | TEXT | milestone 名，可空 |
-| `created_at` | TEXT（UTC） | 创建时间 |
-| `updated_at` | TEXT（UTC） | 最后更新时间（增量同步的游标） |
-| `closed_at` | TEXT（UTC） | 关闭时间；MVP 范围的判定字段 |
-| `closed_by_login` | TEXT | 关闭者，可空 |
-| `comment_count` | INTEGER | 评论数（以采集到的为准；与 GitHub 显示不一致时以快照为准并记录差异） |
-| `reaction_plus1` | INTEGER | 👍 数，可空（HTML 抓取可能拿不到，记 `NULL`） |
-| `linked_pr_numbers` | JSON 数组 | 关联 PR 号数组（从正文、评论、timeline 中提取） |
-| `duplicate_of` | INTEGER，可空 | 若被标记为重复，指向被重复的 issue 号；否则 `NULL` |
-| `source` | TEXT | 采集来源：`html` / `graphql` / `rest` |
-| `raw_snapshot_path` | TEXT | 原始快照文件路径（见 3.6） |
-| `ingested_at` | TEXT（UTC） | 入库时间 |
-| `last_synced_at` | TEXT（UTC） | 最后同步时间 |
+**通用约定**：
 
-**索引**：
+- UTF-8 编码；时间字段一律是 UTC ISO 8601 字符串（如 `2025-10-23T23:19:56Z`），原样保存，不转成本地时区，也不解析成其它格式回写。
+- 记录只通过 `scripts/merge_batches.py` 增量合并；修正走脚本与 git 历史。**没有** `is_superseded` 之类的逻辑删除字段。
+- JSON 的键顺序不是契约；**字段集合与语义是契约**。当前每条记录恰好 14 个键，不允许可选键。
+- `knowledge_base.json` 按 `record_id` 的**字典序**排列（不是按 issue 号数值序）；程序不要依赖文件中的插入顺序。
 
-- `idx_issues_closed_at` on (`closed_at`) —— 时间窗查询与增量同步。
-- `idx_issues_state_closed` on (`state`, `closed_at`)。
-- `idx_issues_updated_at` on (`updated_at`) —— 增量同步游标。
-- `idx_issues_duplicate_of` on (`duplicate_of`) —— 找重复链。
+### 3.2 `issues_index.json`（issue 索引）
 
-### 3.3 `comments`（评论表）
-
-每行对应一个 issue 下的一条评论（含 issue 本体之外的所有 timeline 评论；机器人评论也入库，但打标）。
+一行一个 issue，当前 1,627 条，按 `number` 升序。索引不含正文与评论；正文/评论在本地原始语料里，见 3.7。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `comment_id` | TEXT，**主键** | 来源 ID：GraphQL/REST 返回的 `id`；HTML 抓取时用页面 payload 中的评论 ID，若无则用 `issue_number + 序号` 生成稳定 ID 并在 `id_source` 标注 |
-| `id_source` | TEXT | `github` / `synthetic` |
-| `issue_number` | INTEGER，NOT NULL | 外键 → `issues.issue_number` |
-| `author_login` | TEXT | 评论者登录名 |
-| `author_type` | TEXT | 同 `issues.author_type` 的判定规则（见 4.3） |
-| `author_association` | TEXT | GitHub 原始 `author_association`：`OWNER` / `MEMBER` / `COLLABORATOR` / `CONTRIBUTOR` / `NONE` 等；拿不到时记 `NULL` |
-| `body_markdown` | TEXT | 评论正文（清洗后） |
-| `body_empty` | BOOLEAN | 是否为空 |
-| `is_bot` | BOOLEAN | 是否机器人评论（按登录名后缀 `[bot]` 与已知机器人列表判定） |
-| `created_at` | TEXT（UTC） | 评论时间 |
-| `updated_at` | TEXT（UTC） | 编辑时间；编辑过的评论以最新版为准，但原始快照保留旧版 |
-| `reaction_plus1` | INTEGER，可空 | 👍 数 |
-| `is_accepted_answer` | BOOLEAN | 是否被标记为 accepted answer（GitHub Discussions 式标记在 issue 中一般无，缺省 `FALSE`；不要推断） |
-| `source` | TEXT | `html` / `graphql` / `rest` |
-| `raw_snapshot_path` | TEXT | 原始快照路径 |
+| `number` | int | GitHub issue 号，主键；URL 为 `https://github.com/PowerShell/PowerShell/issues/<number>` |
+| `title` | string | issue 原标题；保留 GitHub 原样，可能有尾随空格（如 #12784） |
+| `labels` | string[] | label 名数组，原样保存；311 条为空数组 |
+| `author` | string | 提问者 GitHub 登录名 |
+| `state` | string | 当前全为 `REPO_ISSUE_STATE_CLOSED`（GraphQL 枚举串） |
+| `state_reason` | string | 关闭原因（GraphQL 枚举串）：`REPO_ISSUE_STATE_REASON_COMPLETED` 1,480、`REPO_ISSUE_STATE_REASON_NOT_PLANNED` 90、`REPO_ISSUE_STATE_REASON_DUPLICATE` 57 |
+| `created_at` | string | 创建时间，UTC ISO 8601 |
+| `updated_at` | string | 最后更新时间，UTC ISO 8601 |
+| `closed_at` | string | 关闭时间，UTC ISO 8601；当前范围 `2023-11-27T05:50:25Z` 至 `2026-11-25T14:44:21Z` |
+| `comment_count` | int | 归一化评论数：`comment_count_raw` 为 `null` 时补 0 |
+| `comment_count_raw` | int \| null | 列表页返回的原值；46 条为 `null` |
+| `url` | string | issue URL |
 
-**索引**：
+**口径说明**：
 
-- `idx_comments_issue` on (`issue_number`, `created_at`) —— 按 issue 取全部评论（时间序）。
-- `idx_comments_author_type` on (`issue_number`, `author_type`) —— 快速找 maintainer 评论。
+- `comment_count` 与 `comment_count_raw` 的差异只在“原值为 `null`”的 46 条（归一化为 0），两条字段各自汇总都是 **11,597**。早期 `issues_raw_api.json` 抓取报告的是 **11,588 条评论**；两者差 9 条，原始语料已删除，无法回溯，引用评论总数时必须注明口径。
+- 一个时间窗一个索引文件；抓新窗口前先 `mv data/issues_index.json data/issues_index_<旧窗>.json`，不要 `cp`（否则新旧混在一起）。
+- `build_mvp.py` 会合并 `data/issues_index*.json`，按 `number` 去重（后读入的文件胜），因此多窗口的索引页可以一次生成。
 
-### 3.4 `knowledge_records`（知识记录表，核心表）
+### 3.3 `knowledge_base.json`（知识库本体）
 
-每行是一条抽取出的知识，粒度是“一个可独立引用的结论”，不是“一个 issue”。一个 issue 可以产出 0 到多条记录；0 条时要在 `issues` 的抽取日志中记原因。
+2,046 条记录，覆盖 1,315 个 issue；按 `record_id` 字典序排列。**每条记录严格 14 个字段**：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `record_id` | TEXT，**主键** | 稳定 ID，格式 `KB-<issue_number>-<序号>`，如 `KB-12345-01`；序号按 issue 内抽取顺序编 |
-| `issue_number` | INTEGER，NOT NULL | 外键 → `issues.issue_number` |
-| `record_type` | TEXT，NOT NULL | 类型枚举（见 3.5） |
-| `title` | TEXT，NOT NULL | 一句话标题，20 字以内为宜；须能独立表达这条知识，不依赖上下文 |
-| `summary` | TEXT，NOT NULL | 结构化摘要 2–5 句：讲清“什么问题 / 什么结论 / 适用条件” |
-| `detail` | TEXT | 补充细节：复现要点、关键代码/命令、参数、版本差异；可空 |
-| `applies_to` | JSON | 适用范围，如 `{"cmdlets": ["Get-ChildItem"], "areas": ["Engine"], "versions": ["7.4", "7.5"]}`；抽不到时记 `{}`，不猜 |
-| `versions_affected` | JSON 数组 | 受影响版本，如 `["7.4.0"]`；无明确版本信息时记 `[]` |
-| `versions_fixed` | JSON 数组 | 修复版本（如有），否则 `[]` |
-| `status` | TEXT，NOT NULL | `resolved`（已解决）/ `workaround`（有 workaround 但未修复）/ `by_design`（设计如此）/ `known_limitation`（已知限制）/ `unresolved`（未解决、无 workaround） |
-| `is_superseded` | BOOLEAN | 是否已被后续结论推翻/替代；`TRUE` 时 `superseded_by` 必须填 |
-| `superseded_by` | TEXT，可空 | 替代记录的 `record_id` 或 issue 号，如 `KB-23456-01` / `#23456` |
-| `superseded_reason` | TEXT，可空 | 被推翻的原因一句话 |
-| `confidence` | TEXT，NOT NULL | `high` / `medium` / `low`（判定规则见 3.5） |
-| `confidence_reason` | TEXT | 置信度理由一句话，如“maintainer 明确确认并由 PR 关闭” |
-| `source_comment_id` | TEXT | 主要出处评论的 `comment_id`；若结论来自 issue 正文，记 `NULL` 并在 `source_location` 注明 |
-| `source_location` | TEXT，NOT NULL | 出处定位，如 `issue_body` / `comment:<comment_id>` / `timeline:closed_by_pr` |
-| `citation` | TEXT，NOT NULL | 引用格式（见 3.5），如 `PowerShell/PowerShell#12345` |
-| `citation_url` | TEXT，NOT NULL | 引用链接，如 `https://github.com/PowerShell/PowerShell/issues/12345#issuecomment-12345678`；评论级链接拿不到时退化为 issue 链接，并在 `citation_note` 说明 |
-| `citation_note` | TEXT，可空 | 引用说明，如“评论链接为 issue 级，评论内定位见 source_location” |
-| `extracted_by` | TEXT | 抽取方式：`llm:<模型名>` / `human` / `rule` |
-| `extracted_at` | TEXT（UTC） | 抽取时间 |
-| `extraction_model` | TEXT | 抽取模型名与版本，可空 |
-| `review_status` | TEXT | `unreviewed` / `reviewed` / `corrected` / `rejected` |
-| `reviewed_by` | TEXT，可空 | 复核人 |
-| `reviewed_at` | TEXT（UTC），可空 | 复核时间 |
-| `embedding_status` | TEXT | `pending` / `indexed` / `failed` |
+| `record_id` | string | 主键，格式 `PS-<issue_number>-<seq>`，如 `PS-9284-1`；`seq` 从 1 开始、不补零、按 issue 内顺序编；全库唯一 |
+| `issue_number` | int | 所属 issue 号；必须存在于 `issues_index.json` |
+| `issue_title` | string | 抽取时的 issue 标题（GitHub 原文，不翻译）；尾随空格会被去掉，当前与索引有 3 条仅尾部空格差异（#12784） |
+| `issue_url` | string | issue URL，`https://github.com/PowerShell/PowerShell/issues/<number>` |
+| `type` | string | 记录类型枚举，见 3.4；**不是** `record_type` |
+| `summary` | string | 英文结构化摘要，1–5 句：什么问题 / 什么结论 / 适用条件；不得编造 |
+| `detail` | string | 英文细节：复现要点、命令/代码、参数、版本差异；保留原文代码；当前无空值 |
+| `status` | string | 记录结论的状态枚举，见 3.4；**不是** issue 的关闭状态 |
+| `confidence` | string | `high` / `medium` / `low`，见 3.4 |
+| `confidence_reason` | string | 英文一句话理由，说明为什么是该置信度；可能引用已核对合入的 PR |
+| `sources` | object[] | 出处数组，1–6 条，见 3.5；**不允许为空** |
+| `labels` | string[] | 所属 issue 的 label 数组；可能为空（282 条记录为空） |
+| `closed_at` | string | 所属 issue 的关闭时间，UTC ISO 8601；与索引一致 |
+| `timeline_fully_covered` | boolean | 该记录依赖的 timeline 证据是否完整；当前 2,046 条全为 `true` |
 
-**索引**：
+**字段语义要点**：
 
-- `idx_kb_issue` on (`issue_number`) —— 按 issue 查全部记录。
-- `idx_kb_type_status` on (`record_type`, `status`) —— 按类型/结论过滤。
-- `idx_kb_superseded` on (`is_superseded`) —— 检索时默认排除已推翻记录。
-- `idx_kb_confidence` on (`confidence`) —— 低置信度记录的复核队列。
+- 没有 `title` 字段；要展示标题用 `issue_title`。没有 `id` 字段；主键是 `record_id`。
+- `summary` / `detail` / `confidence_reason` 为英文；`issue_title` 与 `issues_index.json` 的 `title` 照抄原文（含少量中文、日文或代码原文，属于 bug 复现材料）。
+- `status` 回答“这条记录的结论现在是什么状态”，不是“这个 issue 修好没有”；同一 issue 的不同记录可以有不同的 `status`。
+- `type` 与 `status` 是独立维度，不能互相推导；例如 `answer` 记录可以是 `resolved`、`by_design` 或 `known_limitation`。
+- 当前 JSON **没有**原设计稿里的 `applies_to`、`versions_affected`、`versions_fixed`、`is_superseded`、`superseded_by`、`superseded_reason`、`source_comment_id`、`source_location`、`citation`、`citation_url`、`citation_note`、`extracted_by`、`extracted_at`、`extraction_model`、`review_status`、`reviewed_by`、`reviewed_at`、`embedding_status`。程序不得读取或写入这些字段；完整清单见 3.9。
 
-### 3.5 `knowledge_record` 类型枚举、抽取规则与置信度
+**示例（截断）**：
 
-**类型枚举**（`record_type`）：
+```json
+{
+ "record_id": "PS-9284-1",
+ "issue_number": 9284,
+ "issue_title": "ConvertTo-Csv / Export-Csv do not create valid CSV with new-lines and double-quotes",
+ "issue_url": "https://github.com/PowerShell/PowerShell/issues/9284",
+ "type": "workaround",
+ "summary": "Read the file with Get-Content -Raw (without -Raw, newlines are stripped before ConvertFrom-Csv) and use ConvertTo-Csv -UseQuotes AsNeeded; the CSV round-trip then works.",
+ "detail": "...",
+ "status": "resolved",
+ "confidence": "high",
+ "confidence_reason": "Contributor lselden demonstrated the correct read pattern; reporter jsnape explicitly confirms 'this works just fine' and closes the issue.",
+ "sources": [
+  {"author": "lselden", "author_association": "CONTRIBUTOR", "is_maintainer": false,
+   "url": "https://github.com/PowerShell/PowerShell/issues/9284#issuecomment-861629289"},
+  {"author": "jsnape", "author_association": "NONE", "is_maintainer": false,
+   "url": "https://github.com/PowerShell/PowerShell/issues/9284#issuecomment-2118752245"}
+ ],
+ "labels": ["Issue-Enhancement", "WG-Cmdlets", "Resolution-Answered"],
+ "closed_at": "2024-05-20T00:19:06Z",
+ "timeline_fully_covered": true
+}
+```
+
+### 3.4 类型、状态与置信度（实际枚举）
+
+**`type` 枚举**（6 值，当前计数见 3.1）：
 
 | 类型 | 定义 | 何时抽取 | 不抽取的情况 |
 |---|---|---|---|
-| `answer` | 对提问的直接、被确认的答案 | maintainer 或提问者确认“这解决了我的问题”；或答案被后续评论引用为结论 | 只有人猜测、无人确认的回答 |
-| `workaround` | 未修复问题时的绕过方法 | 明确给出可操作的绕过步骤，且有人反馈有效或 maintainer 认可 | 只说“可以试试 X”但无人验证的随口建议 |
-| `design_decision` | “为什么这样设计 / 为什么不改”的决策与理由 | maintainer 明确表态“by design”“won't fix 因为…”并给出理由 | 社区用户猜测的设计意图 |
-| `root_cause` | 问题的根本原因分析 | 有人（最好是 maintainer 或 PR 描述）讲清根因 | 只描述现象、未讲根因的 |
-| `known_limitation` | 已知限制：当前版本做不到、且短期内不打算修 | maintainer 承认为限制，或多个 issue 反复出现同一限制 | 一次性的、未被确认的抱怨 |
-| `troubleshooting` | 排查/诊断步骤 | 给出可复用的排查路径（看什么日志、试哪个参数、如何缩小范围） | 只针对提问者个人环境的个案排查 |
+| `answer` | 对提问的直接、被确认的答案 | maintainer / 受信任 contributor / 提问者确认“这解决了我的问题”；或答案被后续评论引用为结论 | 只有猜测、无人确认的回答 |
+| `workaround` | 未修复问题时的绕过方法 | 明确给出可操作步骤，且有人反馈有效或 maintainer 认可 | 只说“可以试试 X”但无人验证的随口建议 |
+| `design_decision` | “为什么这样设计 / 为什么不改”的决策与理由 | maintainer 明确表态 by design / won't fix 并给出理由，或 WG 结论 | 社区用户猜测的设计意图 |
+| `root_cause` | 问题的根本原因分析 | 有人（最好是 maintainer 或 PR 描述）讲清根因 | 只描述现象、未讲根因 |
+| `known_limitation` | 已知限制：当前版本做不到、且短期不打算修 | maintainer 承认限制，或多个 issue 反复出现同一限制 | 一次性的、未被确认的抱怨 |
+| `troubleshooting` | 可复用的排查 / 诊断步骤 | 给出排查路径（看什么日志、试哪个参数、如何缩小范围） | 只针对提问者个人环境的个案排查 |
 
-一个 issue 可以同时产出多种类型；同一结论不要拆成多条重复记录。
+**`status` 枚举**（5 值；当前数据中**没有** `unresolved`）：
 
-**各字段抽取规则**：
-
-- `title`：用陈述句，不用疑问句；包含关键实体（cmdlet 名、报错关键词、行为名）；不写“关于 X 的讨论”这种空标题。
-- `summary`：只写来源中明确出现的信息；不补全、不推断版本、不把“可能”写成“就是”。
-- `detail`：保留关键命令、参数、代码片段原文；代码块原样保留，不改写。
-- `applies_to` / `versions_*`：只填来源中明确提到的；来源没提版本就留空，不按 issue 创建时间推断版本。
-- `status`：按 3.4 的五值判定；`workaround` 与 `resolved` 的区别是“问题本身是否已修复”，不是“有没有人给出办法”。
-- `is_superseded`：当且仅当同一 issue 内或关联 issue 中有明确推翻该结论的表态时才置 `TRUE`；“后来版本变了”不等于“结论被推翻”，除非有来源说明。
-
-**置信度（`confidence`）判定规则**：
-
-| 置信度 | 条件（满足其一即可，取最高满足项） |
+| 状态 | 含义 |
 |---|---|
-| `high` | maintainer（`OWNER`/`MEMBER`）明确确认结论；或结论由关闭该 issue 的 PR 描述/提交说明印证；或提问者明确回复“解决了” |
-| `medium` | 多名非 maintainer 用户一致反馈有效，但无 maintainer 背书；或结论来自单一 maintainer 评论但表述较简略 |
-| `low` | 只有单人、单次、未经验证的说法；或评论本身用了“可能”“试试”“我猜”等不确定表述；或来源是机器人/模板评论 |
+| `resolved` | 问题已修复/已解决，或设计决策已定论 |
+| `workaround_available` | 问题本身未修复，但有可用的绕过方法 |
+| `by_design` | 设计如此，不打算改 |
+| `known_limitation` | 已知限制，当前版本做不到 |
+| `not_planned` | 明确不计划处理（含 not planned 关闭） |
 
-低置信度记录不删除，但检索时默认降权，问答时不作为唯一依据。
+**`confidence` 判定**（满足其一取最高项）：
 
-**出处引用格式（强制）**：
+| 置信度 | 条件 |
+|---|---|
+| `high` | maintainer（`OWNER` / `MEMBER` / `COLLABORATOR`）或按附录 C 受信任的 contributor 明确确认；或结论由关闭 issue 的已合入 PR 印证；或提问者明确确认他人给出的答案解决了问题 |
+| `medium` | 多名非 maintainer 用户一致反馈有效但无 maintainer 背书；或结论来自单一 maintainer 但表述简略；或 contributor 提出但串内未验证的 workaround |
+| `low` | 只有单人、单次、未经验证的说法；或评论本身用“可能 / 试试 / 我猜”等不确定表述；或来源是机器人/模板评论 |
 
-- Issue 级：`PowerShell/PowerShell#<issue_number>`，链接 `https://github.com/PowerShell/PowerShell/issues/<issue_number>`。
-- 评论级：`PowerShell/PowerShell#<issue_number> (comment by @<login>, <YYYY-MM-DD>)`，链接 `https://github.com/PowerShell/PowerShell/issues/<issue_number>#issuecomment-<comment_id>`；若评论 ID 拿不到，链接退化为 issue 链接，并在 `citation_note` 中注明“评论级锚点不可用”。
-- 每条 `knowledge_record` 必须有且仅有一个主出处（`source_comment_id` / `source_location`）；如需补充出处，写进 `detail` 末尾的“另见”行，不另建字段。
-- 任何对外输出（问答答案、triage 候选理由）都必须原样携带 `citation` 与 `citation_url`，不允许只写 issue 号不给链接，也不允许模型自由编造 issue 号。
+低置信度记录不删除，但检索时默认降权，问答时不作为唯一依据。`confidence_reason` 必须写明依据；当前 2,046 条均非空。
 
-### 3.6 `links`（关联表）
+### 3.5 `sources`（出处数组）
 
-记录 issue 之间、issue 与 PR 之间的关系。关系是“声明”不是“推断”：只有来源中明确出现的关系才入库。
+`sources` 是记录里唯一的引用结构；没有单独的 `citation` / `citation_url` 字段。
 
-| 字段 | 类型 | 说明 |
+| 键 | 类型 | 说明 |
 |---|---|---|
-| `link_id` | INTEGER，**主键**，自增 |  |
-| `from_issue` | INTEGER，NOT NULL | 起点 issue 号 |
-| `to_issue` | INTEGER，可空 | 终点 issue 号（issue–issue 关系时填） |
-| `to_pr` | INTEGER，可空 | 终点 PR 号（issue–PR 关系时填）；`to_issue` 与 `to_pr` 二选一 |
-| `relation` | TEXT，NOT NULL | `duplicate_of` / `duplicates` / `closes` / `closed_by` / `related_to` / `supersedes` / `superseded_by` / `blocks` / `blocked_by` |
-| `source` | TEXT | 关系来源：`label` / `comment` / `timeline` / `body` / `human` |
-| `source_comment_id` | TEXT，可空 | 关系出处的评论 ID |
-| `created_at` | TEXT（UTC） | 记录时间 |
+| `author` | string | 评论/正文作者 GitHub 登录名 |
+| `author_association` | string | GitHub 原始关联：`OWNER` / `MEMBER` / `COLLABORATOR` / `CONTRIBUTOR` / `NONE` |
+| `is_maintainer` | boolean | 展示用布尔标志；抽取时按 `author_association` 与 `author_weights.json` 的规则判定并写入，运行时不再重算 |
+| `url` | string | 出处链接；可能是评论级（`#issuecomment-...`）、issue 级，或修复 PR（`/pull/<n>`，用于已合入修复的佐证） |
 
-**索引**：`idx_links_from` on (`from_issue`, `relation`)；`idx_links_to` on (`to_issue`, `relation`)。
+当前全库共 3,619 条 source：评论级 3,400 条、issue 级 215 条、修复 PR 4 条；每条记录 1–6 条（1 条 814、2 条 954、3 条 227、4 条 41、5 条 8、6 条 2）。`author_association` 分布：`CONTRIBUTOR` 1,199、`NONE` 1,049、`COLLABORATOR` 895、`MEMBER` 476。
 
-`duplicate_of` 关系的特殊处理：若 A 被标记为 B 的重复，则 `links` 中记一条 `A duplicate_of B`，同时把 `issues.duplicate_of` 置为 B。Duplicate 链可能多跳（A→B→C），检索时要沿链找到最终的“主 issue”，不要只停在直接指向的那一个。
+**重要提醒**：`is_maintainer` **不是** `author_association` 的纯函数。当前有少量人工调整：受信任的非 maintainer（如 sdwheeler、lzybkr）标 `true`，部分 `COLLABORATOR`（如 theJasonHelmick、kilasuit、jborean93）标 `false`。需要权威身份判定时，以 `author_association` + `data/author_weights.json` + 附录 C 为准，不要把 `is_maintainer` 当唯一依据。
 
-### 3.7 `embeddings`（向量表）
+引用规则：任何对外输出（问答答案、候选理由）必须原样携带至少一个 `sources[].url`；不允许只写 issue 号不给链接，也不允许编造 issue 号或评论 URL。机器人（`[bot]`）不作为 source；合并脚本会拒绝 bot 来源。
 
-| 字段 | 类型 | 说明 |
+### 3.6 `record_id`、排序与合并
+
+- 格式固定为 `PS-<issue_number>-<seq>`：`PS-` 是前缀，`issue_number` 是十进制 issue 号，`seq` 从 1 开始、不补零。例：`PS-9284-1`、`PS-10002-2`。
+- `record_id` 全库唯一；不同时间窗的记录因 issue 号不同而天然不冲突。
+- 一个 issue 可以有 0–5 条记录；0 条时没有单独的“抽取日志”文件，原因记录在核查报告或 git 历史里（例如正文为空、纯 bot 关闭、无结论）。
+- 合并用 `scripts/merge_batches.py`：以现有 `knowledge_base.json` 为基底，新批次按 `record_id` upsert；内容冲突默认保留 KB 版，必须用 `--update <record_id>`（或 `--update-from <文件>`）显式覆盖。脚本会校验唯一性、14 字段、无空来源、无 bot 来源。
+- **不要手工改 `knowledge_base.json`**；修正必须通过脚本并留下 git 历史。`knowledge_base.json` 是金标准，原始语料只是抽取的输入与核查证据（见 3.7）。
+
+### 3.7 原始语料与派生链
+
+```text
+data/issues_index.json
+  → fetch_api.py / fetch_timeline.py / fetch_reactions.py（需只读 PAT）
+  → data/issues_raw_api.json、data/issues_timeline_api.json、data/comment_reactions*.json（本地，不进 git）
+  → split_api.py → data/api_slices/*.json
+  → LLM 抽取 → data/knowledge_batch_*.json
+  → merge_batches.py → data/knowledge_base.json（金标准）
+  → bm25.py / eval_formal.py / embed_bge_m3.py / build_mvp.py
+```
+
+- 原始语料是**脚本中间产物**，不是知识库的一部分；当前本机已删除，需要时用脚本重抓（需 PAT）或从 Release 快照包 `raw-data-2026-11-26` 恢复。
+- 评论只存在于原始语料中；`knowledge_base.json` 没有 `comments` 表。记录通过 `sources[].url` 回链到具体评论、issue 或修复 PR。
+- 没有 `links` 表：issue 之间的 duplicate / related 关系没有结构化存储。索引里的 `state_reason` 只标出 57 个 duplicate 关闭事件，**不包含**它重复指向哪个 issue；评估集的 duplicate 期望 issue 是人工选定的。
+- 没有单独的抽取日志、审核记录或 embedding 状态表；这些信息只在报告、脚本输出与 git 历史中。
+
+### 3.8 向量 sidecar（实验阶段）
+
+向量不是 `knowledge_base.json` 的字段，而是独立的 `.npz` 文件：
+
+| 键 | 类型 | 说明 |
 |---|---|---|
-| `embedding_id` | INTEGER，**主键**，自增 |  |
-| `record_id` | TEXT，NOT NULL | 外键 → `knowledge_records.record_id` |
-| `chunk_id` | TEXT，NOT NULL | chunk 稳定 ID，格式 `<record_id>#c<序号>` |
-| `chunk_text` | TEXT，NOT NULL | chunk 文本（见 5.1 的切块规则） |
-| `chunk_type` | TEXT | `title_summary` / `detail` / `qa_pair`（见 5.1） |
-| `embedding_model` | TEXT | 模型名与版本 |
-| `embedding_dim` | INTEGER | 向量维度 |
-| `vector_id` | TEXT | 向量库中的向量 ID（与向量库内 ID 一一对应） |
-| `created_at` | TEXT（UTC） | 生成时间 |
+| `vectors` | float32 `(N, 1024)` | 每条记录一个向量，已 L2 归一化（点积即余弦） |
+| `record_ids` | string `(N,)` | 与 `vectors` 行一一对应；顺序按生成时的 KB 顺序 |
+| `model` | string | 模型名，如 `BAAI/bge-m3` |
 
-**索引**：`idx_emb_record` on (`record_id`)；`idx_emb_chunk` on (`chunk_id`)（唯一）。
+- 由 `scripts/embed_bge_m3.py` 生成；当前是**一条记录一个向量**，文本为 `issue_title + "\n" + summary + "\n" + detail`，不切 chunk（见 5.1）。
+- 不进 git（`.gitignore` 已排除 `data/vectors_*.npz`、`data/eval_vector_result.json` 与 `data/eval_vector_*_result.json`）；约 8 MB，可随时重算。
+- `eval_vector.py` 加载时会按 `record_id` 把向量行对齐到 KB 顺序；KB 里有记录缺失就报错退出，避免用旧向量错配记录。
+- 当前没有向量库（FAISS / Chroma / Qdrant），检索是内存里的暴力余弦；这是 2,046 条规模下的有意选择（D2）。
 
-向量本身存在向量库中；本表只存“哪个 chunk 对应哪个向量”，保证关系库与向量库能互相定位、重建、删除。
+### 3.9 原设计稿中未落地的字段与表
 
-### 3.8 原始快照约定
+以下内容只存在于早期设计稿或后续规划，**当前 JSON 没有**；程序不得依赖：
 
-- 每次采集的原始 payload（HTML 或 GraphQL/REST JSON）原样保存为文件，路径记入 `issues.raw_snapshot_path` / `comments.raw_snapshot_path`。
-- 快照是“事实来源”：抽取结果有争议时以快照为准；HTML 结构变化时用快照重跑解析，不重新抓取。
-- 快照不进 git（量大且含 HTML）；只保留本地与备份。
+- 表：`issues`、`comments`、`knowledge_records`、`links`、`embeddings`（当前是 3.1 的 JSON 文件）。
+- issue 级字段：`body_markdown`、`body_empty`、`author_type`、`milestone`、`closed_by_login`、`reaction_plus1`、`linked_pr_numbers`、`duplicate_of`、`source`、`raw_snapshot_path`、`ingested_at`、`last_synced_at`。
+- 记录级字段：`record_type`、`title`、`applies_to`、`versions_affected`、`versions_fixed`、`is_superseded`、`superseded_by`、`superseded_reason`、`source_comment_id`、`source_location`、`citation`、`citation_url`、`citation_note`、`extracted_by`、`extracted_at`、`extraction_model`、`review_status`、`reviewed_by`、`reviewed_at`、`embedding_status`。
+- 评论级字段与 `comments` 表整体未落地；评论只出现在原始语料里。
+- `links` 关系（`duplicate_of` / `closes` 等）未落地；只有索引的 `state_reason` 与记录正文中的文字线索。
+
+这些字段若要重新引入，必须先改 JSON schema、`merge_batches.py` 的校验、所有读取方（BM25、评估、MVP、向量脚本）和本文档，不能只改一处。
+
+### 3.10 不变式与校验
+
+当前数据满足以下条件（写入/合并时应继续保证）：
+
+1. 每条记录恰好 14 个键，键名与 3.3 完全一致；没有 `null` 的 `summary` / `detail` / `confidence_reason`。
+2. `record_id` 全库唯一，且每个 issue 的序号从 1 开始连续。
+3. 每个 `issue_number` 都能在 `issues_index.json` 找到；`issue_url` 与 `number` 对应。
+4. `sources` 非空；每条 source 有 `author` 与 `url`；没有 bot 来源；`url` 指向本仓库的 issue、评论或 PR（当前有 4 条 source 指向修复 PR）。
+5. `labels` 是所属 issue labels 的子集；`closed_at` 与索引一致；`issue_title` 与索引一致（当前 3 条 #12784 仅尾随空格差异）。
+6. 文件按 `record_id` 字典序排列。
+7. `timeline_fully_covered` 当前全为 `true`；若未来有 `false`，依赖 timeline 的核查结论要降级。
+
+已知道的轻微不一致（不是 schema 违约，但使用时要留意）：#12784 的 3 条标题尾随空格；`comment_count_raw` 有 46 个 `null`；`is_maintainer` 有少量人工调整；索引评论总数 11,597 与早期 raw 报告的 11,588 差 9 条（原始语料已删，无法回溯）。
 
 ---
 
@@ -364,8 +401,10 @@
   → 线索分类：哪些评论是“定性”的，哪些是“猜测”（4.3）
   → LLM 抽取 knowledge_record（4.4）
   → 规则校验：字段完整性、引用存在性、去重（4.5）
-  → 人工抽检（4.6）→ 入库 → 生成 chunk 与 embedding
+  → 人工抽检（4.6）→ `merge_batches.py` → `knowledge_base.json`
 ```
+
+向量不是入库步骤：`embed_bge_m3.py` 在实验阶段从 `knowledge_base.json` 生成 `vectors_bge_m3.npz`（见 3.8、5.1），不改变 14 字段 schema。
 
 抽取是“每 issue 一次”的批处理，不是查询时实时抽取。查询只读已抽取好的记录。
 
@@ -375,16 +414,16 @@
 
 1. **去 HTML**：把 `bodyHTML` 转为 Markdown/纯文本；保留代码块、链接、引用块；去掉样式与脚本。
 2. **去模板样板**：去掉 issue 模板中的引导语（如“请填写以下信息”类占位文本）；只去掉模板原文，不去掉用户填写的内容。
-3. **去机器人噪声**：标记 `is_bot = TRUE` 的评论（如 stale bot、label bot）；机器人评论不作为知识来源，但保留在 `comments` 表中备查。
+3. **去机器人噪声**：标记 bot 评论（如 stale bot、label bot）；机器人评论不作为知识来源，但保留在原始语料 `issues_raw_api.json` 中备查（原始语料不进 KB，见 3.7）。
 4. **去重复**：同一用户短时间内重复发送的相同内容只保留一条；引用他人全文的“+1”式评论只保留其“赞同”信号，不作为独立知识。
-5. **语言与长度**：记录主要语言（中/英）；正文过短（只有标题、无正文、无评论）时标记 `body_empty`，抽取时只产出“无足够信息”的日志，不强行抽取。
+5. **语言与长度**：记录主要语言（中/英）；正文过短（只有标题、无正文、无评论）时在抽取日志/核查记录中标注，不强行抽取；当前 KB 没有 `body_empty` 字段。
 6. **时间线还原**：按 `created_at` 排序评论；标注“关闭前最后一条 maintainer 评论”，这是判断结论是否被后续推翻的关键位置。
 
 ### 4.3 区分 maintainer 定性回答与社区猜测
 
 这是本项目抽取质量的核心，规则如下：
 
-- **身份判定**：以 GitHub `author_association` 为准：`OWNER` / `MEMBER` 为 maintainer；`COLLABORATOR` / `CONTRIBUTOR` 为核心贡献者；`NONE` 为普通用户。HTML 抓取拿不到该字段时，用“作者是否为 PowerShell org 成员”的公开信息辅助判定，无法判定时记 `user` 并标注不确定，不冒充 maintainer。
+- **身份判定**：以评论的 GitHub `author_association` 为准：`OWNER` / `MEMBER` 为 maintainer；`COLLABORATOR` / `CONTRIBUTOR` 按附录 C 的规则加权；`NONE` 为普通用户。抽取结果写进 `sources[].author_association` 与 `sources[].is_maintainer`；后者是展示用标志，存在少量人工调整（见 3.5），不能替代身份判定。
 - **定性信号**（出现即高权重）：
   - maintainer 说“by design”“won't fix”“expected behavior”“this is fixed in …”；
   - maintainer 贴出 PR 链接并说明“fixed by #…”；
@@ -399,17 +438,17 @@
 
 Prompt 不直接贴完整文本（模型与版本待实测后定），但必须包含以下要点，缺一不可：
 
-1. **角色与任务**：你是 PowerShell issue 知识抽取器；输入是一个 issue 的标题、正文与全部评论（按时间排序，带作者身份标注）；输出是 0 到多条 `knowledge_record` 的 JSON 数组。
-2. **只许用来源**：所有字段内容必须来自输入文本；不许补全版本、不许推断根因、不许把猜测写成结论；不确定的字段留空（`[]` / `{}` / `null`），不许编造。
-3. **类型先行**：先判断每条结论属于 3.5 中的哪种 `record_type`，再写标题与摘要；类型错了整条记录就错了。
-4. **出处强制**：每条记录必须填 `source_location` 与 `citation`；没有明确出处的结论不输出。
-5. **时效判断**：若讨论串中有“后来被推翻”“新版本已改”的表态，必须把旧记录标 `is_superseded = TRUE` 并填 `superseded_by` 与 `superseded_reason`；不要同时保留两条互相矛盾的 `high` 记录。
-6. **输出格式**：严格 JSON 数组；字段名与 3.4 一致；多余字段不输出；无法抽取时输出 `[]`，不要输出解释性文字。
+1. **角色与任务**：你是 PowerShell issue 知识抽取器；输入是一个 issue 的标题、正文与全部评论（按时间排序，带作者身份标注）；输出是 0 到多条 14 字段记录的 JSON 数组。
+2. **只许用来源**：所有字段内容必须来自输入文本；不许补全版本、不许推断根因、不许把猜测写成结论；来源没提的信息不填、不猜，不许编造。
+3. **类型先行**：先判断每条结论属于 3.4 中的哪种 `type`，再写 `summary`；类型错了整条记录就错了。
+4. **出处强制**：每条记录必须填 `sources`（至少一个 issue 或评论 URL）；没有明确出处的结论不输出。
+5. **冲突与时效**：若讨论串中有“后来被推翻”“新版本已改”的表态，把当前有效结论单独成条，旧结论不要重复输出；在 `confidence_reason` 中写明依据。当前 schema 没有 `is_superseded` 字段，不要输出它。
+6. **输出格式**：严格 JSON 数组；字段名与 3.3 一致，多余字段不输出；无法抽取时输出 `[]`，不要输出解释性文字。
 7. **去重**：同一 issue 内重复出现的同一结论只输出一次，取表述最完整、出处最权威的那一条。
 
 **抽取输入的组装方式**：
 
-- 按时间顺序拼接：标题、正文、各条评论（带 `author_login`、`author_type`、`created_at`）。
+- 按时间顺序拼接：标题、正文、各条评论（带 `author`、`author_association`、`created_at`）。
 - 机器人评论只给一句话摘要（“stale bot 于某日标记为 stale”），不给全文，避免污染。
 - 超长讨论串的处理方式待实测：先按“标题+正文+ maintainer 评论 + 提问者确认评论”做摘要输入，若效果不足再考虑分段抽取后合并。
 
@@ -417,9 +456,9 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 
 每条 LLM 输出的记录必须通过以下校验，否则退回重抽或丢弃并记日志：
 
-- 字段完整性：`record_type`、`title`、`summary`、`citation`、`citation_url`、`confidence`、`status` 非空；枚举值在允许范围内。
-- 引用存在性：`citation` 中的 issue 号必须等于本 issue 号（跨 issue 引用时只能出现在 `detail` 的“另见”中，不能作为主出处）；`source_comment_id` 必须在 `comments` 表中存在。
-- 去重：同一 issue 内 `title` 高度相似的记录只保留一条（相似度阈值待实测）。
+- 字段完整性：14 个键齐全；`record_id`、`issue_number`、`issue_title`、`issue_url`、`type`、`summary`、`detail`、`status`、`confidence`、`confidence_reason`、`sources`、`labels`、`closed_at`、`timeline_fully_covered` 均存在；`type` / `status` / `confidence` 在 3.4 的枚举内。
+- 引用存在性：`sources` 非空；每个 `sources[].url` 必须指向本 issue（issue URL 或本 issue 的评论锚点）或修复本 issue 的 PR；跨 issue 的讨论只能出现在 `detail` 的“另见”中，不能作为主出处；不允许 bot 来源。
+- 去重：同一 issue 内 `summary` 高度相似的记录只保留一条（相似度阈值待实测）。
 - 冲突检测：同一 issue 内两条 `high` 记录结论矛盾时，标记为待人工复核，不自动入库。
 
 ### 4.6 人工抽检流程
@@ -427,136 +466,160 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 - 每批抽取完成后，按类型分层随机抽检（抽检比例待实测后定，建议首批不低于 10%）。
 - 抽检检查项：类型是否正确、摘要是否忠实于来源、版本是否被编造、引用是否指向正确评论、是否漏掉了 discussion 中更重要的结论。
 - 抽检发现的系统性错误（如某类 prompt 误判）要回流到 prompt 或规则层修正，并重跑受影响的 issue，而不是只改单条记录。
-- 抽检结果记入 `review_status` / `reviewed_by` / `reviewed_at`。
+- 抽检结果记录在核查报告、脚本输出与 git 历史中；当前 14 字段 schema 没有 `review_status` / `reviewed_by` / `reviewed_at` 字段（见 3.9）。
 
 ### 4.7 版本与时效标注
 
-- 每条记录都要有 `versions_affected` / `versions_fixed`（无信息时留空，不推断）。
+- 当前 schema 没有 `versions_affected` / `versions_fixed` 字段；来源明确提到版本时，写进 `summary` / `detail` / `confidence_reason` 的正文，不单列字段、不按 issue 创建时间推断。
 - 记录的“有效性”以 `closed_at` 与讨论串最后一条 maintainer 评论的时间为准；不要用“当前最新 PowerShell 版本”去反推旧 issue 的结论是否仍有效，除非有来源说明。
-- 增量更新时，若一个已入库的 issue 被 reopen 或新增了推翻性评论，要把相关记录重新抽取并标记 `is_superseded`，而不是直接覆盖旧记录（保留历史，便于追溯“曾经的结论是什么”）。
+- 增量更新时，若一个已入库的 issue 被 reopen 或新增了推翻性评论，要重新抽取，用 `merge_batches.py --update <record_id>` 覆盖或新增记录；当前没有 `is_superseded` 字段，旧结论的去留由人工裁决，并在 `confidence_reason` 写明时效，不能把旧结论继续标成 `high` 当当前结论输出。
 
 ---
 
 ## 5. 检索设计
 
-### 5.1 分块策略（Chunking）
+### 5.1 检索单元与分块
 
-**原则：按语义切块，不按固定字数。** 一个 `knowledge_record` 产出 1–3 个 chunk：
+**当前实现（2026-11-29）：一条记录 = 一个检索单元，不切 chunk。**
+
+- BM25：标题字段 = `issue_title`；正文字段 = `summary + " " + detail`（见 `scripts/bm25.py`）。
+- 向量实验：一条记录一个向量，文本 = `issue_title + "\n" + summary + "\n" + detail`（见 `scripts/embed_bge_m3.py`）。当前最长记录约 443 token，远低于 BGE-M3 的 8,192 上下文，不需要切分。
+- 不直接对 issue 原文做固定长度切块（会把问题、猜测、结论切混）；代码片段保留在 `detail`。
+
+原设计的 1–3 chunk 方案**尚未实现**，只作为后续优化：
 
 | chunk 类型 | 内容 | 用途 |
 |---|---|---|
-| `title_summary` | `title` + `summary` | 默认检索单元；duplicate 检测与问答都先查它 |
+| `title_summary` | `issue_title` + `summary` | 默认检索单元；duplicate 检测与问答都先查它 |
 | `detail` | `detail` 全文 | 需要细节时召回；如 workaround 的具体步骤 |
-| `qa_pair` | 用 `title` 改写成问句 + `summary` 作答 | 提升问答场景的召回（问题与答案的表述更接近） |
+| `qa_pair` | 用 `issue_title` 改写成问句 + `summary` 作答 | 提升问答场景的召回（问题与答案的表述更接近） |
 
-- 不直接对 issue 原文做固定长度切块（会把问题、猜测、结论切混）。
-- 代码片段保留在 `detail` chunk 中，不单独切。
-- 每个 chunk 都携带元数据：`record_id`、`record_type`、`status`、`confidence`、`is_superseded`、`issue_number`、`labels`、`closed_at`、`versions_affected`。
+如果记录级向量在扩展评估集上不够，再按上表切分。每个检索单元实际可携带的元数据只有 14 字段里的：`record_id`、`type`、`status`、`confidence`、`issue_number`、`labels`、`closed_at`；没有 `is_superseded`、`versions_affected` 等字段（见 3.9）。
 
 ### 5.2 混合检索
 
 - **两路并行**：
-  - BM25 路：对 `chunk_text` 做关键词检索；擅长 cmdlet 名、报错文本、参数名、错误代码等精确词。
-  - 向量路：对 `chunk_text` 的 embedding 做语义检索；擅长“换个说法问同一个问题”。
+  - BM25 路：对记录文本做关键词检索；擅长 cmdlet 名、报错文本、参数名、错误代码等精确词。
+  - 向量路：对记录文本的 embedding 做语义检索；擅长“换个说法问同一个问题”。
 - **为什么必须混合**：纯向量检索在精确术语上容易漏，纯关键词检索在换说法时容易漏；PowerShell issue 两类查询都很多。
 - **元数据过滤先行**：检索前先按过滤条件缩小候选集（见 5.4），再做排序，不要先排后滤。
+- 当前生产检索只有 BM25；向量与混合是实验模式（`eval_vector.py`），不是线上路径。
 
 ### 5.3 RRF 融合与排序
 
-- 两路各取 Top-N（N 待实测，建议首批取 50），用 Reciprocal Rank Fusion（RRF）合并成一个候选集。
-- RRF 公式为标准形式：`score(d) = Σ 1 / (k + rank(d))`，其中 `k` 为常数（常用 60，待实测后可调）；未出现在某一路的文档在该路得分为 0。
-- 合并后取 Top-M（M 待实测，建议首批取 20）送入 reranker。
-- Reranker 用 cross-encoder 对“查询 + chunk”逐对打分，重排后取 Top-K（K 按用例定：duplicate 取 5，问答取 5）作为最终结果。
-- 若 reranker 效果提升不明显（在测试集上与不加 reranker 相比无显著提升），MVP 可先不上 reranker，留作后续优化项；是否上以测试集数据为准，不凭感觉决定。
+- 两路各取 Top-N（实验默认 50），用 Reciprocal Rank Fusion（RRF）合并成一个候选集。
+- RRF 公式为标准形式：`score(d) = Σ 1 / (k + rank(d))`，其中 `k` 为常数（实验默认 60）；未出现在某一路的记录在该路得分为 0。
+- 当前实验在 RRF 后直接取 Top-5 计分，**没有 reranker**。
+- Reranker 是后续可选优化：用 cross-encoder 对“查询 + 记录”逐对打分，重排后取 Top-K。是否上以扩展评估集的数据为准，不凭感觉决定；没有提升就不上。
 
 ### 5.4 元数据过滤
 
-检索时支持以下过滤（均为可选，组合使用）：
+检索时支持以下过滤（均为可选，组合使用；字段以 3.3 的实际 schema 为准）：
 
-- `record_type`：如只查 `design_decision` 或只查 `workaround`。
-- `status`：如只查 `resolved` / `workaround`；默认排除 `unresolved`（除非用户明确要查未解决的）。
-- `is_superseded = FALSE`：默认排除已被推翻的记录；查历史决策时才放开。
+- `type`：如只查 `design_decision` 或只查 `workaround`。
+- `status`：如只查 `resolved` / `workaround_available`；当前数据没有 `unresolved` 状态。
 - `confidence`：问答默认只用 `high` / `medium`；`low` 仅在无其他结果时作为补充，并明确标注低置信度。
-- `labels`：按 issue 的 label 过滤，如 `Issue-Bug`、`Issue-Feature`。
-- `versions_affected`：按用户给出的 PowerShell 版本过滤。
+- `labels`：按 issue 的 label 过滤，如 `Issue-Bug`、`Issue-Enhancement`。
 - `closed_at`：按时间窗过滤；默认不限，但允许用户指定“只看近 2 年的结论”。
+- `issue_number`：按 issue 号精确取该 issue 的全部记录（后端/CLI 可用；当前 MVP 页没有该过滤 UI）。
+
+当前**没有** `is_superseded`、`versions_affected` 过滤；这两项是原设计稿的内容，若要支持必须先扩展 schema（见 3.9）。
 
 ### 5.5 引用强制规则（服务层）
 
-- **问答**：答案中的每个事实断言后必须跟引用（`citation` + `citation_url`）；没有引用的断言不输出；若检索结果为空或置信度不足，回答“知识库中未找到相关结论”，并给出最接近的候选（标注为“可能相关，未确认”）。
+- **问答**：答案中的每个事实断言后必须跟 `sources[].url`（或 `issue_url`）；没有引用的断言不输出；若检索结果为空或置信度不足，回答“知识库中未找到相关结论”，并给出最接近的候选（标注为“可能相关，未确认”）。
 - **Duplicate triage**：每个候选必须给出理由（“标题相似 / 报错相同 / 根因相同”三选一或多选）与出处链接；不许只给一个 issue 号不给理由。
-- **禁止行为**：模型不许凭空编造 issue 号；不许把 `low` 置信度记录说成已确认结论；不许把已被 `is_superseded` 的记录当作当前结论输出。
+- **禁止行为**：模型不许凭空编造 issue 号；不许把 `low` 置信度记录说成已确认结论；当前没有 `is_superseded` 字段，旧结论是否仍有效必须在 `confidence_reason` 或人工复核中说明，不能把已过时的记录当当前结论输出。
 - **输出格式**：问答输出固定结构：结论（1 句）→ 依据（2–5 句，带引用）→ 适用条件/版本 → 另见（相关 issue 链接）。
 
 ---
 
 ## 6. 评估方法
 
-### 6.1 测试集建设（50–100 条）
+### 6.1 测试集
 
-测试集分三类，分别对应三个用例；建设方式如下：
+当前有两套评估集，用途不同，**不要混用分数**：
 
-| 类别 | 数量建议 | 建设方法 |
-|---|---|---|
-| Duplicate 测试 | 30–40 条 | 取 MVP 范围内被标记为 `duplicate` 的 issue（以 `links.duplicate_of` 为准），用其标题+正文作查询，正确答案是它指向的主 issue；再补充 10 条“症状相似但不是重复”的困难负例（由人工挑选） |
-| 问答测试 | 30–40 条 | 从已抽取的 `knowledge_record` 中反向出题：每题写一个自然语言问题，标准答案是该记录的 `summary` + 引用；覆盖 `answer` / `workaround` / `known_limitation` 各类型 |
-| 设计决策测试 | 20 条 | 选 20 条 `design_decision` 记录出题，标准答案须包含决策理由与出处；其中至少 5 条涉及“曾被推翻又改回”或“有争议”的决策 |
+| 文件 | 规模 | 用途 | 是否验收门 |
+|---|---|---|---|
+| `data/eval_formal.json` | 60 条 | 正式验收集：duplicate 25、qa 22、decision 11、abstain 2 | **是**；57/60 是当前基线，Dockerfile / `eval_formal.py` 以此为准 |
+| `data/eval_vector_ext.json` | 50 条 | 向量实验扩展集：paraphrase_qa 18、exact_term 8、paraphrase_decision 10、abstain_far 8、abstain_near 6 | 否；只用于判断向量是否值得接入 |
 
-- 测试集要与抽取、检索的开发过程隔离：出题人不用同一批 issue 调 prompt，避免“按测试集过拟合”。
-- 测试集本身也要入库（单独的表或文件），字段：`question`、`query_text`、`expected_record_ids`、`expected_issue_numbers`、`category`、`difficulty`、`created_by`。
-- 测试集规模 50–100 条是 MVP 的起点；后续扩展到 200 条以上时再重测。
+两套 JSON 的 case 字段：
+
+- 必填：`kind`（`duplicate` / `qa` / `decision` / `abstain`）、`query`、`expected`（期望命中的 issue 号；abstain 为 `null`）。
+- 扩展集额外字段：`id`、`category`、`expected_record_id`（记录级诊断用）、`note`。
+- 通过规则（两套一致）：`expected` 出现在 Top-5 记录所属 issue 中即通过；abstain 的旧规则是“无命中或 Top-1 的 `confidence` 为 `low`”，但它不是可靠的拒答指标，真正的判据见 6.2 的余弦分布。
+
+建设方法：
+
+- **Duplicate**：取已关闭的 duplicate issue，用标题+正文改写查询；期望 issue 是人工选定的主 issue。当前没有 `links` 表，不能靠 `duplicate_of` 自动生成。
+- **问答 / 设计决策**：从 KB 记录反向出题；扩展集刻意让 paraphrase 题避开记录原词，exact_term 题保留 cmdlet/参数/报错原文作为对照。
+- **Abstain**：只表示“KB 里没有答案”，不表示“现实中不支持”。扩展集的 14 条已逐条核对：主题不在 1,627 个 index 标题中，也不在 2,046 条记录正文中；BM25 的最近命中已人工看过，均不是答案。
+- 测试集与抽取/检索开发隔离：出题时不要用测试 query 去调 prompt 或参数；正式集一旦冻结，不得为了通过而改题。
 
 ### 6.2 指标定义
 
+**检索（当前脚本能直接算的）**：
+
+- `passed`：期望 issue 出现在 Top-5 的 case 数。
+- `Recall@5`：可回答 case 中命中的比例。
+- `MRR`：期望 issue 在 Top-5 中的平均倒数排名（未命中记 0）。
+- 记录级（仅扩展集有 `expected_record_id`）：期望**记录**是否在 Top-5，以及记录级 Recall@5 / MRR；用于区分“命中同一 issue 的兄弟记录”和“命中正确结论”。
+- 分类指标：按 `kind` 与 `category` 分别统计；扩展集的重点是 paraphrase 与 exact_term 的对比，以及 BM25 漏掉但向量/混合找回的 case。
+
+**拒答信号**：
+
+- 对每条 abstain case 取 Top-1 向量余弦，与可回答 case 的 Top-1 余弦分布比较。
+- `separation = 可回答 Top-1 最小值 − abstain Top-1 最大值`；`> 0` 表示存在完美阈值，`≤ 0` 表示有重叠。
+- 同时报告按 `abstain_far` / `abstain_near` 分组的分数，以及扫描阈值得到的 `best_threshold`（最大化 balanced accuracy，并报告 accuracy、可回答通过率、abstain 通过率）。
+- 仅当拒答分数明显低于可回答分数、且阈值在正式集与扩展集上都稳定时，才认为拒答可做。
+
+**答案质量（人工抽检，不由脚本算）**：
+
+- `Faithfulness`（引用支撑率）：答案中的事实断言有多少能被所附 `sources[].url` 支撑；逐句判定“支撑 / 部分支撑 / 不支撑”。
+- `引用准确率`：所附引用是否指向正确的 issue/评论/PR（错指即为 0）。
+- `过时答案占比`：当前没有 `is_superseded` 字段，无法自动统计；靠人工看 `confidence_reason` / 讨论串时效，发现旧结论冒充当前结论即记为缺陷。
+- `拒答率`：库中无答案时是否正确说“未找到”，而不是编造答案。
+
 **Duplicate 检测**：
 
-- `Precision@k`：返回的 Top-k 候选中，真正重复的占比。`Precision@k = （Top-k 中命中期望主 issue 的数量）/ k`。
-- `Recall@k`：在所有应被找出的重复中，Top-k 找出了多少。单查询场景下 `Recall@k` 为 0 或 1（找到主 issue 即为 1）；多查询取平均。
-- 同时记录 `MRR`（平均倒数排名）：主 issue 排第几，越靠前越好。
-- 困难负例单独统计误报率：把“不是重复”判成重复的比例。
+- 当前正式集的 25 条 duplicate 只按“期望主 issue 是否进 Top-5”计分；`Precision@k` 与困难负例误报率尚未由脚本统计，需要人工抽检 Top-5 候选的理由。
+- 没有 `links` 表，duplicate 链（A→B→C）无法自动解析；评估时以人工指定的主 issue 为准。
 
-**问答**：
-
-- `Faithfulness`（引用支撑率）：答案中的事实断言有多少能被所附引用支撑。计算方式：人工抽检时逐句判定“支撑 / 部分支撑 / 不支撑”；`Faithfulness = 支撑句数 / 总断言句数`。
-- `引用准确率`：所附引用是否指向正确的 issue/评论（错指即为 0）。
-- `过时答案占比`：返回的答案中有多少引用了 `is_superseded = TRUE` 的记录（应为 0；一旦出现即为严重缺陷）。
-- `拒答率`：库中无答案时模型是否正确拒答（说“未找到”），而不是编造答案。
-
-**设计决策查询**：
-
-- 除上述问答指标外，单独统计“决策理由是否被正确还原”（人工判定：理由完整 / 理由缺失 / 理由错误）与“是否区分了 maintainer 定性与社区猜测”（抽检项）。
-
-所有指标都要同时报告“基线”与“当前”两个数：基线是“只用 GitHub 关键词搜索”或“只用 BM25”的成绩，当前是混合检索 + reranker 的成绩；没有基线对比的提升数字不作为验收依据。
+所有指标都要同时报告“基线”与“当前”：基线是 BM25（必要时加 GitHub 关键词搜索），当前是向量 / 混合（reranker 尚未上线）；没有基线对比的提升数字不作为验收依据。
 
 ### 6.3 评估流程
 
-1. **建测试集**（6.1）→ 冻结测试集，不再改题。
-2. **跑基线**：BM25 only、向量 only 各跑一遍，记录 Precision@k / Recall@k / Faithfulness。
-3. **跑当前方案**：混合检索 + RRF + reranker 跑一遍，记录同一批指标。
-4. **人工抽检**：问答与设计决策类全部人工看一遍（50–100 条量级可全检）；duplicate 类抽检 Top-5 候选的理由是否成立。
-5. **错误分析**：把失败案例分类：检索没召回 / 召回了但 reranker 排错 / 抽取时结论就错了 / 引用指错；按类别定下一轮优化方向。
-6. **回归**：每次改 prompt、改切块、改模型后，都重跑同一套测试集；指标下降即回滚。
+1. **冻结正式集**（`data/eval_formal.json`），不再改题；扩展集可以迭代，但每次迭代要保留旧结果以便对比。
+2. **跑 BM25 基线**：`scripts/eval_formal.py` 必须保持 57/60；`scripts/eval_vector.py --mode bm25` 在正式集上必须复现同一分数，在扩展集上得到 33/50（当前基线，作为向量对比的参照）。
+3. **跑向量 / 混合**：先编码（`embed_bge_m3.py`），再跑两套集：
+   - 正式集：`--cases data/eval_formal.json --out data/eval_vector_result.json`；
+   - 扩展集：`--cases data/eval_vector_ext.json --out data/eval_vector_ext_result.json`。
+4. **判定**：三条同时满足才接入向量——正式集不跌破 57、扩展集 paraphrase 类有可解释提升且 exact_term 不退化、拒答余弦存在稳定阈值。任何一条不满足就保持 BM25。
+5. **错误分析**：把失败分类为“检索没召回 / 召回但排序错 / 抽取结论就错 / 引用指错 / 拒答阈值不可分”，按类别定下一轮优化；不要用调测试集的方式掩盖问题。
+6. **回归**：每次改模型、改文本拼装、改 chunk、改 RRF 参数后，都重跑正式集 + 扩展集；正式集下降即回滚。
 
 ### 6.4 人工抽检流程（与 4.6 衔接）
 
-- 抽检人：至少 1 名熟悉 PowerShell 的复核人；抽检时能看到原始 issue 链接，可随时点回原文核对。
-- 抽检记录：每条抽检记 `review_status`（`reviewed` / `corrected` / `rejected`）、问题类别、修正后的记录 ID。
+- 抽检人：至少 1 名熟悉 PowerShell 的复核人；能看到原始 issue 链接，可随时点回原文核对。
+- 抽检记录：当前 14 字段 schema 没有 `review_status` 字段（见 3.9）；抽检结论记在核查报告、脚本输出与 git 历史中，不写进 KB。
 - 抽检发现的系统性错误要形成“错误模式清单”，回流到第 4 章的 prompt 或规则层。
 
 ---
 
 ## 7. MVP 范围、全量扩展路线图与成本估算
 
-### 7.1 MVP 范围（本次实施）
+### 7.1 MVP 范围与现状
 
-| 项 | MVP 范围 |
+| 项 | MVP 现状 |
 |---|---|
-| Issue 范围 | 2023-11-27 至 2026-11-26 已关闭的 **1627 个** issue（不含 PR） |
-| 采集方式 | HTML 抓取（无 PAT 时）；有 PAT 后切 GraphQL（见 2.2） |
-| 抽取 | 全部 1627 个 issue 跑 LLM 抽取；产出 `knowledge_record`（0 到多条/issue） |
-| 索引 | 混合检索（BM25 + 向量）+ RRF；reranker 待实测后决定是否上 |
-| 服务 | 本地查询 API + 简单 Web/CLI 问答；MCP Server 做最小可用版 |
-| 评估 | 建 50–100 条测试集，跑基线与当前方案对比，输出评估报告 |
+| Issue 范围 | 2023-11-27 至 2026-11-26 已关闭的 **1,627 个** issue（不含 PR；索引 `data/issues_index.json`） |
+| 采集方式 | Search API 建索引 + REST API 抓正文/评论/timeline（需只读 PAT；见 2.2） |
+| 抽取 | 1,627 个 issue 已跑 LLM 抽取；产出 **2,046 条**记录，覆盖 **1,315 个** issue（312 个零记录） |
+| 索引 | 当前生产是 BM25（`scripts/bm25.py` + MVP 页内 JS）；向量与 RRF 混合是实验模式；reranker 未上 |
+| 服务 | 静态 MVP 页已上线；FastAPI 后端 / MCP Server 待定（PROGRESS 待办 2） |
+| 评估 | 正式集 60 条：57/60；向量扩展集 50 条：BM25 基线 33/50；结果见 6.1–6.3 |
 | 不做 | GraphRAG、Agentic triage、自动关闭/回复、源码检索、微调 |
 
 MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流水线 + 评估报告 + 一份“已知问题清单”。
@@ -572,7 +635,7 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 | 扩展 4：增量同步 | 每日/每周增量同步新关闭的 issue；被 reopen 的 issue 触发重抽 | MVP 流水线稳定运行后 |
 | 扩展 5：能力扩展 | GraphRAG、Agentic triage（见第 8 章） | 有明确的多跳/多步需求且 MVP 指标已稳定 |
 
-扩展时不推翻 MVP 的数据模型；新增来源只增加 `source` 取值与 `record_type` 的补充，不改主键与引用格式。
+扩展时不推翻 MVP 的数据模型；新增来源若需要新字段，必须先扩展 14 字段 schema，并同步改 `merge_batches.py`、BM25、评估、MVP 与向量脚本（见 3.9），不能只改一处。
 
 ### 7.3 成本估算（方法，不编造数字）
 
@@ -581,10 +644,10 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 1. **先跑 100 个样本**：随机抽 100 个 issue，跑完整抽取，记录：平均输入 token/issue、平均输出 token/issue、平均耗时/issue、抽取失败率。
 2. **外推公式**：`全量成本 ≈ 样本平均成本 × 1627 / 100`；同时给出上下界（用样本的 P50 与 P90 各算一遍）。
 3. **分项列出**：
-   - Embedding 成本：按 chunk 总数 × 单价；chunk 数 = 记录数 × 每记录 chunk 数（见 5.1），记录数待样本实测后才能估。
+   - Embedding 成本：当前一条记录一个向量（见 5.1），按记录数 × 单价；若未来切 chunk，再乘每记录 chunk 数。
    - LLM 抽取成本：按输入 + 输出 token × 单价；是主要成本项。
    - Reranker / 查询成本：按查询量估；MVP 查询量小，可忽略或按实测记录。
-   - 存储与运维成本：SQLite + 本地向量库，MVP 阶段可视为接近 0（本地磁盘）。
+   - 存储与运维成本：JSON 文件 + 本地 `.npz`，MVP 阶段可视为接近 0（本地磁盘 + git）。
 4. **在样本跑完前，不给出全量总价**：任何“全量约 $X”的数字在样本实测前都是编造，一律标注「待实测」。
 5. **成本控制手段**：抽取输入先做摘要（见 4.4）；超长讨论串分段抽取；低价值 issue（如纯机器人关闭、无正文）跳过 LLM，只记日志。
 
@@ -593,9 +656,9 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 | 风险 | 影响 | 缓解 |
 |---|---|---|
 | **噪音**：讨论串中有大量猜测、过时说法、无关闲聊 | 抽取出错误知识，问答误导人 | 4.3 的身份区分 + 置信度 + 人工抽检；`low` 记录默认降权 |
-| **过时**：旧结论在新版本中已被推翻 | 返回过时答案 | `is_superseded` 机制 + 增量重抽；评估时单独统计过时答案占比 |
+| **过时**：旧结论在新版本中已被推翻 | 返回过时答案 | 当前没有 `is_superseded` 字段；靠人工复核 + `confidence_reason` + 增量重抽，评估时人工统计过时答案 |
 | **幻觉 issue 号**：模型编造不存在的 issue 号或错指引用 | 引用不可信，整个库失去信任 | 引用强制规则（5.5）+ 规则校验（4.5）+ 引用准确率指标（6.2） |
-| **GitHub 抓取脆弱性**：HTML 结构变化导致解析失败；匿名 API 已限流 | 采集中断或数据缺失 | 保存原始快照（3.8）可重跑；解析按字段级失败定位；有 PAT 后切 GraphQL 为主路径；采集失败进重试队列，不静默跳过 |
+| **GitHub 抓取脆弱性**：API 限流、字段/权限变化 | 采集中断或数据缺失 | 只读 PAT（5,000 次/小时）；断点续跑与跳过记录；原始快照可重抓（3.7）；失败进重试队列，不静默跳过 |
 | **抽取质量不稳定**：LLM 对同一 issue 多次抽取结果不一致 | 记录质量波动 | Prompt 固定 + 温度设低（待实测）；规则校验拦截格式错误；抽检回流修正 |
 | **范围蔓延**：做到一半想加源码检索、自动回复、全历史 | MVP 做不完 | 第 1.3 节非目标为硬边界；新增需求进第 8 章或扩展路线图，不进 MVP |
 | **Duplicate 误判**：症状相似但根因不同，被判成重复 | triage 给出错误建议，浪费 maintainer 时间 | 困难负例测试集（6.1）+ 理由强制输出（5.5）；机器人只给建议，不自动关闭 |
@@ -609,7 +672,7 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 ### 8.1 GraphRAG（多跳决策追溯）
 
 - **解决的问题**：向量相似只能找到“文本相似”的 chunk，回答不了“这个决策影响了哪些功能”“这个结论后来被哪个 issue 推翻了”“A 功能的限制与 B 功能的决策有什么关系”这类多跳问题。
-- **做法**：在 `knowledge_records` 与 `links` 之上建实体-关系图（实体：cmdlet、模块、版本、决策、限制；关系：影响、推翻、依赖、替代），检索时沿图遍历后再生成答案。
+- **做法**：在 `knowledge_base.json` 的 14 字段记录之上建实体-关系图（实体：cmdlet、模块、版本、决策、限制；关系：影响、推翻、依赖、替代）；当前没有 `links` 表，关系需要先从正文/引用中抽取。检索时沿图遍历后再生成答案。
 - **成本与代价**：建图成本高（索引成本可达普通 RAG 的数倍至数十倍，待实测）；调试面大；需要额外的图存储与查询层。
 - **触发条件**：设计决策测试集（6.1）中出现一批“单条记录答不出、必须跨多条记录推理”的问题，且 MVP 的混合检索在这些题上系统性失败时，再考虑。
 
@@ -635,26 +698,27 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 
 | 术语 | 含义 |
 |---|---|
-| `knowledge_record` | 一条抽取出的知识，见 3.4 |
-| `chunk` | 检索单元，见 5.1 |
+| `knowledge_record` | 一条 14 字段的知识记录，见 3.3 |
+| `chunk` | 原设计的检索单元；当前一条记录一个检索单元，见 5.1 |
 | `RRF` | Reciprocal Rank Fusion，多路检索结果融合方法，见 5.3 |
-| `reranker` | 对候选结果重排的 cross-encoder 模型，见 5.3 |
-| `maintainer` | PowerShell org 成员（`OWNER` / `MEMBER`），见 4.3 |
-| `superseded` | 结论已被后续结论推翻/替代，见 3.4 |
+| `reranker` | 对候选结果重排的 cross-encoder 模型，见 5.3；当前未上线 |
+| `maintainer` | 按附录 C 判定的高权重作者（association + 受信任名单），见 4.3 |
+| `superseded` | 原设计中的“结论已被推翻”标志；当前 JSON 无此字段，靠人工复核，见 3.9 |
 | `PAT` | Personal Access Token（只读），见 2.2 |
 
 ## 附录 B：待实测清单（实施时逐项填数）
 
 - [ ] 100 个样本的平均输入/输出 token、耗时、失败率（4.4、7.3）
-- [ ] Embedding 模型选型（BGE-M3 vs 其他）在 duplicate 测试集上的 Recall@k（2.3、5.2）
-- [ ] RRF 参数 `k` 与 Top-N / Top-M 的取值（5.3）
-- [ ] Reranker 是否上线（以测试集提升为准）（5.3）
+- [ ] Embedding 模型选型（BGE-M3 vs 其他）在正式集 + 扩展集上的 Recall@5 / MRR（2.3、5.2、6.2）
+- [ ] RRF 参数 `k` 与 Top-N 的取值，以及是否上 reranker（5.3）
 - [ ] 超长讨论串的输入组装方式（4.4）
 - [ ] 人工抽检比例（4.6）
 - [ ] 查询延迟 P50/P95（1.5）
 - [ ] 全量 LLM 抽取成本外推（7.3）
-- [ ] 向量库选型（Chroma vs Qdrant）（2.3）
+- [ ] 是否需要向量库（当前 2,046 条用暴力余弦；规模暴涨再评估）（2.3）
 - [ ] 基线（BM25 only / GitHub 关键词搜索）的 Precision@k / Recall@k（6.2、6.3）
+- [ ] 扩展评估集是否足够（当前 50 条；abstain 仅 14 条，阈值结论需更多样本复核）（6.1）
+- [ ] 14 字段 schema 是否需要扩展 `is_superseded` / 版本字段（3.9）
 
 ## 附录 C：抽取权重规则（2026-11-27，用户补充要求）
 
@@ -691,6 +755,6 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 - **串内未提修复 PR 时，不得把"未提及"写成结论（2026-11-27 timeline/PR 复核教训）**。6 条记录都写着"实现/修复 PR 编号未在串内提及"，搜索 API 逐一找到了正文写明 Fix #N 的已合入 PR——这是抽取的系统性盲点，不是"无修复"的证据。措辞上只写"串内未提及"，不写"无已合入修复 PR"之类的否定结论；是否 resolved 仍按分档线与核查触发规则判定。
 - **status 核查：timeline 与修复 PR 发现渠道互补，缺一不可（2026-11-27 用户决定；2026-11-27 19:24 更正；2026-11-28 再更正）**。判断一条记录的 status 是否为 `resolved`，证据来自三个渠道，互相补位、不可互相替代：(a) 串内证据（正文与评论：报告者确认、maintainer 表述、引用的 PR 号）；(b) timeline 证据（`closed` 事件的关闭者与时间、标签历史、是否被 stale-bot 关闭、是否重复关闭）；(c) 修复 PR 的发现渠道：**搜索 API**（按 issue 号搜 `type:pr`，找正文写明 "Fix #N" 的已合入 PR；关键词搜索只作候选线索，需人工确认关联后才能采用）。**注意：REST timeline 给不出 (c)**——REST `closed` 事件只有关闭者与时间，`commit_id`/`commit_url` 全为空（2026-11-28 核实：全库 1,814 个 closed 事件，0 个带 commit 信息；#26277 的 closed 事件只有 daxian-dbw + 2025-10-23T23:19:56Z），`cross-referenced` 事件也全量 0 条。但 **GraphQL `ClosedEvent.closer` 是更直接的渠道（2026-11-28 用户给临时 PAT 实测通过）**：按 schema，`closer` 即触发关闭的对象（`Commit | PullRequest`），正是网页上"daxian-dbw closed in #26291"的来源；2026-11-27 只查了 `CrossReferencedEvent`、从未查过 `closer` 字段，"GraphQL 也没有"的结论下得太窄，特此更正。实测三例均与搜索 API 此前的结论一致：#26277→#26291（MERGED，合入比关闭早 1 秒）、#27969→#28141（MERGED，早 1 秒）、#14054→#25497（MERGED；该 issue 有两次关闭，首次为 stale-bot、closer 为 null，以最后一次关闭为准）。故 (c) 优先走 `closer`（一次 GraphQL 可批量多个 issue，批量脚本 `scripts/fetch_closer.py`，2026-11-28 写成并实测通过：#26277/#27969/#14054 三例复现，#14054 两次关闭中首次 closer 为 null、末次为准；验证脚本 `scripts/test_closer.py`），搜索 API 退为兜底（无显式关联的情形仍需它）。**批量截断教训（2026-11-28 晚）**：`fetch_closer.py` 初版用 20 条一批查询时，GitHub 悄悄丢 timeline 节点——51 条里 5 条的 closer 是错的（#10002、#16874 丢了后来的带修复 PR 关闭，#19742、#20222、#20648 丢了唯一的关闭事件；单条重查均正常）。已修复：默认 batch 改为 5，并以 `timelineItems.totalCount` 校验返回完整性，不全的单独重抓、仍不全的标 `timeline_complete: false` 并告警；修复后重跑 51 条全部 complete。
 - **核查触发：按证据缺口按需验证，不批量抓取（2026-11-27 用户决定；同日晚修订，取代上一条"只做 Resolution-Fixed"口径）**。timeline/PR 核查成本高（搜索 API 30 次/分钟 + 逐条人工裁决），不再按标签或按全库批量做，改为两条触发规则：(a) 带 `Resolution-Fixed` 标签的 issue：先看串内评论能否确认 fix 已合入（合入 PR、报告者确认修复落地、maintainer 确认）；能确认则不验证，不能确认才验证。(b) 其他 issue：仅当串内评论提到已修复但不明确时（点了 PR 号未确认合入、说了"会修"/"已修"但无合入证据），才按需验证；串内完全没提修复的不验证（按 C.3 分档线，本身就不构成 resolved）。"验证"指两条渠道：timeline 事件（closed 事件的关闭者与时间、标签历史）+ 修复 PR 发现（优先 GraphQL `ClosedEvent.closer`，2026-11-28 已验证；搜索 API 反查 `q=<issue 号> type:pr` 退为兜底，见上条）。本规则覆盖触发本轮工作的情形：#26277（串内只提到未合入的 #26286、承诺未兑现 → 触发，搜索找到 #26291）与 #27969（带标签、串内无修复 PR → 触发，搜索找到 #28141）；漏掉的是串内完全不提修复、却另有已合入修复 PR 的情形（如 #14054），属已知取舍。全库反向核查不再批量做。timeline 全量抓取仍为标准采集项（已完成，成本主要在核查不在抓取）。
-- **核查确认的修复须写进 confidence_reason（2026-11-28 用户决定）**。凡一条记录的 `resolved` 状态靠已验证的合入修复 PR 定下，其 `confidence_reason` 必须明确写出验证，标准句式为 `Fix confirmed by PR #<N> (merged <YYYY-MM-DD>).`，接在原有理由之后；已用其他措辞写明验证的（如 PS-27969-1、PS-26458-1、PS-26277-1 的长句式），不必改写。本次执行：4 条补写（PS-14054-1、PS-14054-3、PS-8106-1、PS-9552-2），脚本 `scripts/apply_fix_wording.py`（一次性脚本，已于 2026-11-28 按用户决定从仓库删除；执行记录见本条与备份文件），改前备份已于 2026-11-29 删除（仅存于 git 历史）；正式评估重测仍 55/60。注意边界：另有 36 条 resolved 记录在理由里提到 PR 号但未写合入日期，其中有的是修复 PR、有的是回归来源 PR、有的是跨仓库 PR（如 #115 PowerShell-Native、#13646 Warp），须逐条核对 PR 是否合入且是否修复本 issue 后才能统一措辞，本次未做。置信度不因此改动（PS-9552-2 维持 medium，按 timeline 横扫的裁决）。
+- **核查确认的修复须写进 confidence_reason（2026-11-28 用户决定）**。凡一条记录的 `resolved` 状态靠已验证的合入修复 PR 定下，其 `confidence_reason` 必须明确写出验证，标准句式为 `Fix confirmed by PR #<N> (merged <YYYY-MM-DD>).`，接在原有理由之后；已用其他措辞写明验证的（如 PS-27969-1、PS-26458-1、PS-26277-1 的长句式），不必改写。本次执行：4 条补写（PS-14054-1、PS-14054-3、PS-8106-1、PS-9552-2），脚本 `scripts/apply_fix_wording.py`（一次性脚本，已于 2026-11-28 按用户决定从仓库删除；执行记录见本条与备份文件），改前备份已于 2026-11-29 删除（仅存于 git 历史）；正式评估重测仍 55/60（当时快照；当前正式评估为 57/60）。注意边界：另有 36 条 resolved 记录在理由里提到 PR 号但未写合入日期，其中有的是修复 PR、有的是回归来源 PR、有的是跨仓库 PR（如 #115 PowerShell-Native、#13646 Warp），须逐条核对 PR 是否合入且是否修复本 issue 后才能统一措辞，本次未做。置信度不因此改动（PS-9552-2 维持 medium，按 timeline 横扫的裁决）。
 - **status 按记录类型判定（2026-11-27 timeline/PR 复核，主审裁决）**。status 回答的是"这条记录的结论现在是什么状态"，不是"这个 issue 修好没有"，不同类型判定标准不同：(a) `workaround` 记录：结论是"有绕法"，bug 修掉后结论在受影响版本上仍为真，维持 `workaround_available`，修复由同 issue 的 resolved 兄弟记录承载，不得翻为 `resolved`（2026-11-27 复核：A 组 7 条翻转被撤销，C 组 7 条候选维持）；例外是绕法本身就是答案、无 bug 可修的情形（如 PS-21385-1、PS-9284-1），那时 resolved 才成立。(b) `known_limitation` 记录：结论是"该限制存在"，已合入的修复 PR 使其不再成立 → `resolved`。(c) `root_cause` 记录：结论是诊断本身，status 跟踪所诊断的问题是否已修复。(d) `answer` / `troubleshooting` 记录：见下条窄口径。(e) `design_decision` 记录：WG 达成一致本身就是定论 → `resolved`（PS-21367-1 先例）。
 - **troubleshooting / answer 类记录的 resolved 窄口径（2026-11-27 timeline/PR 复核，主审确认）**：此类记录的 resolved 可成立，当且仅当 (a) 内容是来自高权重 contributor 或 maintainer 的可验证事实性纠正/解答，(b) 串内无人反驳，(c) issue 已关闭。此口径不触及 bug 修复类记录——那里的 PR 分档线继续执行。先例：PS-25615-2（mklement0 指出 `W=($bounds.Width)` 应写 `W=$($bounds.Width)`，可验证的语法事实，无人反驳，issue 以 Resolution-External 关闭，维持 resolved）。

@@ -14,14 +14,11 @@
   确定性的，规则文档是冻结的 spec，正式评估是验收门。重建的目标不是逐字
   相同，而是结论等价、评估分数不变。
 
-## 基线（2026-11-28）
+## 基线（2026-11-29 更新）
 
-- 语料：1,627 个已关闭 issue（2023-11-27 至 2026-11-26），11,588 条评论。
-- 知识库：2,027 条记录，覆盖 1,296 个 issue；置信度 high 1,628 / medium 284 /
-  low 115；状态 resolved 420 / known_limitation 479 / workaround_available 568 /
-  by_design 355 / not_planned 205。
-- 检索：BM25（Okapi，k1=1.2，b=0.75），正式评估 **57/60（95%），Recall@5 0.98，
-  MRR 0.88**。评估只测检索，不测单条记录的内容忠实度。
+- 语料：1,627 个已关闭 issue（2023-11-27 至 2026-11-26），11,588 条评论（raw 抓取口径；索引 `comment_count` 汇总为 11,597，差 9 条，见 `data/README.md`）。
+- 知识库：2,046 条记录，覆盖 1,315 个 issue，312 个 issue 零记录；置信度 high 1,632 / medium 287 / low 127；状态 resolved 421 / known_limitation 494 / workaround_available 571 / by_design 355 / not_planned 205。
+- 检索：BM25（Okapi，k1=1.2，b=0.75），正式评估 **57/60（95%），Recall@5 0.98，MRR 0.88**。评估只测检索，不测单条记录的内容忠实度。
 
 ## 冻结的规范（各轮必须用同一版）
 
@@ -187,7 +184,8 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 `fetch_crossrefs.py`、`check_prs.py`、`verify_pr_status.py`、
 `fetch_closer.py`、`fetch_index_search.py`、
 `build_timeline_review.py`、`apply_timeline_changes.py`、`merge_batches.py`、
-`bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`）。
+`bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`、
+`embed_bge_m3.py`、`eval_vector.py`）。
 一次性脚本 `scripts/build_batch_25.py` 与 `scripts/apply_fix_wording.py` 已于
 2026-11-28 按用户决定删除（减少维护成本；执行记录见 DESIGN.md C.3 与第 5 轮，
 备份文件保留）。Token 只经 stdin 传给进程，绝不写入任何文件、日志与记忆。

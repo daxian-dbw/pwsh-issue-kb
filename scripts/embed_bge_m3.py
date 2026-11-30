@@ -16,17 +16,18 @@ Output: data/vectors_bge_m3.npz with
     record_ids str array (N,), in the same order as the KB file
     model      the model name, for provenance
 
-Requirements (NOT installed on this VM yet):
+Requirements (not installed by default):
     pip install torch --index-url https://download.pytorch.org/whl/cpu
     pip install sentence-transformers==6.3.0 numpy==2.5.5
 Install notes:
     - Use the CPU torch index: the default PyPI torch wheel is the CUDA
-      build (~800 MB) and this VM has no GPU.
-    - /tmp is a 512 MB tmpfs and the torch wheel is ~539 MB, so pip's
-      build dir must go elsewhere: TMPDIR=~/workspace/tmp pip install ...
-    - Running needs ~2.5-3 GB free RAM (FP16 weights 1.1 GB + overhead).
-      This VM had only ~0.6 GB free on 2026-11-28; if the run OOMs, run
-      it on another machine instead -- the repo + Dockerfile are portable.
+      build (~800 MB); install torch first so sentence-transformers does
+      not pull the CUDA build.
+    - If /tmp is small (or a tmpfs), point pip's build dir elsewhere:
+      TMPDIR=~/workspace/tmp pip install ...
+    - Running needs ~2.5-3 GB free RAM (FP16 weights 1.1 GB + overhead);
+      if the run OOMs, use a machine with more memory -- the repo is
+      portable (see docs/VECTOR_EXPERIMENT.md).
     - First run downloads BAAI/bge-m3 (~1.1 GB FP16) into the HuggingFace
       cache (~/.cache/huggingface); later runs reuse it offline.
 """

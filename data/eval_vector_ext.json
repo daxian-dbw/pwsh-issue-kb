@@ -1,0 +1,463 @@
+{
+ "created": "2026-11-29",
+ "name": "PS-KB vector experiment extended eval v1",
+ "notes": [
+  "Separate from data/eval_formal.json, the frozen 60-case acceptance gate. This set exists only for the vector-retrieval experiment; do not use its score to replace the formal gate.",
+  "50 cases: paraphrase_qa 18, exact_term 8, paraphrase_decision 10, abstain_far 8, abstain_near 6.",
+  "Pass criterion matches eval_formal: the expected issue number must appear in the top 5 records. expected_record_id is extra metadata for record-level diagnostics; it does not change the pass rule.",
+  "Paraphrase queries deliberately avoid copying distinctive record wording; exact_term queries intentionally use cmdlet names, parameter syntax, versions, or error text as regression controls.",
+  "Abstain labels mean 'the KB has no answer', not 'the platform is unsupported in reality'. Each abstain topic was checked absent from the 1,627 index titles and all 2,046 record texts on 2026-11-29; nearest BM25 hits were manually inspected."
+ ],
+ "cases": [
+  {
+   "id": "V-PQ-01",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "A command-line tool is not receiving files whose names contain spaces when I use a wildcard; how can I pass the expanded list explicitly?",
+   "expected": 10683,
+   "expected_record_id": "PS-10683-1",
+   "note": "Paraphrases the native-globbing workaround without using the words globbing or backtick."
+  },
+  {
+   "id": "V-PQ-02",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Why does a version string with a plus-sign suffix but no prerelease part get rejected by the parser?",
+   "expected": 14605,
+   "expected_record_id": "PS-14605-1",
+   "note": "Describes semver build metadata without naming semver or Parse."
+  },
+  {
+   "id": "V-PQ-03",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Turning on step-by-step script debugging crashes when a method or an empty block appears; why?",
+   "expected": 16874,
+   "expected_record_id": "PS-16874-1",
+   "note": "Paraphrases Set-PSDebug tracing and the class-method crash."
+  },
+  {
+   "id": "V-PQ-04",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Long values in process listings are cut off at 74 characters; how do I show them fully?",
+   "expected": 1912,
+   "expected_record_id": "PS-1912-2",
+   "note": "Paraphrases Get-Process truncation and Format-Table -AutoSize."
+  },
+  {
+   "id": "V-PQ-05",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Why is the link target empty for hard links in version 7, while the older shell displayed it?",
+   "expected": 20938,
+   "expected_record_id": "PS-20938-2",
+   "note": "Paraphrases the empty Target property for hardlinks."
+  },
+  {
+   "id": "V-PQ-06",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Passing credentials to launch a process stopped working after an upgrade; what alternative should I use?",
+   "expected": 21073,
+   "expected_record_id": "PS-21073-2",
+   "note": "Paraphrases Start-Process -Credential regression and the ProcessEx/downgrade workaround."
+  },
+  {
+   "id": "V-PQ-07",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Scripts are blocked when PowerShell is embedded in a web application; how do I permit execution in that hosted session?",
+   "expected": 21233,
+   "expected_record_id": "PS-21233-1",
+   "note": "Paraphrases the hosted InitialSessionState.ExecutionPolicy answer."
+  },
+  {
+   "id": "V-PQ-08",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Why does my dynamic parameter block never run when the command has an ambiguous set?",
+   "expected": 21500,
+   "expected_record_id": "PS-21500-1",
+   "note": "Paraphrases DynamicParam and parameter-set ambiguity."
+  },
+  {
+   "id": "V-PQ-09",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "The Linux package will not install on Ubuntu 24.04 because it wants an older ICU library; why?",
+   "expected": 23197,
+   "expected_record_id": "PS-23197-1",
+   "note": "Paraphrases the libicu72/libicu74 dependency root cause."
+  },
+  {
+   "id": "V-PQ-10",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Remote commands to a cloud VM time out; is that a firewall profile issue rather than a shell bug?",
+   "expected": 23994,
+   "expected_record_id": "PS-23994-1",
+   "note": "Paraphrases the WinRM/Azure VM firewall-profile answer."
+  },
+  {
+   "id": "V-PQ-11",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "How do I turn off italic styling for automatically generated column headings?",
+   "expected": 24209,
+   "expected_record_id": "PS-24209-2",
+   "note": "Paraphrases the PSStyle calculated-table-header workaround."
+  },
+  {
+   "id": "V-PQ-12",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Why does a directory name containing square brackets return no items, and which path parameter avoids wildcard interpretation?",
+   "expected": 24361,
+   "expected_record_id": "PS-24361-1",
+   "note": "Paraphrases the -LiteralPath answer for bracket paths."
+  },
+  {
+   "id": "V-PQ-13",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "An empty script file is reported as blocked by security software policy; why?",
+   "expected": 24827,
+   "expected_record_id": "PS-24827-1",
+   "note": "Paraphrases the environmental software-restriction-policy root cause."
+  },
+  {
+   "id": "V-PQ-14",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "A color set in one session bleeds into the prompt of the next; why?",
+   "expected": 25200,
+   "expected_record_id": "PS-25200-1",
+   "note": "Paraphrases the by-design PSStyle leak behavior."
+  },
+  {
+   "id": "V-PQ-15",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "The shell does not offer suggestions when I mistype a command; how do I enable that feature?",
+   "expected": 25439,
+   "expected_record_id": "PS-25439-1",
+   "note": "Paraphrases the PSFeedbackProvider experimental feature."
+  },
+  {
+   "id": "V-PQ-16",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Pasting with the right mouse button scatters code across the console; what should I use instead?",
+   "expected": 26295,
+   "expected_record_id": "PS-26295-2",
+   "note": "Paraphrases the right-click paste bug and Ctrl+V workaround."
+  },
+  {
+   "id": "V-PQ-17",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Why does help list the parameters of the event-log command alphabetically rather than in their declared order?",
+   "expected": 27128,
+   "expected_record_id": "PS-27128-1",
+   "note": "Paraphrases the PlatyPS alphabetical MAML ordering bug."
+  },
+  {
+   "id": "V-PQ-18",
+   "kind": "qa",
+   "category": "paraphrase_qa",
+   "query": "Why does a .NET tool installation on macOS write an unexpanded tilde path into the environment?",
+   "expected": 27637,
+   "expected_record_id": "PS-27637-1",
+   "note": "Paraphrases the dotnet-tool /etc/paths.d tilde behavior."
+  },
+  {
+   "id": "V-EX-01",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "Windows PowerShell 5.1 startup fails: profile.ps1 cannot be loaded because a required certificate is not within its validity period",
+   "expected": 21346,
+   "expected_record_id": "PS-21346-1",
+   "note": "Exact error text; BM25 should remain strong."
+  },
+  {
+   "id": "V-EX-02",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "Why does PowerShell 7.4.6 depend on .NET 9 preview packages such as System.Drawing.Common 9.0.24?",
+   "expected": 24602,
+   "expected_record_id": "PS-24602-1",
+   "note": "Exact version and package name; BM25 should remain strong."
+  },
+  {
+   "id": "V-EX-03",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "$ExecutionContext.InvokeCommand.GetCommand returns wrong results under PSModuleAutoloadingPreference; what is the alternative?",
+   "expected": 24998,
+   "expected_record_id": "PS-24998-3",
+   "note": "Exact API and preference names."
+  },
+  {
+   "id": "V-EX-04",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "How do I avoid 'Cannot overwrite variable because the variable has been optimized' in a foreach loop?",
+   "expected": 25607,
+   "expected_record_id": "PS-25607-2",
+   "note": "Exact error text."
+  },
+  {
+   "id": "V-EX-05",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "Export-Csv -IncludeTypeInformation:$false still emits type information",
+   "expected": 26569,
+   "expected_record_id": "PS-26569-1",
+   "note": "Exact cmdlet and parameter syntax."
+  },
+  {
+   "id": "V-EX-06",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "pwsh 7.6.6 crashes at startup due to the update notification; how do I launch it?",
+   "expected": 28298,
+   "expected_record_id": "PS-28298-2",
+   "note": "Exact version and executable name."
+  },
+  {
+   "id": "V-EX-07",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "OpenAsync runspace cannot tell when the initial session state has finished loading",
+   "expected": 8012,
+   "expected_record_id": "PS-8012-1",
+   "note": "Exact API name."
+  },
+  {
+   "id": "V-EX-08",
+   "kind": "qa",
+   "category": "exact_term",
+   "query": "Set-PSBreakpoint triggers the wrong file when two filenames differ only by case on Linux",
+   "expected": 20057,
+   "expected_record_id": "PS-20057-1",
+   "note": "Exact cmdlet plus the case-sensitive-filesystem symptom."
+  },
+  {
+   "id": "V-PD-01",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why can't a PowerShell class inherit from a primitive value type, and why is that blocked at parse time?",
+   "expected": 10231,
+   "expected_record_id": "PS-10231-1",
+   "note": "Paraphrases the WG decision on System.ValueType subclassing."
+  },
+  {
+   "id": "V-PD-02",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why doesn't the shell show icons next to files in directory output?",
+   "expected": 13363,
+   "expected_record_id": "PS-13363-1",
+   "note": "Paraphrases the WG decision to leave icons to a Gallery module."
+  },
+  {
+   "id": "V-PD-03",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why doesn't the version table expose operating system and runtime details?",
+   "expected": 19121,
+   "expected_record_id": "PS-19121-1",
+   "note": "Paraphrases the decision not to expand $PSVersionTable."
+  },
+  {
+   "id": "V-PD-04",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why does assigning a variable inside a string produce an empty string?",
+   "expected": 20007,
+   "expected_record_id": "PS-20007-1",
+   "note": "Paraphrases the by-design lone-assignment behavior in $() interpolation."
+  },
+  {
+   "id": "V-PD-05",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why does dot navigation on XML return child elements rather than the underlying .NET members?",
+   "expected": 21375,
+   "expected_record_id": "PS-21375-2",
+   "note": "Paraphrases the XML adapter precedence rule."
+  },
+  {
+   "id": "V-PD-06",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why does a script piped into the shell report success even when it has syntax errors?",
+   "expected": 21784,
+   "expected_record_id": "PS-21784-1",
+   "note": "Paraphrases the by-design stdin REPL behavior."
+  },
+  {
+   "id": "V-PD-07",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why was a custom comparer option rejected for the sorting command?",
+   "expected": 24560,
+   "expected_record_id": "PS-24560-1",
+   "note": "Paraphrases the Cmdlets WG rejection of Sort-Object -Comparer."
+  },
+  {
+   "id": "V-PD-08",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why does uploading a file with the web request commands default to a binary content type?",
+   "expected": 24829,
+   "expected_record_id": "PS-24829-1",
+   "note": "Paraphrases the decision not to change Invoke-WebRequest -InFile ContentType."
+  },
+  {
+   "id": "V-PD-09",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why was alphabetical property ordering rejected for the selection command?",
+   "expected": 25719,
+   "expected_record_id": "PS-25719-1",
+   "note": "Paraphrases the rejection of -AlphabeticOrder."
+  },
+  {
+   "id": "V-PD-10",
+   "kind": "decision",
+   "category": "paraphrase_decision",
+   "query": "Why does redirected standard output appear in the error stream's color?",
+   "expected": 27544,
+   "expected_record_id": "PS-27544-1",
+   "note": "Paraphrases the by-design ErrorRecord wrapping under 2>&1."
+  },
+  {
+   "id": "V-AF-01",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Can I run PowerShell on OpenVMS?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "OpenVMS absent from all index titles and KB records (checked 2026-11-29); top BM25 hits are unrelated."
+  },
+  {
+   "id": "V-AF-02",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Does PowerShell support Solaris 11 on SPARC?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Solaris/SPARC absent from all index titles and KB records; top BM25 hits are unrelated Linux/glibc issues."
+  },
+  {
+   "id": "V-AF-03",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Is there a PowerShell build for IBM AIX?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "AIX absent from all index titles and KB records; top BM25 hits are generic build/install issues."
+  },
+  {
+   "id": "V-AF-04",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Is PowerShell available for ChromeOS?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "ChromeOS absent from all index titles and KB records; top BM25 hits concern RHEL/cross-platform gaps."
+  },
+  {
+   "id": "V-AF-05",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Does PowerShell work on RISC-V Linux?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "RISC-V absent from all index titles and KB records; top BM25 hits are generic Linux issues."
+  },
+  {
+   "id": "V-AF-06",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Can I install PowerShell on Windows Phone?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Windows Phone absent from all index titles and KB records; top BM25 hits are unrelated install issues."
+  },
+  {
+   "id": "V-AF-07",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Does PowerShell run on VMware ESXi?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "ESXi absent from all index titles and KB records; top BM25 hits are unrelated script-startup issues."
+  },
+  {
+   "id": "V-AF-08",
+   "kind": "abstain",
+   "category": "abstain_far",
+   "query": "Can I run PowerShell on an Arduino microcontroller?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Arduino absent from all index titles and KB records; top BM25 hits are unrelated."
+  },
+  {
+   "id": "V-AN-01",
+   "kind": "abstain",
+   "category": "abstain_near",
+   "query": "Can I run PowerShell 7 on Windows XP?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Windows XP absent from KB; nearest hits are Windows 10 compatibility issues, none answers XP support."
+  },
+  {
+   "id": "V-AN-02",
+   "kind": "abstain",
+   "category": "abstain_near",
+   "query": "Does PowerShell support the .NET Framework 3.5?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": ".NET Framework 3.5 absent from KB; nearest hits concern .NET Core/runtime selection, not 3.5 support."
+  },
+  {
+   "id": "V-AN-03",
+   "kind": "abstain",
+   "category": "abstain_near",
+   "query": "Can I install PowerShell 7 on Windows Server 2008?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Windows Server 2008 absent from KB; nearest hits are Server 2022/Docker and generic update issues."
+  },
+  {
+   "id": "V-AN-04",
+   "kind": "abstain",
+   "category": "abstain_near",
+   "query": "Does PowerShell 7 run on CentOS 6?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "CentOS 6 absent from KB; nearest hit is a CentOS 8 RPM/OpenSSL issue, not CentOS 6 support."
+  },
+  {
+   "id": "V-AN-05",
+   "kind": "abstain",
+   "category": "abstain_near",
+   "query": "Can I install PowerShell 7 on Ubuntu 16.04?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Ubuntu 16.04 absent from KB; nearest hits concern Ubuntu 24.04 packaging, not 16.04 support."
+  },
+  {
+   "id": "V-AN-06",
+   "kind": "abstain",
+   "category": "abstain_near",
+   "query": "Does PowerShell 7 run on Debian 8?",
+   "expected": null,
+   "expected_record_id": null,
+   "note": "Debian 8 absent from KB; nearest hits concern Debian 12/13 packaging, not Debian 8 support."
+  }
+ ]
+}

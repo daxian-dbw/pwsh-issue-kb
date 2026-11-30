@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Formal evaluation for the PS-KB full corpus (1,627 issues, 2,027 records).
+"""Formal evaluation for the PS-KB full corpus (1,627 issues, 2,046 records).
 
 Uses the shared BM25 retrieval in scripts/bm25.py so results reflect what
 the user actually sees in the MVP page. Test cases come from

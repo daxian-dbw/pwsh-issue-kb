@@ -9,8 +9,10 @@
   bot 做纯粹的重复上报）。
 - **当前状态（2026-11-29）**：知识库 2,046 条记录，覆盖 1,315 个 issue，
   312 个 issue 零记录；正式评估 57/60（Recall@5 0.98、MRR 0.88）；
-  远程 main = c1f0209，工作区干净；工作区 18 MB；MVP（hosted Space）
-  已上线，与最新数据一致（2026-11-29 刷新）。
+  远程 main = 8b0d747；工作区有未提交改动（2026-11-29：DESIGN 第 3 章
+  对齐实际 JSON、新增扩展评估集与 eval_vector.py 分类指标）；
+  工作树约 4.7 MB（含 .git 约 8 MB）；MVP（hosted Space）已上线，
+  与最新数据一致（2026-11-29 刷新）。
 
 ## 已完成（摘要，详细过程见 docs/PIPELINE.md）
 
@@ -20,7 +22,13 @@
   非 bot contributor 为高权重，bot 为零权重）已冻结；验证按需触发
   （不批量抓）；置信度复核与 reactions 复核已做；正式评估 57/60。
 - 向量实验脚本与操作指南已写好并提交（`scripts/embed_bge_m3.py`、
-  `scripts/eval_vector.py`、`docs/VECTOR_EXPERIMENT.md`）。
+  `scripts/eval_vector.py`、`docs/VECTOR_EXPERIMENT.md`）。2026-11-29
+  补充扩展评估集（`data/eval_vector_ext.json`，50 条）与 `eval_vector.py`
+  的分类 / 记录级 / 拒答阈值分析；正式集仍保持 57/60，扩展集 BM25
+  基线 33/50。
+- `docs/DESIGN.md` 第 3 章已按实际 JSON（`issues_index.json` 12 字段、
+  `knowledge_base.json` 14 字段）重写；原五表关系模型与未落地字段集中在
+  §3.9 标注。
 - 可移植化：git 仓库、`.gitignore`、requirements、Dockerfile、
   CONTRIBUTING.md、README 复用手册均已就绪。
 - 本地清理：`raw/` HTML 快照（165 MB）、两个原始语料 JSON、
@@ -30,10 +38,12 @@
 ## 待办（按重要性）
 
 1. **跑向量实验，定 embedding 模型**（最主要的一项）。脚本与指南
-   已就绪，阻塞在本机内存不足（约 590 MB 可用，需约 4 GB），等内存
-   空出或按 `docs/VECTOR_EXPERIMENT.md` 在另一台机器上跑。验收标准：
-   正式评估成绩、#9284 是否解决、拒答信号（Haiku / z/OS 的 top-1
-   相似度是否与可回答问题分得开）。候选：本地 BGE-M3、Gemini
+   已就绪，原机器阻塞在内存不足（约 590 MB 可用，需约 4 GB）；换到
+   内存足够的机器后按 `docs/VECTOR_EXPERIMENT.md` 跑。验收标准：
+   正式评估不跌破 57/60、#9284 是否解决、扩展集 paraphrase 类是否
+   有提升且 exact_term 不退化、拒答信号（abstain 与可回答 case 的
+   top-1 余弦是否分得开）。扩展集 50 条已就绪（BM25 基线 33/50）。
+   候选：本地 BGE-M3、Gemini
    Embedding 001、Azure 上的 text-embedding-3-large。
 2. **托管选型与后端建设（REST API）**。厂商未定（VPS / Fly.io /
    Railway / Azure Container Apps）；`docs/BACKEND_DESIGN.md` 仍有

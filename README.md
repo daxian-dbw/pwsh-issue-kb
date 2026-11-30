@@ -8,8 +8,10 @@ workaround、design decision 解释）抽取出来，建成结构化、可检索
 - **目标仓库**：`PowerShell/PowerShell`
 - **当前范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue，共 **1627 个**（不含 PR）
 - **状态（2026-11-29）**：2,046 条记录，覆盖 1,315 个 issue；正式评估 57/60（v2，
-  Recall@5 0.98、MRR 0.88）；MVP 网页版已上线；样本评估已退役。流程见 `docs/PIPELINE.md`。
+  Recall@5 0.98、MRR 0.88）；向量扩展集 50 条已加入（BM25 基线 33/50）；
+  MVP 网页版已上线；样本评估已退役。流程见 `docs/PIPELINE.md`。
 - **设计文档**：`docs/DESIGN.md`（架构、数据模型、抽取流程、检索设计、评估方法）
+- **向量实验**：`docs/VECTOR_EXPERIMENT.md`（BGE-M3；正式集 60 条 + 扩展集 50 条）
 - **进度与待办**：`docs/PROGRESS.md`（项目级待办与已定的关键设计决策）
 
 ## Quickstart
@@ -43,20 +45,23 @@ powershell-kb/
 ├── docs/
 │   ├── DESIGN.md              # 详细设计文档（架构、数据模型、抽取、检索、评估、附录 C 权重规则）
 │   ├── PIPELINE.md            # 构建流水线：初建/重建/扩展通用流程
+│   ├── VECTOR_EXPERIMENT.md   # 向量检索实验：依赖安装、编码、两套评估与判读
+│   ├── PROGRESS.md            # 项目级待办与已定的关键设计决策
 │   └── BACKEND_DESIGN.md      # 后端与更新循环设计草稿（待定稿）
-├── scripts/                   # 17 个可复用的程序（详见下表）
+├── scripts/                   # 19 个可复用的程序（详见下表）
 │   ├── fetch_index_search.py  # Search API 建索引（需只读 PAT，唯一建索引路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
 │   ├── fetch_timeline.py      # REST API 抓取：每个 issue 的 timeline events（必抓项，需只读 PAT）
 │   ├── split_api.py           # 把 API 全量切成抽取分片
 │   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
 │   └── ……（其余见下表）
-├── data/                      # 生成的数据（磁盘 89 MB；进 git 的 7 个文件共 4.1 MB，其余本地）
+├── data/                      # 数据（约 4.2 MB；进 git 的 8 个文件约 4.1 MB；原始语料已删）
 │   ├── README.md              # 本目录说明：各数据文件的作用与使用
 │   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
 │   ├── knowledge_base.json    # 合并后的知识库：2,046 条记录，覆盖 1,315 个 issue
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
 │   ├── eval_formal.json / eval_formal_result.json / eval_formal_report.md  # 正式评估集 v2（60 条）与结果：57/60
+│   ├── eval_vector_ext.json   # 向量实验扩展集（50 条；不是验收门，BM25 基线 33/50）
 │   ├── issues_raw_api.json    # （脚本中间产物，不进 git）API 抓取的全量详情：1627 个 issue、11,588 条评论；可重抓，本机已删
 │   └── issues_timeline_api.json  # （脚本中间产物，不进 git）全量 timeline：31,909 个事件；可重抓，本机已删
 ├── mvp/
@@ -64,9 +69,9 @@ powershell-kb/
 └── logs/                      # （本地，不进 git）各次抓取的日志（fetch_api.log、fetch_remaining.log）
 ```
 
-大小说明：本机工作区总计约 18 MB，其中 `data/` 4.2 MB（进 git 的文件；
-本地原始数据是脚本中间产物，已删，可重抓）。
-进 git 的仓库内容约 4.4 MB（代码 + 文档 + 入库数据 4.2 MB）。如需交接给别人：
+大小说明：当前工作树约 4.7 MB（其中 `data/` 4.2 MB，均为进 git 的文件），
+含 `.git` 的整个目录约 8 MB；本地原始数据是脚本中间产物，已删，可重抓。
+进 git 的仓库内容约 4.5 MB（代码 + 文档 + 入库数据 4.2 MB）。如需交接给别人：
 `data/` 里的脚本中间产物不用带——脚本可重抓（复现方法见下文复用手册），原始数据快照
 也在 GitHub Release 里（raw-data-2026-11-26，34 MB）。
 
@@ -89,9 +94,10 @@ powershell-kb/
 | `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
 | `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
 | `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + 全部 `data/issues_index*.json`（多窗口自动合并，按 issue 号去重）重新生成 `mvp/index.html`；`--index` 可指定文件 | 标准库 | `python3 scripts/build_mvp.py` |
+| `scripts/bm25.py` | BM25 检索实现（Okapi，标题/正文分字段），被评估脚本与 MVP 共用；库文件，无 CLI | 标准库 | `from bm25 import BM25Index, load_kb` |
 | `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
-| `scripts/eval_vector.py` | 正式评估在 BM25 / 向量 / 混合 RRF 三种检索下的对照，含 #9284 与拒答信号的 focus 分析；不是 CI 门 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--mode all\|bm25\|vector\|hybrid]` |
+| `scripts/eval_vector.py` | 评估集在 BM25 / 向量 / 混合 RRF 三种检索下的对照；`--cases` 可切正式集（60 条，57/60）或扩展集（50 条，BM25 33/50），含分类指标、记录级指标、#9284 与拒答阈值分析；不是 CI 门 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--cases data/eval_vector_ext.json] [--mode all\|bm25\|vector\|hybrid]` |
 
 ## Token 的处理（重要）
 
