@@ -32,7 +32,7 @@ Modes (--mode, default all):
     bm25    BM25 only (scripts/bm25.py). Needs no model; reproduces the
             57/60 baseline. Use it to check this script agrees with
             eval_formal.py before trusting the vector numbers.
-    vector  Cosine similarity over data/vectors_bge_m3.npz only.
+    vector  Cosine similarity over data/generated/vectors_bge_m3.npz only.
     hybrid  BM25 top-50 + vector top-50 merged by RRF, score = sum
             1/(rrf_k + rank) with rrf_k=60 (DESIGN.md section 5.2).
             The merged ranking's top-5 is what the eval scores.
@@ -46,13 +46,13 @@ without it, for an ablation.
 Usage:
     python3 scripts/eval_vector.py [--cases data/eval_formal.json]
         [--mode all|bm25|vector|hybrid]
-        [--vectors data/vectors_bge_m3.npz] [--model BAAI/bge-m3]
+        [--vectors data/generated/vectors_bge_m3.npz] [--model BAAI/bge-m3]
         [--top-k 5] [--vector-top 50] [--rrf-k 60]
-        [--out data/eval_vector_result.json]
+        [--out data/generated/eval_vector_result.json]
 
     # expanded set, keep its result separate from the formal one
     python3 scripts/eval_vector.py --cases data/eval_vector_ext.json \
-        --out data/eval_vector_ext_result.json
+        --out data/generated/eval_vector_ext_result.json
 
 Requirements for vector/hybrid modes: torch + sentence-transformers
 (see scripts/embed_bge_m3.py for install notes) and a vectors file from
@@ -249,8 +249,8 @@ def main():
                          "use data/eval_vector_ext.json for the expanded set)")
     ap.add_argument("--mode", default="all", choices=["all", "bm25", "vector", "hybrid"],
                     help="which retrieval to evaluate (default: all)")
-    ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "vectors_bge_m3.npz"),
-                    help="vectors file from embed_bge_m3.py (default: data/vectors_bge_m3.npz)")
+    ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "generated", "vectors_bge_m3.npz"),
+                    help="vectors file from embed_bge_m3.py (default: data/generated/vectors_bge_m3.npz)")
     ap.add_argument("--model", default=DEFAULT_MODEL,
                     help="sentence-transformers model for queries (default: BAAI/bge-m3)")
     ap.add_argument("--top-k", type=int, default=5,
@@ -264,8 +264,8 @@ def main():
                     help="instruction prepended to queries (default: the BGE retrieval instruction)")
     ap.add_argument("--no-instruction", action="store_true",
                     help="embed queries without any instruction")
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "eval_vector_result.json"),
-                    help="result JSON (default: data/eval_vector_result.json)")
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "generated", "eval_vector_result.json"),
+                    help="result JSON (default: data/generated/eval_vector_result.json)")
     args = ap.parse_args()
 
     kb = load_kb()
@@ -369,6 +369,7 @@ def main():
         # scores sit clearly below the answerable ones. Categories let us see
         # whether far-domain and near-domain abstains behave differently.
         answerable_scores = []
+        answerable_top1 = {}
         abstain_scores = {}
         abstain_by_category = {}
         abstain_values = []
@@ -382,6 +383,7 @@ def main():
                 abstain_by_category.setdefault(cat, {})[c["query"]] = round(s, 3)
             else:
                 answerable_scores.append(s)
+                answerable_top1[c["query"]] = round(s, 3)
         answerable_scores.sort()
         n_ans = len(answerable_scores)
         abstain_max = max(abstain_values) if abstain_values else None
@@ -390,6 +392,7 @@ def main():
         focus["abstention_cosine"] = {
             "abstain_top1": abstain_scores,
             "abstain_by_category": abstain_by_category,
+            "answerable_top1": answerable_top1,
             "abstain_top1_max": round(abstain_max, 3) if abstain_max is not None else None,
             "answerable_top1_min": round(answerable_min, 3) if answerable_min is not None else None,
             "answerable_top1_p10": round(answerable_scores[n_ans // 10], 3) if n_ans else None,
@@ -421,6 +424,7 @@ def main():
               "rrf_k": args.rrf_k,
               "query_instruction": instruction or None,
               "modes": modes}
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     json.dump({"params": params, "modes": results, "focus": focus},
               open(args.out, "w"), ensure_ascii=False, indent=1)
     print(f"\nwrote {args.out}", flush=True)

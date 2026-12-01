@@ -51,7 +51,7 @@ In short: `scripts/fetch_api.py` (date-segmented fetch) → `scripts/split_api.p
 - **The eval is the gate.** `scripts/eval_formal.py` must stay at 57/60
   (Recall@5 0.98, MRR 0.88). A change that drops the score is a regression —
   fix the change, not the test set. Test-set changes need a documented reason
-  (see `data/eval_formal_report.md`, "v2" section for the precedent).
+  (see `data/eval_formal.json` `notes` and `docs/DESIGN.md` §6.1 for the policy).
 - **Records are self-contained, English, with exact source URLs.** Never
   fabricate a quote, command, or issue number; every conclusion must trace to
   a comment URL in `sources`.

@@ -5,9 +5,11 @@ data/issues_raw_sample.json
 data/issues_timeline_api.json
 data/api_slices/
 data/checkpoint_*.json
+data/generated/
 mvp/index.html
 logs/
 tmp/
+.venv/
 __pycache__/
 *.pyc
 .env

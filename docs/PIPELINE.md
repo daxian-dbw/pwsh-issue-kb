@@ -173,8 +173,8 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 快照包 `raw-data-2026-11-26` 恢复）。
 
 衍生文件：`data/knowledge_base.json`（金标准）、
-`data/eval_formal.json` / `data/eval_formal_result.json` /
-`data/eval_formal_report.md`。核查报告与改动清单（`data/timeline_pr_sweep.md`、
+`data/eval_formal.json`（验收集）、`data/eval_vector_ext.json`（向量扩展集）；
+评估结果由脚本写到 `data/generated/`（本地，不进 git）。核查报告与改动清单（`data/timeline_pr_sweep.md`、
 `data/pr_status_sweep.md`、`data/timeline_pr_changes.json`）与采集报告
 `data/fetch_report.md` 已于 2026-11-29 删除，仅存于 git 历史；核查教训已移入
 附录 C.3。

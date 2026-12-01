@@ -1,20 +1,18 @@
 # data/ — 数据文件说明
 
-本目录是知识库的全部数据。分两类：**进 git 的文件**（小、可交接）和
-**脚本的中间产物**（抓取输出，不进 git，用 `.gitignore` 排除，可重抓，
-不必长期保留——本机已删，需要时重抓或从 Release 快照包恢复）。
+本目录只保留**进 git 的源数据**和**`generated/` 下的本地生成物**。
+抓取/切片类中间产物不在当前工作树中；需要时按主 `README.md` 的复用手册
+重抓，或从 Release 快照包恢复。
 
 | 文件 | 进 git | 大小 | 产生者 | 主要使用者 |
 |---|---|---|---|---|
+| `README.md` | 是 | — | 人工维护 | 人工查阅 |
 | `knowledge_base.json` | 是 | 3.4 MB | `merge_batches.py`、人工核查修正 | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py` |
 | `issues_index.json` | 是 | 0.9 MB | `fetch_index_search.py` | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
 | `author_weights.json` | 是 | 9 KB | 人工维护（冻结规则） | 抽取与核查时人工/模型查阅，**没有脚本读取它** |
 | `eval_formal.json` | 是 | 9 KB | 人工维护（验收集 v2） | `eval_formal.py`、`eval_vector.py` |
 | `eval_vector_ext.json` | 是 | 17 KB | 人工维护（向量实验扩展集，2026-11-29） | `eval_vector.py --cases` |
-| `eval_formal_result.json` | 是 | 12 KB | `eval_formal.py` | 人工查阅（最新成绩） |
-| `eval_formal_report.md` | 是 | 10 KB | 人工撰写（2026-11-27） | 人工查阅 |
-| `issues_raw_api.json` | 否（本地） | —（已删） | `fetch_api.py` | `split_api.py`、`fetch_reactions.py`、抽取与核查 |
-| `issues_timeline_api.json` | 否（本地） | —（已删） | `fetch_timeline.py` | `build_timeline_review.py` |
+| `generated/` | 否（README 除外） | ~8.3 MB | 向量/评估脚本 | `eval_vector.py`、人工查阅；清单见 `generated/README.md` |
 
 ## knowledge_base.json — 知识库本体（金标准）
 
@@ -38,14 +36,14 @@ MVP 生成都只读这一个文件。**不要手工改它**：修正走核查流
 每条含 `number`、`title`、`labels`、`state`、`state_reason`（COMPLETED
 1,480 / NOT_PLANNED 90 / DUPLICATE 57）、`author`、`created_at`、
 `closed_at`、`updated_at`、`url`、`comment_count`（归一化后）与
-`comment_count_raw`（列表页原值，46 条两者不同）。文件按 issue 号排序，
-无任何抓取时间戳字段——在 GitHub 内容不变的前提下重抓可得到内容相同的
-文件。
+`comment_count_raw`（列表页原值；46 条为 `null`，归一化时补 0）。文件按
+issue 号排序，无任何抓取时间戳字段——在 GitHub 内容不变的前提下重抓可
+得到内容相同的文件。
 
 使用：`build_mvp.py` 用它生成 MVP 的索引页（多窗口时合并
 `data/issues_index*.json`）；`fetch_api.py`、`fetch_timeline.py` 用它当
 抓取范围（`--index`）；`fetch_pr_refs.py`、`fetch_crossrefs.py`、
-`build_timeline_review.py` 写死只读这一个文件。**每个时间窗一个索引文件**：
+`build_timeline_review.py` 只读这一个文件。**每个时间窗一个索引文件**：
 抓新窗口前先 `mv data/issues_index.json data/issues_index_<旧窗>.json`
 （不要 `cp`，否则新旧混合），详见主 README 复用手册第 0 步。
 
@@ -70,46 +68,8 @@ sdwheeler）、以及“所有非 bot contributor 均为高权重，等同 maint
 57/60（Recall@5 0.98、MRR 0.88），Dockerfile 默认也跑它当冒烟测试。
 `eval_vector.py` 复用同一套题做三方对照。
 
-## eval_formal_result.json — 最新一次正式评估的结果
-
-`eval_formal.py` 每次运行后写出（`rows` / `summary` 两节），当前为
-57/60（duplicate 25/25、qa 21/22、decision 11/11、abstain 0/2）。
-这是成绩的权威记录；跑完评估不提交结果文件就等于成绩没留档。
-
-## eval_formal_report.md — 正式评估的文字版报告
-
-2026-11-27 生成的文字报告，含失败分类与分析。注意：其中成绩
-（52/60、2,019 条记录）是**当时的快照**，已过期；最新成绩以
-`eval_formal_result.json` 为准（57/60、2,046 条记录）。
-
-## issues_raw_api.json — 原始语料（本地，不进 git）
-
-API 抓取的全量详情：1,627 个 issue、11,588 条评论（正文与全部评论，
-含作者、`author_association`、时间、URL）。缺口：8 个 issue 各缺 1–2
-条已被删除的评论，API 无法补回；另有 46 个零评论、6 个空正文的 issue。
-文件无抓取时间戳字段，可重抓复现。
-
-使用：抽取的分片来源（`split_api.py`）、reactions 抓取的 `--src`、
-以及一切需要回看原文的核查。**原始快照，勿改**。
-
-**已于 2026-11-29 从本机删除**（本地文件，从未进 git；真正的核心
-资产是进 git 的 `knowledge_base.json` 与 `issues_index.json`）。需要时
-用 `fetch_api.py` 重抓（需 PAT，内容字段可复现）或从 Release 快照包
-`raw-data-2026-11-26` 恢复。
-
-## issues_timeline_api.json — 全量 timeline（本地，不进 git）
-
-1,627 个 issue 的 31,909 个 timeline 事件（含 1,814 个关闭事件）。
-REST 的关闭事件不带 PR 信息（全部 1,814 个的 commit 字段为空），
-因此核查修复 PR 时走 GraphQL `ClosedEvent.closer`（`fetch_closer.py`，
-按需查，不批量抓）。
-
-使用：`build_timeline_review.py` 的输入之一。**原始快照，勿改**。
-
-**已于 2026-11-29 从本机删除**（脚本中间产物，从未进 git；本窗口的
-核查已做完，结论已进知识库与 DESIGN.md 附录 C.3）。需要时用
-`fetch_timeline.py` 重抓（需 PAT）或从 Release 快照包
-`raw-data-2026-11-26` 恢复。
+评估结果由 `eval_formal.py` 写到
+`data/generated/eval_formal_result.json`（本地生成物，不进 git）。
 
 ## eval_vector_ext.json — 向量实验扩展集（不进验收门）
 
@@ -122,20 +82,25 @@ REST 的关闭事件不带 PR 信息（全部 1,814 个的 commit 字段为空�
 （记录级诊断）、`note`。通过规则与正式集一致：期望 issue 出现在 Top-5
 即通过；`expected_record_id` 只用于额外的记录级指标，不改变通过规则。
 
-用途：`eval_vector.py --cases data/eval_vector_ext.json --out
-data/eval_vector_ext_result.json`。BM25 基线为 33/50（paraphrase_qa
-16/18、exact_term 8/8、paraphrase_decision 7/10）；向量/混合应重点
-改善 paraphrase 类，同时保持 exact_term 不退化。abstain 的 14 条只表示
-“KB 里没有答案”，不表示现实中不支持该平台；主题已逐条核对不在
-1,627 个 index 标题与 2,046 条记录正文中。
+用途：
+`eval_vector.py --cases data/eval_vector_ext.json --out data/generated/eval_vector_ext_result.json`。
+BM25 基线为 33/50（paraphrase_qa 16/18、exact_term 8/8、
+paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同时
+保持 exact_term 不退化。abstain 的 14 条只表示“KB 里没有答案”，不表示
+现实中不支持该平台；主题已逐条核对不在 1,627 个 index 标题与 2,046 条
+记录正文中。
 
-## 以后会出现的文件（向量实验的生成物，不进 git）
+## generated/ — 本地生成物目录
+
+所有脚本生成的本地文件统一放在 `generated/`；该目录除 `README.md` 外
+全部被 `.gitignore` 排除，也不进 Docker 镜像。当前文件清单、格式、
+产生者与重建命令见 **`data/generated/README.md`**。
+
+当前包含（2026-11-30）：
 
 - `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,046×1024，
-  float32，约 8 MB）及对应的 `record_ids`；可随时重算，不提交。
-- `eval_vector_result.json`：`eval_vector.py` 在正式集上的三方对照结果
-  （`params` / `modes` / `focus` 三节）；不提交。
-- `eval_vector_ext_result.json`：`eval_vector.py` 在扩展集上的结果；
-  不提交。
-- `.gitignore` 已排除 `data/vectors_*.npz`、
-  `data/eval_vector_result.json` 与 `data/eval_vector_*_result.json`。
+  float32，约 8.5 MB）及对应的 `record_ids`。
+- `eval_formal_result.json`：`eval_formal.py` 的正式评估输出。
+- `eval_vector_result.json`：`eval_vector.py` 在正式集上的三方对照结果。
+- `eval_vector_ext_result.json`：`eval_vector.py` 在扩展集上的结果。
+- 结果解读与判定见 `docs/VECTOR_RESULT.md`。

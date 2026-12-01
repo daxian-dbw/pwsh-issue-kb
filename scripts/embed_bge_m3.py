@@ -11,7 +11,7 @@ Usage:
     python3 scripts/embed_bge_m3.py [--kb ...] [--out ...]
         [--model BAAI/bge-m3] [--batch-size 32] [--limit N]
 
-Output: data/vectors_bge_m3.npz with
+Output: data/generated/vectors_bge_m3.npz with
     vectors    float32 array (N, 1024), L2-normalized, one row per record
     record_ids str array (N,), in the same order as the KB file
     model      the model name, for provenance
@@ -51,8 +51,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--kb", default=os.path.join(ROOT, "data", "knowledge_base.json"),
                     help="knowledge base JSON (default: data/knowledge_base.json)")
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "vectors_bge_m3.npz"),
-                    help="output .npz file (default: data/vectors_bge_m3.npz)")
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "generated", "vectors_bge_m3.npz"),
+                    help="output .npz file (default: data/generated/vectors_bge_m3.npz)")
     ap.add_argument("--model", default=DEFAULT_MODEL,
                     help="sentence-transformers model (default: BAAI/bge-m3)")
     ap.add_argument("--batch-size", type=int, default=32,
@@ -103,6 +103,8 @@ def main():
     print(f"encoded {vectors.shape} in {time.time() - t0:.1f}s", flush=True)
 
     record_ids = np.array([r["record_id"] for r in records])
+    out_dir = os.path.dirname(os.path.abspath(args.out))
+    os.makedirs(out_dir, exist_ok=True)
     tmp = args.out + ".tmp.npz"
     np.savez(tmp, vectors=vectors, record_ids=record_ids, model=np.array(args.model))
     os.replace(tmp, args.out)  # atomic write, like merge_batches.py

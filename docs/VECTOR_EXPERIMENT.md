@@ -17,6 +17,10 @@
 实验分两步：先编码（`embed_bge_m3.py`），再评判（`eval_vector.py`）。
 两个脚本都在 `scripts/` 下，README 脚本表有简介。
 
+> **首轮结果（2026-11-30）**：正式集向量/混合 58/60，扩展集混合可回答题
+> 36/36；`#9284` 已找回；但硬拒答阈值不成立。完整数据与判定见
+> `docs/VECTOR_RESULT.md`。
+
 ## 前置条件（另一台机器）
 
 - Git、Python 3.12、pip；能访问 github.com 与 huggingface.co。
@@ -58,7 +62,7 @@ python3 scripts/embed_bge_m3.py --limit 5
 ```
 
 期望输出里有 `records: 5`、`device: cpu`（或 cuda）、`encoded (5, 1024)`，
-并写出 `data/vectors_bge_m3.npz`。第一次跑会先从 HuggingFace 下载
+并写出 `data/generated/vectors_bge_m3.npz`。第一次跑会先从 HuggingFace 下载
 BAAI/bge-m3，存到 `~/.cache/huggingface`，之后离线也能用。
 这一步是验证依赖、模型下载、内存都 OK；5 条很快，几十秒。
 
@@ -69,7 +73,7 @@ python3 scripts/embed_bge_m3.py
 ```
 
 期望：`records: 2046`、`encoded (2046, 1024)`、`wrote
-data/vectors_bge_m3.npz`（约 8 MB）。CPU 上几分钟完成（视核数而定）。
+data/generated/vectors_bge_m3.npz`（约 8 MB）。CPU 上几分钟完成（视核数而定）。
 每条记录一段文本（标题 + 摘要 + 详情），一个向量，不做切分——最长
 记录 443 token，远没到模型 8,192 的上限。写盘是原子化的（先写临时
 文件再替换），中途失败不会留半个文件。
@@ -99,15 +103,15 @@ python3 scripts/eval_vector.py
 
 # 扩展集（向量实验专用，结果单独存）
 python3 scripts/eval_vector.py --cases data/eval_vector_ext.json \
-    --out data/eval_vector_ext_result.json
+    --out data/generated/eval_vector_ext_result.json
 ```
 
 默认 `--mode all`，三种方式各跑一遍：BM25、纯向量（余弦相似度）、
 混合（BM25 前 50 + 向量前 50，用 RRF `1/(60+排名)` 合并，取前 5 计分）。
 查询默认带 BGE 的检索指令（`Represent this sentence for searching
 relevant passages: `）；想做消融对比可加 `--no-instruction` 再跑一次。
-结果分别写进 `data/eval_vector_result.json` 与
-`data/eval_vector_ext_result.json`（均为 `params` / `modes` / `focus`
+结果分别写进 `data/generated/eval_vector_result.json` 与
+`data/generated/eval_vector_ext_result.json`（均为 `params` / `modes` / `focus`
 三节），耗时约一两分钟（主要是加载模型）。
 
 扩展集 50 条的构成：
@@ -125,7 +129,7 @@ relevant passages: `）；想做消融对比可加 `--no-instruction` 再跑一�
 
 ## 第 6 步：读结果
 
-先看正式集 `data/eval_vector_result.json`：
+先看正式集 `data/generated/eval_vector_result.json`：
 
 1. **`modes.hybrid` 与 `modes.vector` 的通过数 vs 57**——有没有破坏
    原来通过的 case？混合模式的通过数如果低于 57，说明向量拖垮了
@@ -135,7 +139,7 @@ relevant passages: `）；想做消融对比可加 `--no-instruction` 再跑一�
    换行导致输出非法，换说法就查不到）。看它在向量/混合模式下的排
    名是否进了前 5。
 
-再看扩展集 `data/eval_vector_ext_result.json`：
+再看扩展集 `data/generated/eval_vector_ext_result.json`：
 
 3. **`modes.<mode>.summary.by_category`**——逐类对比 BM25 / 向量 /
    混合。重点看：
@@ -165,13 +169,13 @@ relevant passages: `）；想做消融对比可加 `--no-instruction` 再跑一�
 
 需要带回来三个文件：
 
-- `data/eval_vector_result.json`（正式集结论）
-- `data/eval_vector_ext_result.json`（扩展集结论）
-- `data/vectors_bge_m3.npz`（向量本身，之后复用或接入 serving 时用）
+- `data/generated/eval_vector_result.json`（正式集结论）
+- `data/generated/eval_vector_ext_result.json`（扩展集结论）
+- `data/generated/vectors_bge_m3.npz`（向量本身，之后复用或接入 serving 时用）
 
-三个都是生成物，**不要提交进 git**（`.npz` 约 8 MB，可随时用第 3 步
-重算；结果 JSON 同理）。`.gitignore` 已排除 `data/vectors_*.npz` 与
-`data/eval_vector_result.json`；扩展结果文件也已按同一模式排除。
+三个都是生成物，**不要提交进 git**（`.npz` 约 8.5 MB，可随时用第 3 步
+重算；结果 JSON 同理）。它们都在 `data/generated/`；`.gitignore` 排除
+该目录下除 `README.md` 外的所有文件，文件清单见 `data/generated/README.md`。
 
 ## 故障排查
 
@@ -182,6 +186,6 @@ relevant passages: `）；想做消融对比可加 `--no-instruction` 再跑一�
   卸载重装：`pip uninstall torch`，再按第 1 步顺序装。
 - **下载模型失败**：确认能访问 huggingface.co；公司网络可能需要代理。
   模型缓存在 `~/.cache/huggingface`，拷走这个目录就能离线复用。
-- **`FileNotFoundError: data/vectors_bge_m3.npz`**：第 3 步没跑或没跑完，
+- **`FileNotFoundError: data/generated/vectors_bge_m3.npz`**：第 3 步没跑或没跑完，
   先跑 `embed_bge_m3.py`。
 - **向量/混合模式 exit 2**：缺依赖或缺向量文件，按报错里的安装指引装。

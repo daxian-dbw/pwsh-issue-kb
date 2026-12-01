@@ -13,12 +13,13 @@ data/checkpoint_*.json
 # ---- generated artifacts: rebuild with scripts/build_mvp.py ----
 mvp/index.html
 
-# ---- vector experiment outputs: re-runnable via scripts/embed_bge_m3.py / scripts/eval_vector.py, kept out of git ----
-data/vectors_*.npz
-data/eval_vector_result.json
-data/eval_vector_*_result.json
+# ---- local generated artifacts: rebuildable, never committed ----
+# The directory README is the only tracked file; everything else is ignored.
+data/generated/*
+!data/generated/README.md
 
 # ---- scratch ----
+.venv/
 logs/
 tmp/
 __pycache__/

@@ -5,9 +5,10 @@ Uses the shared BM25 retrieval in scripts/bm25.py so results reflect what
 the user actually sees in the MVP page. Test cases come from
 data/eval_formal.json (60 cases: duplicate 25, QA 22, decision 11,
 abstain 2). The sample eval (scripts/eval_sample.py, 20 cases) is retired
-(archived in data/archive/sample_eval/); its PWD case was folded in here
-with the corrected expectation (26921) and its #21074 case was dropped
-(unanswerable version question).
+(retired; its PWD case was folded in here with the corrected expectation
+26921, and its #21074 case was dropped as an unanswerable version question).
+Results are written to data/generated/eval_formal_result.json, which is a
+local generated artifact and is not tracked by git.
 
 Pass --fail-under N to exit non-zero when fewer than N cases pass
 (CI / Dockerfile smoke-test gate; default runs without a gate).
@@ -71,11 +72,13 @@ print()
 for r in rows:
     print(f"[{'PASS' if r['pass'] else 'FAIL'}] ({r['kind']}) exp={r['expected']} q={r['query']!r} :: {r['detail']}")
 
+out_path = os.path.join(ROOT, 'data', 'generated', 'eval_formal_result.json')
+os.makedirs(os.path.dirname(out_path), exist_ok=True)
 json.dump({'rows': rows,
            'summary': {'n': n, 'passed': passed, 'recall_at_5': recall5, 'mrr': mrr,
                        'by_kind': {k: {'passed': sum(1 for r in rs if r['pass']), 'n': len(rs)}
                                    for k, rs in by_kind.items()}}},
-          open(os.path.join(ROOT, 'data', 'eval_formal_result.json'), 'w'), ensure_ascii=False, indent=1)
+          open(out_path, 'w'), ensure_ascii=False, indent=1)
 
 if ARGS.fail_under is not None and passed < ARGS.fail_under:
     sys.exit(1)

@@ -2,8 +2,8 @@
 
 - **项目**：PowerShell Issue 知识库（PowerShell Knowledge Base，简称 PS-KB）
 - **目标仓库**：`PowerShell/PowerShell`
-- **版本**：v0.1（设计稿，供评审与 MVP 实施用）
-- **日期**：2026-11-26
+- **版本**：v0.2（2026-11-30 按实际 JSON 与首轮向量实验复核）
+- **日期**：2026-11-26 初稿；2026-11-30 更新
 - **范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue
 - **已验证规模**：该时间窗内已关闭 issue 共 **1627 个（不含 PR）**；当前开放 issue 约 **1696 个**（第三方统计口径，截至 2026-11-26 前后）
 - **状态说明**：本文数字只采用上述已验证数字；凡未实测的量（如平均 token 数、抽取耗时、检索准确率）一律标注为「待实测」，不做编造。
@@ -43,11 +43,11 @@
 
 ### 1.5 成功标准（MVP 验收口径）
 
-成功标准分两档：**必须达到**与**争取达到**。具体数值在第 6 章评估跑完第一轮基线后才能定，当前先定方向与测量方法，数值标注「待实测」。
+成功标准分两档：**必须达到**与**争取达到**。第一轮基线已完成（2026-11-30：正式评估 57/60，Recall@5 0.98、MRR 0.88）；下列条目中尚未测量的项仍标注「待实测」。
 
-- **覆盖**：1627 个目标 issue 全部完成采集与抽取；无法抽取的 issue 要有明确原因记录（如正文为空、纯机器人关闭），而不是静默丢弃。
+- **覆盖**：1,627 个目标 issue 已全部采集；当前 2,046 条记录覆盖 1,315 个 issue，312 个零记录（原因见核查报告与 git 历史），不是静默丢弃。
 - **可引用**：100% 的 `knowledge_record` 都有可回链的出处（issue 号 + 评论定位）；抽检中引用指向错误 issue / 错误评论的比例应趋近于 0。
-- **Duplicate triage**：在 50–100 条测试集上，Precision@5 与 Recall@5 均优于“只用 GitHub 关键词搜索”的基线（基线数值待实测后填入）。
+- **Duplicate triage**：在 50–100 条测试集上，Precision@5 与 Recall@5 均优于“只用 GitHub 关键词搜索”的基线（当前正式集 duplicate 25/25 通过；Precision@5 与困难负例误报率尚未由脚本统计）。
 - **问答**：引用支撑率（Faithfulness，见 6.2）达到可接受水平；过时答案占比（返回了已被推翻的结论）应趋近于 0。
 - **可用性**：一次查询端到端延迟在可接受范围（具体阈值待实测后定，以 P50/P95 记录为准）。
 
@@ -79,7 +79,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │  索引层（Index / Retrieval Layer）                                │
 │  - 当前：BM25（内存索引，标题 + 正文分字段；scripts/bm25.py）      │
-│  - 实验：BGE-M3 向量（data/vectors_bge_m3.npz）+ RRF 融合          │
+│  - 实验：BGE-M3 向量（data/generated/vectors_bge_m3.npz）+ RRF 融合          │
 │  - 元数据过滤：type / status / confidence / labels / closed_at     │
 │  - Reranker：未上线，是否上以评估结果定（见 5.3）                  │
 │  - 没有向量库：2,046 条规模下用内存暴力余弦（见 3.8、D2）           │
@@ -100,7 +100,7 @@
 │  - issues_index.json：issue 索引（进 git，见 3.2）                 │
 │  - knowledge_base.json：抽取后的知识记录，金标准（进 git，见 3.3）  │
 │  - issues_raw_api.json / timeline / reactions：本地中间产物，可重抓 │
-│  - 向量：data/vectors_bge_m3.npz（实验 sidecar，不进 git，见 3.8）  │
+│  - 向量：data/generated/vectors_bge_m3.npz（实验 sidecar，不进 git，见 3.8）  │
 └──────────────────────────────┬──────────────────────────────────┘
                                │ 采集请求
                                ▼
@@ -142,9 +142,9 @@
 | 层 | MVP 推荐 | 备注 |
 |---|---|---|
 | 关系存储 | **JSON 文件**：`issues_index.json` + `knowledge_base.json` | 当前实现；2,046 条规模下不需要数据库（D1）；备份就是 git + 复制文件 |
-| 向量存储 | **无向量库**：`data/vectors_bge_m3.npz` + 内存暴力余弦 | 当前实现（D2）；FAISS / Chroma / Qdrant 只在规模暴涨或需要服务端并发时再考虑 |
+| 向量存储 | **无向量库**：`data/generated/vectors_bge_m3.npz` + 内存暴力余弦 | 当前实现（D2）；FAISS / Chroma / Qdrant 只在规模暴涨或需要服务端并发时再考虑 |
 | BM25 | `scripts/bm25.py` 现建内存索引；MVP 页内 JS 同逻辑 | Okapi BM25，k1=1.2、b=0.75，标题/正文分字段；见 5.2 |
-| Embedding 模型 | **BGE-M3 实验中** | 选型标准是扩展评估集上的 Recall@5 / MRR 与拒答信号，不是通用榜单分；见 6.2–6.3 |
+| Embedding 模型 | **BGE-M3（首轮已测）** | 选型标准是扩展评估集上的 Recall@5 / MRR 与拒答信号，不是通用榜单分；结果见 `docs/VECTOR_RESULT.md`、评估方法见 6.2–6.3 |
 | Reranker | 暂不上 | 是否上以评估结果定（5.3） |
 | LLM 抽取 | 待实测后选型 | 选型标准是抽取准确率与成本；prompt 见第 4 章 |
 | 服务 | 当前是静态 MVP 页；后端 FastAPI 待定 | MCP Server 与 FastAPI 共用同一检索核心（见 PROGRESS 待办 2） |
@@ -155,7 +155,7 @@
 
 ## 3. 数据模型
 
-> **实现口径（2026-11-29）**：本章以仓库里实际进 git 的 JSON 文件为准。
+> **实现口径（2026-11-30）**：本章以仓库里实际进 git 的 JSON 文件为准。
 > 原设计稿的 `issues` / `comments` / `knowledge_records` / `links` /
 > `embeddings` 五张关系表没有落地；当前实现是“JSON 文件 + 内存索引”，
 > 决策见 `docs/PROGRESS.md` 的 D1/D2。未落地的字段与表在 3.9 集中列出；
@@ -163,7 +163,7 @@
 
 ### 3.1 文件与规模
 
-当前知识库由两个进 git 的 JSON 文件、五个评估/规则文件，以及若干本地中间产物组成：
+当前知识库由两个核心 JSON 数据文件、两个评估集、一个规则文件，以及 `data/generated/` 目录（仅 README 进 git）组成：
 
 | 文件 | 进 git | 大小 | 作用 | 主要使用者 |
 |---|---|---|---|---|
@@ -172,10 +172,11 @@
 | `data/author_weights.json` | 是 | 9 KB | 冻结的作者权重规则；**没有脚本读取**，供抽取/核查查阅 | 人工、抽取模型 |
 | `data/eval_formal.json` | 是 | 9 KB | 60 条正式评估集（验收门） | `eval_formal.py`、`eval_vector.py` |
 | `data/eval_vector_ext.json` | 是 | 17 KB | 50 条向量实验扩展集（不是验收门） | `eval_vector.py --cases` |
-| `data/eval_formal_result.json` | 是 | 12 KB | 最近一次正式评估结果 | 人工查阅 |
-| `data/eval_formal_report.md` | 是 | 10 KB | 2026-11-27 的文字报告；其中成绩是历史快照 | 人工查阅 |
-| `data/vectors_bge_m3.npz` | 否 | 约 8 MB | 向量 sidecar（实验阶段） | `eval_vector.py` |
-| `data/eval_vector_result.json` | 否 | 待生成 | BM25 / 向量 / 混合三方对照结果 | 人工查阅 |
+| `data/generated/README.md` | 是 | 3 KB | 本地生成物清单、格式与重建命令 | 人工查阅 |
+| `data/generated/eval_formal_result.json` | 否 | 约 12 KB | 正式评估输出 | 人工查阅 |
+| `data/generated/vectors_bge_m3.npz` | 否 | 约 8.5 MB | 向量 sidecar（实验阶段） | `eval_vector.py` |
+| `data/generated/eval_vector_result.json` | 否 | 约 69 KB | 正式集 BM25 / 向量 / 混合对照结果 | 人工查阅 |
+| `data/generated/eval_vector_ext_result.json` | 否 | 约 71 KB | 扩展集对照结果 | 人工查阅 |
 | `data/issues_raw_api.json`、`data/issues_timeline_api.json`、`data/comment_reactions*.json`、`data/api_slices/` | 否 | — | 抓取与抽取的本地中间产物；2026-11-29 已删，可重抓 | `split_api.py`、抽取、核查 |
 
 **当前规模（从上面两个 JSON 直接计算）**：
@@ -359,7 +360,7 @@ data/issues_index.json
 | `model` | string | 模型名，如 `BAAI/bge-m3` |
 
 - 由 `scripts/embed_bge_m3.py` 生成；当前是**一条记录一个向量**，文本为 `issue_title + "\n" + summary + "\n" + detail`，不切 chunk（见 5.1）。
-- 不进 git（`.gitignore` 已排除 `data/vectors_*.npz`、`data/eval_vector_result.json` 与 `data/eval_vector_*_result.json`）；约 8 MB，可随时重算。
+- 不进 git（`.gitignore` 排除 `data/generated/*`，只保留 `data/generated/README.md`）；约 8.5 MB，可随时重算。
 - `eval_vector.py` 加载时会按 `record_id` 把向量行对齐到 KB 顺序；KB 里有记录缺失就报错退出，避免用旧向量错配记录。
 - 当前没有向量库（FAISS / Chroma / Qdrant），检索是内存里的暴力余弦；这是 2,046 条规模下的有意选择（D2）。
 
@@ -594,11 +595,16 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 1. **冻结正式集**（`data/eval_formal.json`），不再改题；扩展集可以迭代，但每次迭代要保留旧结果以便对比。
 2. **跑 BM25 基线**：`scripts/eval_formal.py` 必须保持 57/60；`scripts/eval_vector.py --mode bm25` 在正式集上必须复现同一分数，在扩展集上得到 33/50（当前基线，作为向量对比的参照）。
 3. **跑向量 / 混合**：先编码（`embed_bge_m3.py`），再跑两套集：
-   - 正式集：`--cases data/eval_formal.json --out data/eval_vector_result.json`；
-   - 扩展集：`--cases data/eval_vector_ext.json --out data/eval_vector_ext_result.json`。
+   - 正式集：`--cases data/eval_formal.json --out data/generated/eval_vector_result.json`；
+   - 扩展集：`--cases data/eval_vector_ext.json --out data/generated/eval_vector_ext_result.json`。
 4. **判定**：三条同时满足才接入向量——正式集不跌破 57、扩展集 paraphrase 类有可解释提升且 exact_term 不退化、拒答余弦存在稳定阈值。任何一条不满足就保持 BM25。
 5. **错误分析**：把失败分类为“检索没召回 / 召回但排序错 / 抽取结论就错 / 引用指错 / 拒答阈值不可分”，按类别定下一轮优化；不要用调测试集的方式掩盖问题。
 6. **回归**：每次改模型、改文本拼装、改 chunk、改 RRF 参数后，都重跑正式集 + 扩展集；正式集下降即回滚。
+
+首轮结果（2026-11-30）见 `docs/VECTOR_RESULT.md`：正式集向量/混合 58/60，
+扩展集混合可回答题 36/36，`#9284` 已找回，精确术语 8/8 未退化；但扩展集
+拒答 separation −0.132，硬拒答不成立。因此生产仍保持 BM25，混合检索作为
+下一轮候选，不接入“Top-1 余弦低就拒答”。
 
 ### 6.4 人工抽检流程（与 4.6 衔接）
 
@@ -708,6 +714,10 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 
 ## 附录 B：待实测清单（实施时逐项填数）
 
+> 2026-11-30 已填：正式集 BM25 **57/60**（Recall@5 0.98、MRR 0.88）；
+> BGE-M3 首轮正式集向量/混合 **58/60**，扩展集混合可回答题 **36/36**，
+> 但硬拒答阈值不成立。其余项仍待实测；详见 `docs/VECTOR_RESULT.md`。
+
 - [ ] 100 个样本的平均输入/输出 token、耗时、失败率（4.4、7.3）
 - [ ] Embedding 模型选型（BGE-M3 vs 其他）在正式集 + 扩展集上的 Recall@5 / MRR（2.3、5.2、6.2）
 - [ ] RRF 参数 `k` 与 Top-N 的取值，以及是否上 reranker（5.3）
@@ -716,7 +726,7 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 - [ ] 查询延迟 P50/P95（1.5）
 - [ ] 全量 LLM 抽取成本外推（7.3）
 - [ ] 是否需要向量库（当前 2,046 条用暴力余弦；规模暴涨再评估）（2.3）
-- [ ] 基线（BM25 only / GitHub 关键词搜索）的 Precision@k / Recall@k（6.2、6.3）
+- [ ] 基线（BM25 only / GitHub 关键词搜索）的 Precision@k / Recall@k（6.2、6.3）；当前 BM25 正式集 57/60、Recall@5 0.98、MRR 0.88
 - [ ] 扩展评估集是否足够（当前 50 条；abstain 仅 14 条，阈值结论需更多样本复核）（6.1）
 - [ ] 14 字段 schema 是否需要扩展 `is_superseded` / 版本字段（3.9）
 
@@ -726,7 +736,7 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 
 ### C.1 谁的留言权重高
 
-- **Maintainer 留言高权重**。判定：评论的 `author_association` 为 MEMBER / COLLABORATOR / OWNER，或作者在 maintainer 名单中。名单来源：`docs/community/governance.md` 的 PowerShell Committee（BrucePay、lzybkr、SteveL-MSFT、HemantMahawar、joeyaiello）、2019 年文档记载的 Repository Maintainers（daxian-dbw、TravisEz13、adityapatwardhan、iSazonov、anmenaga）。实证：已抓的 1,250 个 issue 中，25 个账号的留言带 MEMBER/COLLABORATOR association，共 2,045 / 9,061 条评论（22.6%），其中 iSazonov 582、SteveL-MSFT 317、kilasuit 195、daxian-dbw 148、TravisEz13 40。置信度规则不变：`design_decision` / `root_cause` / `answer` 只有 maintainer 确认才给 `high`。
+- **Maintainer 留言高权重**。判定：评论的 `author_association` 为 MEMBER / COLLABORATOR / OWNER，或作者在 maintainer 名单中。名单来源：PowerShell/PowerShell 仓库的 `docs/community/governance.md` 中的 PowerShell Committee（BrucePay、lzybkr、SteveL-MSFT、HemantMahawar、joeyaiello）、2019 年文档记载的 Repository Maintainers（daxian-dbw、TravisEz13、adityapatwardhan、iSazonov、anmenaga）。实证：已抓的 1,250 个 issue 中，25 个账号的留言带 MEMBER/COLLABORATOR association，共 2,045 / 9,061 条评论（22.6%），其中 iSazonov 582、SteveL-MSFT 317、kilasuit 195、daxian-dbw 148、TravisEz13 40。置信度规则不变：`design_decision` / `root_cause` / `answer` 只有 maintainer 确认才给 `high`。
 - **Working group 总结性留言高权重，不论作者身份**。判定：留言表述 WG 结论（如 "working group"、"WG decided/agreed/reviewed"、"the Engine WG …"），或 issue 带有 WG-Reviewed / WG-Engine / WG-Cmdlets 标签且留言者为 WG 参与者。实证：1,250 个 issue 中 345 条评论提到 working group / WG-，最频繁的 WG 声音是 SeeminglyScience（55）、theJasonHelmick（37）、SteveL-MSFT（30）、kilasuit（22）、iSazonov（21）。注意 SeeminglyScience 在本仓库的留言 association 不是 MEMBER/COLLABORATOR，但他是头号 WG 声音，按行为加权、不按头衔。
 - **有威望的社区用户高权重（作为 corroboration）**。用户指定两人，已核实 GitHub 用户名：Michael Clement → **mklement0**（1,250 个 issue 中 1,040 条评论，是最活跃的真人留言者）、Jordan → **jborean93**（Jordan Borean，199 条评论，且本身就是 COLLABORATOR）。2026-11-27 之前他们的留言是强佐证，但单独不能把记录推到 `high`，仍需 maintainer 确认；见下条新规则，该限制已被覆盖（两人均为 CONTRIBUTOR 身份）。
 - **所有非 bot 的 contributor 均为高权重，等同 maintainer 确认**。用户 2026-11-27 决定：PowerShell 仓库里所有 contributor（GitHub `author_association` 为 CONTRIBUTOR，即向仓库贡献过代码/文档的人）的回复都是高权重，其确认可把记录推到 `high`。不包括：bot（`microsoft-github-policy-service[bot]` 虽然也是 CONTRIBUTOR 身份，但仍为零权重、永不作为来源）；也不包括 association 为 NONE 的留言者（如 rhubarb-geek-nz、237dmitry、jhoneill，仍为普通权重，除非用户另行确认）。升级的前提是该 contributor 的留言确实确认了记录的结论，只是参与讨论、提问或持反对意见的不升级。2026-11-27 起对 batch_01–10 做逐条复核，并要求后续抽取 wave 直接执行此规则。
