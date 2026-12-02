@@ -29,6 +29,11 @@ python3 scripts/eval_formal.py   # expect 57/60
 The current pipeline (fetch / split / merge / BM25 eval) is stdlib-only; the
 dependencies in `requirements.txt` are for the vector + API stage.
 
+For vector / reranker work, install **CPU torch first** (as above) so
+sentence-transformers does not pull the CUDA build; if `/tmp` is small, set
+`TMPDIR` to another build directory. Encoding needs about 4 GB free RAM and
+5 GB disk. The full rerun recipe is in `docs/PIPELINE.md` → “向量 / rerank 运行”.
+
 ## Running the pipeline
 
 The reuse recipe is in `README.md` ("复用手册" section) and `docs/PIPELINE.md`.

@@ -7,11 +7,12 @@
 - **定位**：首要用途是查已有答案（新问题 → 已有答案 / 绕法 / 定论），
   其次是问答与研究；不是 duplicate triage（仓库已有 similar-issues-ai
   bot 做纯粹的重复上报）。
-- **当前状态（2026-11-30）**：知识库 2,046 条记录，覆盖 1,315 个 issue，
+- **当前状态（2026-12-01）**：知识库 2,043 条记录，覆盖 1,315 个 issue，
   312 个 issue 零记录；正式评估 57/60（Recall@5 0.98、MRR 0.88）；
   向量首轮已跑（BGE-M3）：正式集向量/混合 58/60，扩展集混合可回答
-  36/36，但拒答阈值不成立。远程 main = 0998d36；工作区有未提交改动
-  （2026-11-30：实验报告、requirements 修正、eval_vector 诊断、生成物迁移到 data/generated/）；
+  36/36，但拒答阈值不成立；reranker 全局版不接入；issue-locked 保持 36/36、记录级 36/36、记录级 MRR 0.831。
+  远程 main = 0998d36；工作区有未提交改动
+  （2026-12-01：reranker 首版、实验报告、requirements 修正、eval_vector 诊断、生成物迁移到 data/generated/）；
   源码工作树约 4.7 MB（不含本地 `.venv` 与 `data/generated/` 生成物）。
   MVP（hosted Space）已上线，与最新数据一致（2026-11-29 刷新）。
 
@@ -19,11 +20,11 @@
 
 - 语料：1,627 个已关闭 issue（2023-11-27 至 2026-11-26），正文与
   11,588 条评论；timeline 全量 31,909 个事件。
-- 抽取与核查：2,046 条记录；作者权重规则（maintainer、WG 总结、全部
+- 抽取与核查：2,043 条记录；作者权重规则（maintainer、WG 总结、全部
   非 bot contributor 为高权重，bot 为零权重）已冻结；验证按需触发
   （不批量抓）；置信度复核与 reactions 复核已做；正式评估 57/60。
-- 向量实验脚本与操作指南已写好并提交（`scripts/embed_bge_m3.py`、
-  `scripts/eval_vector.py`、`docs/VECTOR_EXPERIMENT.md`）。2026-11-29
+- 向量实验脚本已提交（`scripts/embed_bge_m3.py`、`scripts/eval_vector.py`）；
+  运行说明见 `docs/PIPELINE.md`「向量 / rerank 运行」。2026-11-29
   补充扩展评估集（`data/eval_vector_ext.json`，50 条）与 `eval_vector.py`
   的分类 / 记录级 / 拒答阈值分析；正式集仍保持 57/60，扩展集 BM25
   基线 33/50。
@@ -32,6 +33,10 @@
   混合 36/36；精确术语 8/8 未退化；`#9284` 被向量/混合找回。拒答阈值
   在扩展集上不可用（separation −0.132，最佳阈值只保留 52.8% 可回答题）。
   详见 `docs/VECTOR_RESULT.md`。
+- reranker 实验已完成（2026-12-01）：全局 rerank 正式集 58/60、MRR 0.980，
+  但扩展集可回答题 36→34，不接入；issue-locked rerank 正式集 58/60，扩展集
+  可回答题保持 36/36，记录级 36/36，记录级 MRR 0.690→0.831，延迟约 1.0 秒；
+  `#23197` 的过期 workaround 已清理，root_cause 保留。详见 `docs/RERANK_RESULT.md`。
 - `docs/DESIGN.md` 第 3 章已按实际 JSON（`issues_index.json` 12 字段、
   `knowledge_base.json` 14 字段）重写；原五表关系模型与未落地字段集中在
   §3.9 标注。
@@ -43,11 +48,12 @@
 
 ## 待办（按重要性）
 
-1. **向量实验后续：拒答与重排**。首轮已完成（BGE-M3，详见
-   `docs/VECTOR_RESULT.md`）。检索质量值得继续，但硬拒答不成立，
-   暂不整体替换 BM25。下一步：reranker / LLM 语义校验解决拒答；
-   按 issue 或 `type` 选记录，缩小混合的记录级差距；补更多 abstain
-   与困难负例；可选 `--no-instruction` 消融和 MPS 速度对比。
+1. **检索后续：拒答与 reranker 改进**。向量首轮已完成（BGE-M3，详见
+   `docs/VECTOR_RESULT.md`）：检索质量值得继续，但硬拒答不成立，暂不整体
+   替换 BM25。全局 reranker 已放弃；issue-locked reranker 保持 36/36、
+   记录级 36/36，记录级 MRR 0.831。下一步：审计并合并评估集；
+   把 issue-locked 与 type/confidence 过滤组合；LLM 语义校验解决拒答；
+   补更多 abstain 与困难负例；可选 `--no-instruction` 消融和 MPS 速度对比。
 2. **托管选型与后端建设（REST API）**。厂商未定（VPS / Fly.io /
    Railway / Azure Container Apps）；`docs/BACKEND_DESIGN.md` 仍有
    开放问题（向量是否随后端批量发布、每周任务跑在哪里、反馈入口）；
@@ -69,7 +75,7 @@
 
 （2026-11-28 定，2026-11-29 用最新数字复核，结论不变。）
 
-- **当前规模**：2,046 条记录，`knowledge_base.json` 3.4 MB；向量
+- **当前规模**：2,043 条记录，`knowledge_base.json` 3.4 MB；向量
   矩阵按 BGE-M3 的 1024 维算约 8 MB。
 - **规模天花板**：PowerShell 仓库历史上总共只有 12,388 个已关闭
   issue（2026-11-29 查 GitHub Search API），已覆盖 1,627 个；即使
@@ -93,7 +99,7 @@
 ### D3 混合检索
 
 BM25 与向量并行各取 Top-50，RRF 合并（`score = Σ 1/(60 + rank)`）。
-首轮实验在 RRF 后直接取 Top-5，**没有 reranker**；BM25 是兜底
+向量实验在 RRF 后直接取 Top-5；reranker 第一版另见 D7。BM25 是兜底
 （精确术语、cmdlet 名、报错文本是它的强项）。详见 `docs/DESIGN.md` §5。
 
 ### D4 模型选型以实验定，不以榜单分定
@@ -113,8 +119,21 @@ Embedding 模型最终以正式评估上的实验成绩定；准确度优先，�
 ### D6 向量检索首轮：不替换 BM25，不接硬拒答（2026-11-30）
 
 - 检索质量：混合检索在正式集 58/60、扩展集可回答题 36/36，精确术语
-  8/8 未退化，`#9284` 已找回；向量在记录级 MRR 更高（0.843 vs 0.662）。
+  8/8 未退化，`#9284` 已找回；向量在记录级 MRR 更高（0.843 vs 0.690）。
 - 拒答：扩展集 separation −0.132，最佳阈值 balanced accuracy 0.728，
   只保留 52.8% 可回答题；没有可用的全局硬阈值。
 - 结论：暂不替换生产 BM25，不实现“Top-1 余弦低就拒答”；混合检索作为
   下一轮候选，优先补 reranker / LLM 语义校验与记录级选择。
+
+### D7 reranker：全局不接入，issue-locked 继续（2026-12-01）
+
+- 全局 rerank：RRF Top-20 → CE Top-5。正式集 58/60、MRR 0.917→0.980；
+  但扩展集可回答题 36/36→34/36，不接入。
+- issue-locked：RRF 取前 5 个 issue，CE 只在同 issue 内选记录。扩展集
+  可回答题保持 36/36，记录级 36/36，记录级 MRR 0.690→0.831；正式集 58/60；
+  CPU 延迟约 1.0 秒。`#23197` 的过期 7.4 workaround 已清理，root_cause 保留。
+- 评估集修正：V-PD-06 的 expected_record_id 由 PS-21784-1 改为 PS-21784-2；
+  后者直接解释 $?/退出码机制。
+- 结论：全局 rerank 不接入；issue-locked 作为 Q&A 记录选择器继续迭代，暂不生产。
+  下一步：审计并合并评估集、type/confidence 过滤、LLM 拒答校验、轻量模型与
+  更多样本。详见 `docs/RERANK_RESULT.md`。

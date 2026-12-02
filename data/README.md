@@ -12,11 +12,11 @@
 | `author_weights.json` | 是 | 9 KB | 人工维护（冻结规则） | 抽取与核查时人工/模型查阅，**没有脚本读取它** |
 | `eval_formal.json` | 是 | 9 KB | 人工维护（验收集 v2） | `eval_formal.py`、`eval_vector.py` |
 | `eval_vector_ext.json` | 是 | 17 KB | 人工维护（向量实验扩展集，2026-11-29） | `eval_vector.py --cases` |
-| `generated/` | 否（README 除外） | ~8.3 MB | 向量/评估脚本 | `eval_vector.py`、人工查阅；清单见 `generated/README.md` |
+| `generated/` | 否（README 除外） | ~12 MB | 向量/评估脚本 | `eval_vector.py`、人工查阅；清单见 `generated/README.md` |
 
 ## knowledge_base.json — 知识库本体（金标准）
 
-2,046 条记录，覆盖 1,315 个 issue；每条 14 个字段（`record_id`、
+2,043 条记录，覆盖 1,315 个 issue；每条 14 个字段（`record_id`、
 `issue_number`、`issue_title`、`issue_url`、`type`、`summary`、`detail`、
 `status`、`confidence`、`confidence_reason`、`sources`、`labels`、
 `closed_at`、`timeline_fully_covered`），按 `record_id` 字典序排列。
@@ -87,7 +87,7 @@ sdwheeler）、以及“所有非 bot contributor 均为高权重，等同 maint
 BM25 基线为 33/50（paraphrase_qa 16/18、exact_term 8/8、
 paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同时
 保持 exact_term 不退化。abstain 的 14 条只表示“KB 里没有答案”，不表示
-现实中不支持该平台；主题已逐条核对不在 1,627 个 index 标题与 2,046 条
+现实中不支持该平台；主题已逐条核对不在 1,627 个 index 标题与 2,043 条
 记录正文中。
 
 ## generated/ — 本地生成物目录
@@ -96,11 +96,13 @@ paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同�
 全部被 `.gitignore` 排除，也不进 Docker 镜像。当前文件清单、格式、
 产生者与重建命令见 **`data/generated/README.md`**。
 
-当前包含（2026-11-30）：
+当前包含（2026-12-01）：
 
-- `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,046×1024，
+- `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,043×1024，
   float32，约 8.5 MB）及对应的 `record_ids`。
 - `eval_formal_result.json`：`eval_formal.py` 的正式评估输出。
 - `eval_vector_result.json`：`eval_vector.py` 在正式集上的三方对照结果。
 - `eval_vector_ext_result.json`：`eval_vector.py` 在扩展集上的结果。
-- 结果解读与判定见 `docs/VECTOR_RESULT.md`。
+- `eval_rerank_result.json`：`eval_rerank.py` 在正式集上的 rerank 对照。
+- `eval_rerank_ext_result.json`：`eval_rerank.py` 在扩展集上的结果。
+- 结果解读与判定见 `docs/VECTOR_RESULT.md` 与 `docs/RERANK_RESULT.md`。

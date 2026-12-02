@@ -7,13 +7,15 @@ workaround、design decision 解释）抽取出来，建成结构化、可检索
 
 - **目标仓库**：`PowerShell/PowerShell`
 - **当前范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue，共 **1627 个**（不含 PR）
-- **状态（2026-11-30）**：2,046 条记录，覆盖 1,315 个 issue；正式评估 57/60（v2，
+- **状态（2026-12-01）**：2,043 条记录，覆盖 1,315 个 issue；正式评估 57/60（v2，
   Recall@5 0.98、MRR 0.88）；向量首轮已完成：正式集向量/混合 58/60，扩展集
-  混合可回答题 36/36，但硬拒答阈值不成立；MVP 网页版已上线；样本评估已退役。
+  混合 issue 级可回答题 36/36，但硬拒答阈值不成立；全局 reranker 不接入，
+  issue-locked reranker 保持 36/36、记录级 36/36、记录级 MRR 0.831，待迭代，见
+  `docs/RERANK_RESULT.md`；MVP 网页版已上线；样本评估已退役。
   流程见 `docs/PIPELINE.md`。
 - **设计文档**：`docs/DESIGN.md`（架构、数据模型、抽取流程、检索设计、评估方法）
-- **向量实验**：`docs/VECTOR_EXPERIMENT.md`（操作步骤）与
-  `docs/VECTOR_RESULT.md`（2026-11-30 首轮结果与结论）
+- **检索实验**：`docs/VECTOR_RESULT.md`（向量）与 `docs/RERANK_RESULT.md`
+  （reranker：global / issue-locked；运行说明见 `docs/PIPELINE.md`「向量 / rerank 运行」）
 - **进度与待办**：`docs/PROGRESS.md`（项目级待办与已定的关键设计决策）
 
 ## Quickstart
@@ -47,21 +49,22 @@ powershell-kb/
 ├── docs/
 │   ├── DESIGN.md              # 详细设计文档（架构、数据模型、抽取、检索、评估、附录 C 权重规则）
 │   ├── PIPELINE.md            # 构建流水线：初建/重建/扩展通用流程
-│   ├── VECTOR_EXPERIMENT.md   # 向量检索实验：依赖安装、编码、两套评估与判读
 │   ├── VECTOR_RESULT.md       # 向量检索首轮结果、错误分析与判定（2026-11-30）
+│   ├── RERANK_RESULT.md       # reranker global / issue-locked 结果与判定（2026-12-01）
+│   ├── CLEANUP_LOG.md         # 知识库清理记录（移除/降级、原因、命令）
 │   ├── PROGRESS.md            # 项目级待办与已定的关键设计决策
 │   └── BACKEND_DESIGN.md      # 后端与更新循环设计草稿（待定稿）
-├── scripts/                   # 19 个可复用的程序（详见下表）
+├── scripts/                   # 22 个可复用的程序（详见下表）
 │   ├── fetch_index_search.py  # Search API 建索引（需只读 PAT，唯一建索引路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
 │   ├── fetch_timeline.py      # REST API 抓取：每个 issue 的 timeline events（必抓项，需只读 PAT）
 │   ├── split_api.py           # 把 API 全量切成抽取分片
 │   ├── build_mvp.py           # 由 knowledge_base.json 生成 MVP 检索页
 │   └── ……（其余见下表）
-├── data/                      # 数据（约 12 MB；进 git 的 7 个文件约 4.1 MB；generated/ 约 8.3 MB 本地）
+├── data/                      # 数据（约 16 MB；进 git 的 7 个文件约 4.1 MB；generated/ 约 12 MB 本地）
 │   ├── README.md              # 本目录说明：各数据文件的作用与使用
 │   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
-│   ├── knowledge_base.json    # 合并后的知识库：2,046 条记录，覆盖 1,315 个 issue
+│   ├── knowledge_base.json    # 合并后的知识库：2,043 条记录，覆盖 1,315 个 issue
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
 │   ├── eval_formal.json       # 正式评估集 v2（60 条；验收门 57/60）
 │   ├── eval_vector_ext.json   # 向量实验扩展集（50 条；不是验收门，BM25 基线 33/50）
@@ -72,7 +75,7 @@ powershell-kb/
 ```
 
 大小说明：源码工作树约 4.7 MB（不含 `.venv` 与 `data/generated/`），
-其中进 git 的 `data/` 约 4.1 MB；本地生成物在 `data/generated/` 约 8.3 MB，
+其中进 git 的 `data/` 约 4.1 MB；本地生成物在 `data/generated/` 约 12 MB，
 可重建、不进 git；含 `.git` 的目录约 8 MB。进 git 的仓库内容约 4.5 MB
 （代码 + 文档 + 入库数据 4.1 MB）。如需交接给别人：
 抓取类中间产物不用带——脚本可重抓（复现方法见下文复用手册），原始数据快照
@@ -101,6 +104,9 @@ powershell-kb/
 | `scripts/eval_formal.py` | 跑 60 条正式评估（v2），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/generated/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
 | `scripts/eval_vector.py` | 评估集在 BM25 / 向量 / 混合 RRF 三种检索下的对照；`--cases` 可切正式集（60 条，57/60）或扩展集（50 条，BM25 33/50），含分类指标、记录级指标、#9284 与拒答阈值分析；不是 CI 门 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--cases data/eval_vector_ext.json] [--mode all\|bm25\|vector\|hybrid]` |
+| `scripts/rerank.py` | CrossEncoder 封装：加载 BGE reranker、批量打分、按 CE 分数重排；库文件，无 CLI | torch + sentence-transformers | `from rerank import Reranker` |
+| `scripts/prune_records.py` | 按显式 record_id 列表从 KB 删除记录；备份、14 字段校验、原子写入；用于过期知识清理 | 标准库 | `python3 scripts/prune_records.py --remove ... --reason ...` |
+| `scripts/eval_rerank.py` | rerank 对照：hybrid / 全局 rerank / issue-locked / issue-locked+CE；含候选召回、issue/记录级指标、拒答分数与延迟；不是 CI 门 | torch + sentence-transformers | `python3 scripts/eval_rerank.py [--cases data/eval_vector_ext.json]` |
 
 ## Token 的处理（重要）
 
@@ -179,13 +185,15 @@ python3 scripts/eval_formal.py
   timeline_fully_covered`。记录的 `summary/detail` 为英文（保留原文术语与代码）。
 - 抽取规则见 `docs/DESIGN.md` 第 3、4 章；评估方法见第 6 章。
 
-## 已知局限（截至 2026-11-30）
+## 已知局限（截至 2026-12-01）
 
 - 评估只测检索是否命中 issue/记录，不测答案内容的忠实度；Faithfulness / 引用准确率
   仍需人工抽检。
 - 正式评估集（60 条）与向量扩展集（50 条）均由实现者编写，不是盲测；结论只代表这两个集合。
 - 向量首轮结论：检索质量值得继续（正式集向量/混合 58/60，扩展集混合可回答题 36/36），
-  但硬拒答阈值不成立；生产仍用 BM25，详见 `docs/VECTOR_RESULT.md`。
+  但硬拒答阈值不成立。全局 reranker 会损失 2 条可回答题，不接入；issue-locked
+  reranker 保持 36/36、记录级 36/36、记录级 MRR 0.831；生产仍用 BM25。
+  详见 `docs/VECTOR_RESULT.md` 与 `docs/RERANK_RESULT.md`。
 - 知识库覆盖 1,315/1,627 个 issue，312 个 issue 零记录；8 个 issue 各缺 1–2 条已被删除的
   评论，46 个 issue 零评论；这些缺口不影响检索代码，但影响“全量”表述。
 - MVP 是静态页，无反馈入口、无搜索统计；FastAPI 后端 / MCP Server 尚未实现。

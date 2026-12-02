@@ -294,8 +294,8 @@
    "category": "paraphrase_decision",
    "query": "Why does a script piped into the shell report success even when it has syntax errors?",
    "expected": 21784,
-   "expected_record_id": "PS-21784-1",
-   "note": "Paraphrases the by-design stdin REPL behavior."
+   "expected_record_id": "PS-21784-2",
+   "note": "Asks why a syntax error can still exit 0; the record explains the $? / exit-code mechanism behind the by-design stdin REPL behavior."
   },
   {
    "id": "V-PD-07",

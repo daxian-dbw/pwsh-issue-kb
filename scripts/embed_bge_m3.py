@@ -27,7 +27,7 @@ Install notes:
       TMPDIR=~/workspace/tmp pip install ...
     - Running needs ~2.5-3 GB free RAM (FP16 weights 1.1 GB + overhead);
       if the run OOMs, use a machine with more memory -- the repo is
-      portable (see docs/VECTOR_EXPERIMENT.md).
+      portable (see docs/PIPELINE.md, "向量 / rerank 运行").
     - First run downloads BAAI/bge-m3 (~1.1 GB FP16) into the HuggingFace
       cache (~/.cache/huggingface); later runs reuse it offline.
 """

@@ -8,23 +8,27 @@
 
 | 文件 | 大小 | 产生者 | 内容 | 重建 |
 |---|---:|---|---|---|
-| `vectors_bge_m3.npz` | ~8.5 MB | `scripts/embed_bge_m3.py` | 2,046 条记录 × 1024 维 BGE-M3 向量（float32，L2 归一化）+ `record_ids` + `model` | `python3 scripts/embed_bge_m3.py` |
+| `vectors_bge_m3.npz` | ~8.5 MB | `scripts/embed_bge_m3.py` | 2,043 条记录 × 1024 维 BGE-M3 向量（float32，L2 归一化）+ `record_ids` + `model` | `python3 scripts/embed_bge_m3.py` |
+| `knowledge_base_pre_prune.json` | ~3.2 MB | `scripts/prune_records.py` | 删除记录前的 KB 备份（当前为 2,046 条，用于回滚/审计） | 无（清理时自动生成） |
 | `eval_formal_result.json` | ~12 KB | `scripts/eval_formal.py` | 正式验收门的 BM25 评估输出（`rows` / `summary`） | `python3 scripts/eval_formal.py` |
 | `eval_vector_result.json` | ~69 KB | `scripts/eval_vector.py` | 正式集 60 条的 BM25 / 向量 / 混合三方结果（`params` / `modes` / `focus`） | `python3 scripts/eval_vector.py` |
 | `eval_vector_ext_result.json` | ~71 KB | `scripts/eval_vector.py --cases data/eval_vector_ext.json` | 扩展集 50 条的三方结果与逐题诊断 | 见下方命令 |
+| `eval_rerank_result.json` | ~48 KB | `scripts/eval_rerank.py` | 正式集 hybrid / global / issue-locked / issue-locked+CE 对照 | `python3 scripts/eval_rerank.py` |
+| `eval_rerank_ext_result.json` | ~51 KB | `scripts/eval_rerank.py --cases data/eval_vector_ext.json` | 扩展集 rerank 对照、候选召回与记录选择诊断 | 见下方命令 |
 
-当前结果（2026-11-30）：
+当前结果（2026-12-01）：
 
 | 评估集 | BM25 | 向量 | 混合 |
 |---|---:|---:|---:|
 | 正式集 60 条 | 57/60 | 58/60 | 58/60 |
-| 扩展集 50 条（可回答题 36） | 31/36 | 34/36 | 36/36 |
+| 扩展集 50 条（issue 级可回答题 36） | 31/36 | 34/36 | 36/36 |
 
-完整分析、拒答阈值与结论见 `docs/VECTOR_RESULT.md`。
+reranker 结果：全局 rerank 扩展集可回答题 34/36，不接入；issue-locked rerank
+保持 36/36、记录级 36/36、记录级 MRR 0.831，作为下一轮候选。详见 `docs/RERANK_RESULT.md`。
 
 ## 重建命令
 
-以下命令在已安装依赖的 venv 中执行（见 `docs/VECTOR_EXPERIMENT.md`）。
+以下命令在已安装依赖的 venv 中执行（见 `docs/PIPELINE.md`「向量 / rerank 运行」）。
 
 ```bash
 # 1) 生成向量（需 torch + sentence-transformers）
@@ -40,6 +44,12 @@ python3 scripts/eval_vector.py
 python3 scripts/eval_vector.py \
     --cases data/eval_vector_ext.json \
     --out data/generated/eval_vector_ext_result.json
+
+# 5) reranker（global / issue-locked，正式集 / 扩展集）
+python3 scripts/eval_rerank.py
+python3 scripts/eval_rerank.py \
+    --cases data/eval_vector_ext.json \
+    --out data/generated/eval_rerank_ext_result.json
 ```
 
 ## 目录约定
