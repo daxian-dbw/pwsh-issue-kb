@@ -47,9 +47,12 @@ In short: `scripts/fetch_api.py` (date-segmented fetch) → `scripts/split_api.p
   stdin / environment variables only, never written to any file, log, or report.
   Fetch scripts read the PAT from stdin at startup.
 - **Do not hand-edit `data/knowledge_base.json`.** Record changes go through a
-  script under `scripts/` (e.g. `apply_timeline_changes.py`)
-  that applies the change from evidence, keeps a backup (`data/*_pre_*.json`),
-  and is re-runnable. A change without a script is not reviewable.
+  script under `scripts/` that applies the change from evidence, keeps a backup
+  (`data/generated/*_pre_*.json`), and is re-runnable. A change without a script
+  is not reviewable. Use `scripts/prune_records.py` to delete whole records and
+  `scripts/apply_record_changes.py` to rewrite fields or append a source; see
+  `docs/PIPELINE.md` → “清理与改写知识记录” for the manifest workflow and
+  `apply_record_changes.py --dry-run` example.
 - **Author weights are frozen spec.** Maintainer / working-group / contributor
   weighting lives in `data/author_weights.json` and `docs/DESIGN.md` Appendix C.
   Changing it needs a user decision, not a PR.

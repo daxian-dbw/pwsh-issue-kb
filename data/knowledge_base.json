@@ -14032,38 +14032,6 @@
   "timeline_fully_covered": true
  },
  {
-  "record_id": "PS-20685-2",
-  "issue_number": 20685,
-  "issue_title": "PowerShell 7 distributed via dotnet tool broken by upgrade to .NET 8",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/20685",
-  "type": "workaround",
-  "summary": "Use the WinGet-distributed PowerShell, or install the 7.4.0 global tool, which targets .NET 8.",
-  "detail": "The reporter confirmed that the WinGet-distributed version of PowerShell works around the broken dotnet global tool. Alternatively, install the 7.4.0 global tool, which targets .NET 8 and was verified available and working by rhubarb-geek-nz. Note: adityapatwardhan's suggestion to set rollForwardOnNoCandidateFx from 2 to 1 was corrected by daxian-dbw -- it would fail with a clearer error, not run.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Reporter bradwilson stated in the issue body that the WinGet version was an effective workaround.",
-  "sources": [
-   {
-    "author": "bradwilson",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/20685"
-   },
-   {
-    "author": "rhubarb-geek-nz",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/20685#issuecomment-1815247719"
-   }
-  ],
-  "labels": [
-   "Issue-Bug",
-   "In-PR"
-  ],
-  "closed_at": "2023-12-07T19:04:21Z",
-  "timeline_fully_covered": true
- },
- {
   "record_id": "PS-20693-1",
   "issue_number": 20693,
   "issue_title": "Meta issue: microsoft-github-policy-service[bot] \"This issue has not had any activity in 6 months\"",
@@ -15514,37 +15482,6 @@
   "summary": "In 7.4.0, tab completion of cmdlet/function names breaks under the CMSITE provider because the provider returns duplicate PSPath entries, which makes tab completion throw 'An item with the same key has already been added'; the fix was merged to master but not backported to 7.4.",
   "timeline_fully_covered": true,
   "type": "root_cause"
- },
- {
-  "closed_at": "2023-12-14T00:53:53Z",
-  "confidence": "high",
-  "confidence_reason": "Contributor MartinGC94 confirmed the fix was merged to master but not backported to 7.4 ('you'll just have to use 7.5'); the reporter confirmed using 7.5 in the meantime.",
-  "detail": "The reporter stated that reverting to PowerShell 7.3.10 fixes the issue. MartinGC94 later noted the fix was merged to master but apparently not backported to the 7.4 branch, so affected users have to use 7.5 (the reporter confirmed using 7.5 in the meantime).",
-  "issue_number": 20803,
-  "issue_title": "Function & Cmdlet Name Tab Completion Broken in the ConfigManager (CMSITE) Provider",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/20803",
-  "labels": [
-   "In-PR"
-  ],
-  "record_id": "PS-20803-2",
-  "sources": [
-   {
-    "author": "MartinGC94",
-    "author_association": "CONTRIBUTOR",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/20803#issuecomment-2233738446"
-   },
-   {
-    "author": "iambdud",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/20803#issuecomment-2233909910"
-   }
-  ],
-  "status": "workaround_available",
-  "summary": "Workaround for broken CMSITE-provider tab completion in 7.4.0: revert to PowerShell 7.3.10 or use 7.5, where the fix is present.",
-  "timeline_fully_covered": true,
-  "type": "workaround"
  },
  {
   "closed_at": "2023-11-29T18:32:44Z",
@@ -18605,72 +18542,6 @@
   ],
   "labels": [],
   "closed_at": "2024-01-14T12:26:10Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-21073-1",
-  "issue_number": 21073,
-  "issue_title": "PS v7.4.1 breaks passing credentials to start-process",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/21073",
-  "type": "root_cause",
-  "summary": "7.4.1 regression: a non-admin using another user's credentials with Start-Process -Credential gets \"Access is denied\" when accessing the new process handle.",
-  "detail": "In 7.4.1, Start-Process -Credential with another user's credentials fails with a Win32Exception \"Access is denied\" (NativeErrorCode 5) when accessing the handle of the newly started process. The regression was likely introduced by PR #20749 or #20866. jborean93 confirmed the issue and opened PR #21393, which downgrades the exception to a warning so the Process object remains usable (e.g. WaitForExit() works).",
-  "status": "resolved",
-  "confidence": "high",
-  "confidence_reason": "Root cause and fix stated by maintainer jborean93 (COLLABORATOR).",
-  "sources": [
-   {
-    "author": "jborean93",
-    "author_association": "COLLABORATOR",
-    "is_maintainer": true,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21073#issuecomment-2027894443"
-   },
-   {
-    "author": "bartvermeersch",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21073#issuecomment-1901948675"
-   }
-  ],
-  "labels": [
-   "Resolution-Fixed",
-   "In-PR",
-   "7.4-regression"
-  ],
-  "closed_at": "2024-04-15T17:34:53Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-21073-2",
-  "issue_number": 21073,
-  "issue_title": "PS v7.4.1 breaks passing credentials to start-process",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/21073",
-  "type": "workaround",
-  "summary": "Instead of Start-Process -Credential, use [System.Diagnostics.Process] directly, jborean93's ProcessEx module, or downgrade to 7.4.0.",
-  "detail": "Using [System.Diagnostics.Process] directly covers most Start-Process scenarios except features such as -Wait and descendant-process handling; jborean93's ProcessEx module is another option, and downgrading to 7.4.0 avoids the regression. After PR #21393, Start-Process itself also returns a usable Process object despite the warning.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Workaround stated by maintainer jborean93 (COLLABORATOR).",
-  "sources": [
-   {
-    "author": "jborean93",
-    "author_association": "COLLABORATOR",
-    "is_maintainer": true,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21073#issuecomment-2027894443"
-   },
-   {
-    "author": "ChrisLynchHPE",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21073#issuecomment-1973739629"
-   }
-  ],
-  "labels": [
-   "Resolution-Fixed",
-   "In-PR",
-   "7.4-regression"
-  ],
-  "closed_at": "2024-04-15T17:34:53Z",
   "timeline_fully_covered": true
  },
  {
@@ -23298,37 +23169,6 @@
   "timeline_fully_covered": true
  },
  {
-  "record_id": "PS-21385-1",
-  "issue_number": 21385,
-  "issue_title": "[DSR] - Ubuntu 24.04 x64",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/21385",
-  "type": "workaround",
-  "summary": "Before official Ubuntu 24.04 packages existed (PowerShell 7.4.2-7.4.5), the deb could be installed by first installing a libicu package that satisfies the dependency — e.g. libicu72_72.1-3ubuntu3 from Launchpad, or libicu70 from jammy, since the package accepts libicu52 through libicu72 — and then installing the jammy powershell deb (e.g. powershell_7.4.5-1.deb_amd64.deb) with apt so remaining dependencies resolve; do not use dpkg --ignore-depends, which leaves apt in a broken state.",
-  "detail": "Commands from the thread: download libicu72_72.1-3ubuntu3_amd64.deb from Launchpad and \"dpkg -i\" it, then install the powershell deb; or \"wget https://mirrors.kernel.org/ubuntu/pool/main/i/icu/libicu70_70.1-2_amd64.deb\" plus the jammy powershell deb and \"sudo apt install ./libicu70_70.1-2_amd64.deb ./powershell_7.4.5-1.deb_amd64.deb\". A hackish alternative of stripping the icu dependency out of the deb with dpkg-deb was also posted. After the noble repo became available, the migration advice was to replace jammy/22.04 with noble/24.04 in the sources list, run apt update, then apt upgrade or apt install --reinstall powershell; the older libicu package can then be purged.",
-  "status": "resolved",
-  "confidence": "high",
-  "confidence_reason": "Workaround described and refined by several community users; no maintainer verified it. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the core install sequence (dixonwille's comment) carries 6 +1, is substantive, and is self-reported as performed by its author, with corroborating variants by mihailim/alexeikh.",
-  "sources": [
-   {
-    "author": "dixonwille",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2113021320"
-   },
-   {
-    "author": "mihailim",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21385#issuecomment-2331282384"
-   }
-  ],
-  "labels": [
-   "Distribution-Request"
-  ],
-  "closed_at": "2025-01-07T16:21:48Z",
-  "timeline_fully_covered": true
- },
- {
   "record_id": "PS-21385-2",
   "issue_number": 21385,
   "issue_title": "[DSR] - Ubuntu 24.04 x64",
@@ -25360,38 +25200,6 @@
   "timeline_fully_covered": true
  },
  {
-  "record_id": "PS-21548-2",
-  "issue_number": 21548,
-  "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/21548",
-  "type": "workaround",
-  "summary": "Manually download and install the libicu72 .deb from Ubuntu Mantic so the 7.4.2 package's dependency is satisfied",
-  "detail": "Download the libicu72 package built for Ubuntu Mantic (23.10) and install it manually, after which the PowerShell 7.4.3 deb installs (the same process applies to 7.4.2). One commenter verified this works for PowerShell 7.4.5 on Ubuntu 24.04.1 under WSL.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Community workaround verified by a second commenter on 7.4.5, but no maintainer confirmation. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — a second commenter verified the workaround on 7.4.5, and the workaround post carries 7 +1.",
-  "sources": [
-   {
-    "author": "JAMIL8051",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2197880793"
-   },
-   {
-    "author": "srbrills",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/21548#issuecomment-2414672434"
-   }
-  ],
-  "labels": [
-   "Resolution-Duplicate",
-   "Distribution-Request"
-  ],
-  "closed_at": "2024-04-30T17:44:21Z",
-  "timeline_fully_covered": true
- },
- {
   "record_id": "PS-21548-3",
   "issue_number": 21548,
   "issue_title": "Please support Ubuntu 24.04 as soon as possible，thku",
@@ -26997,34 +26805,6 @@
     "is_maintainer": true,
     "url": "https://github.com/PowerShell/PowerShell/issues/23827#issuecomment-2164293953"
    },
-   {
-    "author": "bondido",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/23827"
-   }
-  ],
-  "labels": [
-   "Issue-Bug",
-   "WG-Cmdlets",
-   "Up-for-Grabs",
-   "In-PR"
-  ],
-  "closed_at": "2024-07-01T22:35:25Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-23827-2",
-  "issue_number": 23827,
-  "issue_title": "Invoke-WebRequest and Invoke-RestMethod in Powershell 7.4.2 - errors using PUT method",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/23827",
-  "type": "workaround",
-  "summary": "Pass -ContentType explicitly (for example 'application/x-www-form-urlencoded') when using Invoke-WebRequest/Invoke-RestMethod with PUT and a body on 7.4.2.",
-  "detail": "The reporter confirmed that `Invoke-WebRequest -Method PUT -Uri $someUri -Body $someBody -ContentType 'application/x-www-form-urlencoded'` works on 7.4.2, while the same call without -ContentType throws \"The given key 'Content-Type' was not present in the dictionary\".",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Reporter confirmed the explicit -ContentType call works on 7.4.2.",
-  "sources": [
    {
     "author": "bondido",
     "author_association": "NONE",
@@ -32695,8 +32475,8 @@
   "issue_title": "7.5.0-preview.5 Crashes on start",
   "issue_url": "https://github.com/PowerShell/PowerShell/issues/24435",
   "type": "workaround",
-  "summary": "If PowerShell 7.5.x crashes at startup with the SentinelOne CLR error, upgrade the SentinelOne agent to version 24.1.5.277 or later (25.1.285 also confirmed); if you cannot update the agent, downgrade PowerShell to 7.4.7.",
-  "detail": "Multiple reporters confirmed that upgrading the SentinelOne agent to 24.1.5.277 fixes the crash (jckenny, JoeBrunsTR, AHelsby, DaRacci); roblappcoupa confirmed 25.1.285 also resolves it. Downgrading to PowerShell 7.4.7 was reported to work by several users (M66605, trcoelho, smprather). For winget installs: `winget remove Microsoft.PowerShell` then `winget install Microsoft.PowerShell --version 7.4.7.0`, and `winget pin add Microsoft.PowerShell` to stop it being upgraded again.",
+  "summary": "If PowerShell 7.5.x or 7.6 crashes at startup with the SentinelOne CLR error, upgrade the SentinelOne agent to version 24.1.5.277 or later (25.1.285 also confirmed).",
+  "detail": "Multiple reporters confirmed that upgrading the SentinelOne agent to 24.1.5.277 fixes the crash (jckenny, JoeBrunsTR, AHelsby, DaRacci); roblappcoupa confirmed 25.1.285 also resolves it. The SentinelOne agent update is the fix; no PowerShell downgrade is required.",
   "status": "workaround_available",
   "confidence": "high",
   "confidence_reason": "Confirmed working by several independent reporters (NONE users); no maintainer or contributor confirmation of the fix itself. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the fix was self-reported working and confirmed by four further reporters, and the core comment carries 6 +1.",
@@ -36216,74 +35996,6 @@
   ],
   "labels": [],
   "closed_at": "2025-01-28T04:05:18Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-24878-1",
-  "issue_number": 24878,
-  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/24878",
-  "type": "root_cause",
-  "summary": "The PowerShell 7.5.0 startup crash 'Fatal error. Internal CLR error. (0x80131506)' is caused by an outdated SentinelOne agent interfering with .NET 9 module loading; this issue is a duplicate of #24435.",
-  "detail": "The reporter identified the issue as a duplicate of #24435 and noted he has SentinelOne active. Dozens of users confirmed the same crash with SentinelOne installed, and many confirmed that updating the SentinelOne agent to version 24.1.5.277 fixed it. Some users on SonicWall-managed SentinelOne releases (e.g. 23.4.4.223) could not update and still crashed. The crash happens during module loading (GetExportedTypes / AnalyzePSSnapInAssembly) and the process exits with code 3221225477 (0xc0000005).",
-  "status": "resolved",
-  "confidence": "high",
-  "confidence_reason": "Reporter confirmed the duplicate of #24435 and confirmed updating SentinelOne to 24.1.5.277 fixed it; many users independently confirmed the same cause and fix. Marc013's fix report is a substantive self-reported fix carrying +1=6 (reactions_review.md threshold).",
-  "sources": [
-   {
-    "author": "Marc013",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2614943764"
-   },
-   {
-    "author": "Marc013",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2621164963"
-   }
-  ],
-  "labels": [
-   "Resolution-Duplicate"
-  ],
-  "closed_at": "2025-01-27T06:32:00Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-24878-2",
-  "issue_number": 24878,
-  "issue_title": "After upgrading to pwsh 7.5.0 from 7.4.7 --> Fatal error. Internal CLR error. (0x80131506)",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/24878",
-  "type": "workaround",
-  "summary": "If pwsh 7.5.0 crashes at startup with the Internal CLR error (0x80131506) and SentinelOne is installed, update the SentinelOne agent to version 24.1.5.277 (self-managed release); if the agent cannot be updated, downgrade to PowerShell 7.4.7.",
-  "detail": "Multiple users confirmed that updating the SentinelOne agent to 24.1.5.277 fixed the crash for both pwsh 7.5.0 and 7.6.0-preview.2. Users on SonicWall-managed releases (23.4.4.223) reported the update did not help them, and downgrading to 7.4.7 worked around it. One user noted `pwsh -NonInteractive` does not trigger the crash.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Reporter confirmed the SentinelOne update fixed it; many users independently confirmed the same fix. Marc013's fix report (+1=6, substantive self-reported fix) meets the reactions-review threshold; the OddMathisenNOV +1=6 comment supports only the -NonInteractive observation in the detail, not the main workaround.",
-  "sources": [
-   {
-    "author": "Marc013",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2621164963"
-   },
-   {
-    "author": "TatianaL-QA",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2626935355"
-   },
-   {
-    "author": "OddMathisenNOV",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/24878#issuecomment-2716886443"
-   }
-  ],
-  "labels": [
-   "Resolution-Duplicate"
-  ],
-  "closed_at": "2025-01-27T06:32:00Z",
   "timeline_fully_covered": true
  },
  {
@@ -46787,136 +46499,6 @@
   "timeline_fully_covered": true
  },
  {
-  "record_id": "PS-25865-2",
-  "issue_number": 25865,
-  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/25865",
-  "type": "workaround",
-  "summary": "On Debian 13, install PowerShell 7.5.x by creating a dummy libicu74 package with equivs that Provides: libicu74, then install PowerShell from the bookworm (Debian 12) Microsoft repository; the real libicu76 library is used at runtime.",
-  "detail": "Steffen70 posted the dummy-package control file (Package: libicu74, Version: 74, Provides: libicu74, Architecture: all, no files) and reported installing PowerShell via apt from the bookworm repo then works flawlessly on Debian 13. jsf9k confirmed using this method (with the release .deb instead of the repo package) to update an Ansible role.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Workaround posted by Steffen70 and confirmed in use by jsf9k; both are NONE-association users, no maintainer confirmation. Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — a second user confirmed using this method, and the workaround post carries 6 +1.",
-  "sources": [
-   {
-    "author": "Steffen70",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3200879279"
-   },
-   {
-    "author": "jsf9k",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3254175526"
-   }
-  ],
-  "labels": [
-   "WG-Maintainers-Build"
-  ],
-  "closed_at": "2025-09-10T20:07:57Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-25865-3",
-  "issue_number": 25865,
-  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/25865",
-  "type": "workaround",
-  "summary": "On Debian 13, install the PowerShell .deb with dpkg --ignore-depends=libicu74 (after installing libicu76), then edit /var/lib/dpkg/status to replace the libicu dependency list with libicu76 so apt works again afterwards.",
-  "detail": "Anunakin reported `sudo apt install libicu76` followed by `sudo dpkg --ignore-depends=libicu74 -i powershell_7.5.2-1.deb_amd64.deb` solved it for him. Hashbrown777 warned that you must then edit /var/lib/dpkg/status (find the powershell entry and replace the libicu74|... list with libicu76 on the Depends: line) and run `sudo apt-get -f install`, otherwise apt will complain the dependency is missing and refuse to install anything else. justinmbyrne confirmed this sorted it for him, noting you can prepend `libicu76 |` to the existing dependency list to keep the other entries intact.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Workaround confirmed working by three independent NONE-association users (Anunakin, Hashbrown777, justinmbyrne). Reactions review 2026-11-27: upgraded to high per DESIGN.md Appendix C — the workaround author self-reported it solved his case, two further users confirmed it worked, and the core comment carries 23 +1.",
-  "sources": [
-   {
-    "author": "Anunakin",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3246310093"
-   },
-   {
-    "author": "Hashbrown777",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3327211874"
-   },
-   {
-    "author": "justinmbyrne",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3675257634"
-   }
-  ],
-  "labels": [
-   "WG-Maintainers-Build"
-  ],
-  "closed_at": "2025-09-10T20:07:57Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-25865-4",
-  "issue_number": 25865,
-  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/25865",
-  "type": "workaround",
-  "summary": "On Debian 13, install an older libicu .deb manually (e.g. libicu72 from a Debian mirror, or a libicu74 .deb from a third-party build) and then install the PowerShell .deb with dpkg.",
-  "detail": "kasini3000 posted a sequence downloading libicu72_72.1-3_amd64.deb from a Peking University Debian mirror and then the PowerShell .deb; scibotaru posted a similar sequence using a libicu74_74.2-2_amd64.deb from a third-party GitHub release and said \"Works with an older version of libicu74\". Neither was confirmed by the reporter, and the third-party libicu build is not an official package — treat it as a stopgap.",
-  "status": "workaround_available",
-  "confidence": "low",
-  "confidence_reason": "Workarounds posted by NONE-association users; scibotaru self-reports it works, but neither was confirmed by the reporter or a maintainer.",
-  "sources": [
-   {
-    "author": "kasini3000",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3217254456"
-   },
-   {
-    "author": "scibotaru",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3225782839"
-   }
-  ],
-  "labels": [
-   "WG-Maintainers-Build"
-  ],
-  "closed_at": "2025-09-10T20:07:57Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-25865-5",
-  "issue_number": 25865,
-  "issue_title": "Unable to install 7.5.4 on Debian 13 (Trixie) due to unmet dependency on libicu[74|72|70|69|68|67|66|65|63|60|57|55|52]",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/25865",
-  "type": "workaround",
-  "summary": "On Debian 13, install PowerShell via Snap (snap install powershell --classic), which handles dependencies separately from APT; run it with snap run powershell.",
-  "detail": "fdcastel noted Snap handles dependencies apart from the APT system and installs PowerShell 7.5.4 as of the comment date; vand3rlinden confirmed it works on Debian 13 (run with `snap run powershell`, after restarting the shell so /snap/bin is on PATH).",
-  "status": "workaround_available",
-  "confidence": "medium",
-  "confidence_reason": "Workaround confirmed by two NONE-association users (fdcastel, vand3rlinden).",
-  "sources": [
-   {
-    "author": "fdcastel",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3451467395"
-   },
-   {
-    "author": "vand3rlinden",
-    "author_association": "NONE",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/25865#issuecomment-3649832399"
-   }
-  ],
-  "labels": [
-   "WG-Maintainers-Build"
-  ],
-  "closed_at": "2025-09-10T20:07:57Z",
-  "timeline_fully_covered": true
- },
- {
   "record_id": "PS-25869-1",
   "issue_number": 25869,
   "issue_title": "Start-Job can't run script blocks that have large call depths",
@@ -47935,12 +47517,12 @@
   "issue_number": 26061,
   "issue_title": "Release Process for v7.x.x - Brew Deprecated",
   "issue_url": "https://github.com/PowerShell/PowerShell/issues/26061",
-  "type": "root_cause",
-  "summary": "Homebrew deprecated the powershell cask because the macOS PKG fails the Gatekeeper check: PowerShell has not kept up with macOS notarization requirements",
-  "detail": "The deprecation message comes from Homebrew, not Microsoft: Homebrew marks the cask deprecated because the package fails the Gatekeeper check. The PKG file is being quarantined because the team has not managed to stay ahead of macOS notarization requirements. Homebrew planned to disable all casks failing Gatekeeper checks on 2026-09-01 and to remove the --no-quarantine flag. The notarization issue is tracked in #10874.",
-  "status": "known_limitation",
+  "type": "answer",
+  "summary": "Homebrew deprecated the powershell cask because the macOS PKG failed Gatekeeper checks; beginning with the May 2026 PowerShell releases, the macOS PKG is notarized and signed by Microsoft and is the preferred installation method for most macOS users.",
+  "detail": "Homebrew marked the powershell cask deprecated because the macOS PKG was quarantined for failing Gatekeeper/notarization checks, tracked in #10874. Beginning with the May 2026 PowerShell releases, Microsoft notarizes and signs the macOS PKG. The official macOS installation guide lists the PKG as the preferred method for most users; the alternatives are the .NET global tool, binary archive, and Homebrew. The current LTS is PowerShell 7.6, and the old Gatekeeper/xattr workaround is not needed for May 2026+ PKG packages.",
+  "status": "resolved",
   "confidence": "high",
-  "confidence_reason": "Cause explained by sdwheeler (CONTRIBUTOR, trusted docs maintainer) and andyleejordan (MEMBER, maintainer).",
+  "confidence_reason": "Official Microsoft Learn macOS installation documentation states that the PKG is notarized and signed beginning with the May 2026 releases and is the preferred method; maintainer comments in #26061 explain the earlier Homebrew/Gatekeeper root cause.",
   "sources": [
    {
     "author": "sdwheeler",
@@ -47965,74 +47547,12 @@
     "author_association": "CONTRIBUTOR",
     "is_maintainer": false,
     "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3304132543"
-   }
-  ],
-  "labels": [
-   "WG-Maintainers-Build",
-   "Issue-Meta",
-   "Resolution-External",
-   "Review - Maintainer"
-  ],
-  "closed_at": "2026-03-30T17:52:48Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-26061-2",
-  "issue_number": 26061,
-  "issue_title": "Release Process for v7.x.x - Brew Deprecated",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/26061",
-  "type": "workaround",
-  "summary": "Install the quarantined macOS PKG by removing the quarantine attribute with xattr, or with Unblock-File from an existing PowerShell 7",
-  "detail": "Workaround: `sudo xattr -rd com.apple.quarantine ./powershell-7.5.3-osx-arm64.pkg`. The maintainer explicitly said he cannot recommend doing this; it is a use-at-your-own-risk step. Alternative from the docs maintainer: use `Unblock-File` if a previous version of PowerShell 7 is installed.",
-  "status": "workaround_available",
-  "confidence": "high",
-  "confidence_reason": "Workaround given by andyleejordan (MEMBER, maintainer) with an explicit non-recommendation caveat; the Unblock-File alternative by sdwheeler (CONTRIBUTOR, trusted).",
-  "sources": [
-   {
-    "author": "andyleejordan",
-    "author_association": "MEMBER",
-    "is_maintainer": true,
-    "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3300652711"
    },
    {
-    "author": "sdwheeler",
-    "author_association": "CONTRIBUTOR",
+    "author": "Microsoft Learn",
+    "author_association": "NONE",
     "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-3303266587"
-   }
-  ],
-  "labels": [
-   "WG-Maintainers-Build",
-   "Issue-Meta",
-   "Resolution-External",
-   "Review - Maintainer"
-  ],
-  "closed_at": "2026-03-30T17:52:48Z",
-  "timeline_fully_covered": true
- },
- {
-  "record_id": "PS-26061-3",
-  "issue_number": 26061,
-  "issue_title": "Release Process for v7.x.x - Brew Deprecated",
-  "issue_url": "https://github.com/PowerShell/PowerShell/issues/26061",
-  "type": "answer",
-  "summary": "The Homebrew powershell cask was deleted; a community-provided Homebrew formula replaced it, so `brew install powershell` works again",
-  "detail": "Homebrew deleted the `powershell` cask (homebrew-cask PR #251326); the `powershell@preview` cask was also deprecated for the same Gatekeeper reason. A community member provided a new Homebrew formula, and the updated install instructions are in the docs (Install on macOS using Homebrew). The underlying notarization issue is still tracked in #10874.",
-  "status": "resolved",
-  "confidence": "high",
-  "confidence_reason": "Resolution stated by xtqqczze (CONTRIBUTOR) and sdwheeler (CONTRIBUTOR, trusted), who closed the issue on that basis.",
-  "sources": [
-   {
-    "author": "xtqqczze",
-    "author_association": "CONTRIBUTOR",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-4148665390"
-   },
-   {
-    "author": "sdwheeler",
-    "author_association": "CONTRIBUTOR",
-    "is_maintainer": false,
-    "url": "https://github.com/PowerShell/PowerShell/issues/26061#issuecomment-4156974661"
+    "url": "https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-macos?view=powershell-7.6#choose-an-installation-method"
    }
   ],
   "labels": [

@@ -8,23 +8,26 @@
 
 | 文件 | 大小 | 产生者 | 内容 | 重建 |
 |---|---:|---|---|---|
-| `vectors_bge_m3.npz` | ~8.5 MB | `scripts/embed_bge_m3.py` | 2,043 条记录 × 1024 维 BGE-M3 向量（float32，L2 归一化）+ `record_ids` + `model` | `python3 scripts/embed_bge_m3.py` |
+| `vectors_bge_m3.npz` | ~8.5 MB | `scripts/embed_bge_m3.py` | 2,028 条记录 × 1024 维 BGE-M3 向量（float32，L2 归一化）+ `record_ids` + `model` | `python3 scripts/embed_bge_m3.py` |
 | `knowledge_base_pre_prune.json` | ~3.2 MB | `scripts/prune_records.py` | 删除记录前的 KB 备份（当前为 2,046 条，用于回滚/审计） | 无（清理时自动生成） |
+| `knowledge_base_pre_prune_11.json` | ~3.2 MB | `scripts/prune_records.py` | 删除 11 条审计记录前的 KB 备份（2,043 条，用于回滚/审计） | 无（清理时自动生成） |
+| `knowledge_base_pre_prune_round2.json` | ~3.2 MB | `scripts/prune_records.py` | 第二轮删除前 KB 备份（2,032 条） | 无（清理时自动生成） |
+| `knowledge_base_pre_edit_round2.json` | ~3.2 MB | `scripts/apply_record_changes.py` | 第二轮改写前 KB 备份（2,028 条） | 无（清理时自动生成） |
 | `eval_formal_result.json` | ~12 KB | `scripts/eval_formal.py` | 正式验收门的 BM25 评估输出（`rows` / `summary`） | `python3 scripts/eval_formal.py` |
 | `eval_vector_result.json` | ~69 KB | `scripts/eval_vector.py` | 正式集 60 条的 BM25 / 向量 / 混合三方结果（`params` / `modes` / `focus`） | `python3 scripts/eval_vector.py` |
-| `eval_vector_ext_result.json` | ~71 KB | `scripts/eval_vector.py --cases data/eval_vector_ext.json` | 扩展集 50 条的三方结果与逐题诊断 | 见下方命令 |
+| `eval_vector_ext_result.json` | ~71 KB | `scripts/eval_vector.py --cases data/eval_vector_ext.json` | 扩展集 49 条的三方结果与逐题诊断 | 见下方命令 |
 | `eval_rerank_result.json` | ~48 KB | `scripts/eval_rerank.py` | 正式集 hybrid / global / issue-locked / issue-locked+CE 对照 | `python3 scripts/eval_rerank.py` |
 | `eval_rerank_ext_result.json` | ~51 KB | `scripts/eval_rerank.py --cases data/eval_vector_ext.json` | 扩展集 rerank 对照、候选召回与记录选择诊断 | 见下方命令 |
 
-当前结果（2026-12-01）：
+当前结果（2026-12-05）：
 
 | 评估集 | BM25 | 向量 | 混合 |
 |---|---:|---:|---:|
-| 正式集 60 条 | 57/60 | 58/60 | 58/60 |
-| 扩展集 50 条（issue 级可回答题 36） | 31/36 | 34/36 | 36/36 |
+| 正式集 60 条 | 57/60 | 57/60 | 58/60 |
+| 扩展集 49 条（issue 级可回答题 35） | 30/35 | 33/35 | 35/35 |
 
-reranker 结果：全局 rerank 扩展集可回答题 34/36，不接入；issue-locked rerank
-保持 36/36、记录级 36/36、记录级 MRR 0.831，作为下一轮候选。详见 `docs/RERANK_RESULT.md`。
+reranker 结果：全局 rerank 扩展集可回答题 33/35，不接入；issue-locked rerank
+保持 35/35、记录级 35/35、记录级 MRR 0.829，作为下一轮候选。详见 `docs/RERANK_RESULT.md`。
 
 ## 重建命令
 

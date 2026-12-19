@@ -16,7 +16,7 @@
 
 ## knowledge_base.json — 知识库本体（金标准）
 
-2,043 条记录，覆盖 1,315 个 issue；每条 14 个字段（`record_id`、
+2,028 条记录，覆盖 1,313 个 issue；每条 14 个字段（`record_id`、
 `issue_number`、`issue_title`、`issue_url`、`type`、`summary`、`detail`、
 `status`、`confidence`、`confidence_reason`、`sources`、`labels`、
 `closed_at`、`timeline_fully_covered`），按 `record_id` 字典序排列。
@@ -73,8 +73,8 @@ sdwheeler）、以及“所有非 bot contributor 均为高权重，等同 maint
 
 ## eval_vector_ext.json — 向量实验扩展集（不进验收门）
 
-50 条 case，用于判断向量检索是否值得接入，**不替代** `eval_formal.json`
-的 60 条正式验收门。构成：`paraphrase_qa` 18、`exact_term` 8、
+49 条 case，用于判断向量检索是否值得接入，**不替代** `eval_formal.json`
+的 60 条正式验收门。构成：`paraphrase_qa` 17、`exact_term` 8、
 `paraphrase_decision` 10、`abstain_far` 8、`abstain_near` 6。
 
 字段：`id`、`kind`（qa / decision / abstain）、`category`、`query`、
@@ -84,10 +84,10 @@ sdwheeler）、以及“所有非 bot contributor 均为高权重，等同 maint
 
 用途：
 `eval_vector.py --cases data/eval_vector_ext.json --out data/generated/eval_vector_ext_result.json`。
-BM25 基线为 33/50（paraphrase_qa 16/18、exact_term 8/8、
+BM25 基线为 32/49（paraphrase_qa 15/17、exact_term 8/8、
 paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同时
 保持 exact_term 不退化。abstain 的 14 条只表示“KB 里没有答案”，不表示
-现实中不支持该平台；主题已逐条核对不在 1,627 个 index 标题与 2,043 条
+现实中不支持该平台；主题已逐条核对不在 1,627 个 index 标题与 2,028 条
 记录正文中。
 
 ## generated/ — 本地生成物目录
@@ -98,7 +98,7 @@ paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同�
 
 当前包含（2026-12-01）：
 
-- `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,043×1024，
+- `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,028×1024，
   float32，约 8.5 MB）及对应的 `record_ids`。
 - `eval_formal_result.json`：`eval_formal.py` 的正式评估输出。
 - `eval_vector_result.json`：`eval_vector.py` 在正式集上的三方对照结果。

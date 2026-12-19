@@ -2,8 +2,8 @@
 
 - **项目**：PowerShell Issue 知识库（PowerShell Knowledge Base，简称 PS-KB）
 - **目标仓库**：`PowerShell/PowerShell`
-- **版本**：v0.3（2026-12-01 按实际 JSON、首轮向量与 reranker 实验复核）
-- **日期**：2026-11-26 初稿；2026-12-01 更新
+- **版本**：v0.4（2026-12-05 增加官方产品文档来源规则）
+- **日期**：2026-11-26 初稿；2026-12-05 更新
 - **范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue
 - **已验证规模**：该时间窗内已关闭 issue 共 **1627 个（不含 PR）**；当前开放 issue 约 **1696 个**（第三方统计口径，截至 2026-11-26 前后）
 - **状态说明**：本文数字只采用上述已验证数字；凡未实测的量（如平均 token 数、抽取耗时、检索准确率）一律标注为「待实测」，不做编造。
@@ -45,7 +45,7 @@
 
 成功标准分两档：**必须达到**与**争取达到**。第一轮基线已完成（2026-11-30：正式评估 57/60，Recall@5 0.98、MRR 0.88）；下列条目中尚未测量的项仍标注「待实测」。
 
-- **覆盖**：1,627 个目标 issue 已全部采集；当前 2,043 条记录覆盖 1,315 个 issue，312 个零记录（原因见核查报告与 git 历史），不是静默丢弃。
+- **覆盖**：1,627 个目标 issue 已全部采集；当前 2,028 条记录覆盖 1,313 个 issue，314 个零记录（原因见核查报告与 git 历史），不是静默丢弃。
 - **可引用**：100% 的 `knowledge_record` 都有可回链的出处（issue 号 + 评论定位）；抽检中引用指向错误 issue / 错误评论的比例应趋近于 0。
 - **Duplicate triage**：在 50–100 条测试集上，Precision@5 与 Recall@5 均优于“只用 GitHub 关键词搜索”的基线（当前正式集 duplicate 25/25 通过；Precision@5 与困难负例误报率尚未由脚本统计）。
 - **问答**：引用支撑率（Faithfulness，见 6.2）达到可接受水平；过时答案占比（返回了已被推翻的结论）应趋近于 0。
@@ -82,7 +82,7 @@
 │  - 实验：BGE-M3 向量（data/generated/vectors_bge_m3.npz）+ RRF 融合          │
 │  - 元数据过滤：type / status / confidence / labels / closed_at     │
 │  - Reranker：全局不接入；issue-locked 候选（见 5.3）                 │
-│  - 没有向量库：2,043 条规模下用内存暴力余弦（见 3.8、D2）           │
+│  - 没有向量库：2,028 条规模下用内存暴力余弦（见 3.8、D2）           │
 └──────────────────────────────┬──────────────────────────────────┘
                                │ knowledge_record（+ 实验向量）
                                ▼
@@ -141,11 +141,11 @@
 
 | 层 | MVP 推荐 | 备注 |
 |---|---|---|
-| 关系存储 | **JSON 文件**：`issues_index.json` + `knowledge_base.json` | 当前实现；2,043 条规模下不需要数据库（D1）；备份就是 git + 复制文件 |
+| 关系存储 | **JSON 文件**：`issues_index.json` + `knowledge_base.json` | 当前实现；2,028 条规模下不需要数据库（D1）；备份就是 git + 复制文件 |
 | 向量存储 | **无向量库**：`data/generated/vectors_bge_m3.npz` + 内存暴力余弦 | 当前实现（D2）；FAISS / Chroma / Qdrant 只在规模暴涨或需要服务端并发时再考虑 |
 | BM25 | `scripts/bm25.py` 现建内存索引；MVP 页内 JS 同逻辑 | Okapi BM25，k1=1.2、b=0.75，标题/正文分字段；见 5.2 |
 | Embedding 模型 | **BGE-M3（首轮已测）** | 选型标准是扩展评估集上的 Recall@5 / MRR 与拒答信号，不是通用榜单分；结果见 `docs/VECTOR_RESULT.md`、评估方法见 6.2–6.3 |
-| Reranker | 全局不接入；issue-locked 候选 | RRF 前 5 个 issue 锁定，CE 只在同 issue 内选记录；扩展集 36/36、记录级 36/36、记录级 MRR 0.831，详见 `docs/RERANK_RESULT.md` |
+| Reranker | 全局不接入；issue-locked 候选 | RRF 前 5 个 issue 锁定，CE 只在同 issue 内选记录；扩展集 35/35、记录级 35/35、记录级 MRR 0.829，详见 `docs/RERANK_RESULT.md` |
 | LLM 抽取 | 待实测后选型 | 选型标准是抽取准确率与成本；prompt 见第 4 章 |
 | 服务 | 当前是静态 MVP 页；后端 FastAPI 待定 | MCP Server 与 FastAPI 共用同一检索核心（见 PROGRESS 待办 2） |
 
@@ -168,10 +168,10 @@
 | 文件 | 进 git | 大小 | 作用 | 主要使用者 |
 |---|---|---|---|---|
 | `data/issues_index.json` | 是 | 0.9 MB | 1,627 个已关闭 issue 的索引（不含正文） | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
-| `data/knowledge_base.json` | 是 | 3.4 MB | 2,043 条知识记录，**金标准** | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py`、`embed_bge_m3.py` |
+| `data/knowledge_base.json` | 是 | 3.4 MB | 2,028 条知识记录，**金标准** | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py`、`embed_bge_m3.py` |
 | `data/author_weights.json` | 是 | 9 KB | 冻结的作者权重规则；**没有脚本读取**，供抽取/核查查阅 | 人工、抽取模型 |
 | `data/eval_formal.json` | 是 | 9 KB | 60 条正式评估集（验收门） | `eval_formal.py`、`eval_vector.py` |
-| `data/eval_vector_ext.json` | 是 | 17 KB | 50 条向量实验扩展集（不是验收门） | `eval_vector.py --cases` |
+| `data/eval_vector_ext.json` | 是 | 17 KB | 49 条向量实验扩展集（不是验收门） | `eval_vector.py --cases` |
 | `data/generated/README.md` | 是 | 3 KB | 本地生成物清单、格式与重建命令 | 人工查阅 |
 | `data/generated/eval_formal_result.json` | 否 | 约 12 KB | 正式评估输出 | 人工查阅 |
 | `data/generated/vectors_bge_m3.npz` | 否 | 约 8.5 MB | 向量 sidecar（实验阶段） | `eval_vector.py` |
@@ -181,11 +181,11 @@
 
 **当前规模（从上面两个 JSON 直接计算）**：
 
-- 索引：1,627 个 issue；知识库：2,043 条记录，覆盖 1,315 个 issue；312 个 issue 零记录。
-- 每 issue 记录数：1 条 714 个、2 条 485 个、3 条 106 个、4 条 9 个、5 条 1 个。
-- 记录类型：`workaround` 523、`root_cause` 467、`answer` 435、`design_decision` 424、`known_limitation` 141、`troubleshooting` 53。
-- 状态：`workaround_available` 568、`known_limitation` 494、`resolved` 421、`by_design` 355、`not_planned` 205。
-- 置信度：`high` 1,632、`medium` 285、`low` 126。
+- 索引：1,627 个 issue；知识库：2,028 条记录，覆盖 1,313 个 issue；314 个 issue 零记录。
+- 每 issue 记录数：1 条 720 个、2 条 480 个、3 条 104 个、4 条 9 个。
+- 记录类型：`workaround` 511、`root_cause` 464、`answer` 435、`design_decision` 424、`known_limitation` 141、`troubleshooting` 53。
+- 状态：`workaround_available` 557、`known_limitation` 493、`resolved` 418、`by_design` 355、`not_planned` 205。
+- 置信度：`high` 1,619、`medium` 284、`low` 125。
 
 **通用约定**：
 
@@ -221,7 +221,7 @@
 
 ### 3.3 `knowledge_base.json`（知识库本体）
 
-2,043 条记录，覆盖 1,315 个 issue；按 `record_id` 字典序排列。**每条记录严格 14 个字段**：
+2,028 条记录，覆盖 1,313 个 issue；按 `record_id` 字典序排列。**每条记录严格 14 个字段**：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -238,7 +238,7 @@
 | `sources` | object[] | 出处数组，1–6 条，见 3.5；**不允许为空** |
 | `labels` | string[] | 所属 issue 的 label 数组；可能为空（282 条记录为空） |
 | `closed_at` | string | 所属 issue 的关闭时间，UTC ISO 8601；与索引一致 |
-| `timeline_fully_covered` | boolean | 该记录依赖的 timeline 证据是否完整；当前 2,043 条全为 `true` |
+| `timeline_fully_covered` | boolean | 该记录依赖的 timeline 证据是否完整；当前 2,028 条全为 `true` |
 
 **字段语义要点**：
 
@@ -301,11 +301,11 @@
 
 | 置信度 | 条件 |
 |---|---|
-| `high` | maintainer（`OWNER` / `MEMBER` / `COLLABORATOR`）或按附录 C 受信任的 contributor 明确确认；或结论由关闭 issue 的已合入 PR 印证；或提问者明确确认他人给出的答案解决了问题 |
+| `high` | maintainer（`OWNER` / `MEMBER` / `COLLABORATOR`）或按附录 C 受信任的 contributor 明确确认；或结论由关闭 issue 的已合入 PR 印证；或提问者明确确认他人给出的答案解决了问题；或结论由官方 Microsoft Learn 产品文档直接支持（见 3.5.1，仍须保留本 issue 的历史 source） |
 | `medium` | 多名非 maintainer 用户一致反馈有效但无 maintainer 背书；或结论来自单一 maintainer 但表述简略；或 contributor 提出但串内未验证的 workaround |
 | `low` | 只有单人、单次、未经验证的说法；或评论本身用“可能 / 试试 / 我猜”等不确定表述；或来源是机器人/模板评论 |
 
-低置信度记录不删除，但检索时默认降权，问答时不作为唯一依据。`confidence_reason` 必须写明依据；当前 2,043 条均非空。
+低置信度记录不删除，但检索时默认降权，问答时不作为唯一依据。`confidence_reason` 必须写明依据；当前 2,028 条均非空。
 
 ### 3.5 `sources`（出处数组）
 
@@ -313,16 +313,44 @@
 
 | 键 | 类型 | 说明 |
 |---|---|---|
-| `author` | string | 评论/正文作者 GitHub 登录名 |
+| `author` | string | 评论/正文作者 GitHub 登录名；官方文档 source 固定为 `Microsoft Learn` |
 | `author_association` | string | GitHub 原始关联：`OWNER` / `MEMBER` / `COLLABORATOR` / `CONTRIBUTOR` / `NONE` |
 | `is_maintainer` | boolean | 展示用布尔标志；抽取时按 `author_association` 与 `author_weights.json` 的规则判定并写入，运行时不再重算 |
-| `url` | string | 出处链接；可能是评论级（`#issuecomment-...`）、issue 级，或修复 PR（`/pull/<n>`，用于已合入修复的佐证） |
+| `url` | string | 出处链接；可能是评论级（`#issuecomment-...`）、issue 级、修复 PR（`/pull/<n>`），或官方 Microsoft Learn 产品文档（见 3.5.1） |
 
-当前全库共 3,619 条 source：评论级 3,400 条、issue 级 215 条、修复 PR 4 条；每条记录 1–6 条（1 条 814、2 条 954、3 条 227、4 条 41、5 条 8、6 条 2）。`author_association` 分布：`CONTRIBUTOR` 1,199、`NONE` 1,049、`COLLABORATOR` 895、`MEMBER` 476。
+当前全库共 3,583 条 source：评论级 3,365 条、issue 级 213 条、修复 PR 4 条、官方文档 1 条；每条记录 1–6 条（1 条 813、2 条 939、3 条 225、4 条 40、5 条 9、6 条 2）。`author_association` 分布：`CONTRIBUTOR` 1,195、`NONE` 1,020、`COLLABORATOR` 893、`MEMBER` 475。
 
 **重要提醒**：`is_maintainer` **不是** `author_association` 的纯函数。当前有少量人工调整：受信任的非 maintainer（如 sdwheeler、lzybkr）标 `true`，部分 `COLLABORATOR`（如 theJasonHelmick、kilasuit、jborean93）标 `false`。需要权威身份判定时，以 `author_association` + `data/author_weights.json` + 附录 C 为准，不要把 `is_maintainer` 当唯一依据。
 
 引用规则：任何对外输出（问答答案、候选理由）必须原样携带至少一个 `sources[].url`；不允许只写 issue 号不给链接，也不允许编造 issue 号或评论 URL。机器人（`[bot]`）不作为 source；合并脚本会拒绝 bot 来源。
+
+#### 3.5.1 官方产品文档来源（2026-12-05 用户确认）
+
+允许把 **Microsoft Learn 上的官方 PowerShell 产品文档**作为 source，用于记录当前安装方式、版本支持状态、支持生命周期等可由官方文档直接确认的事实。它不是 issue 讨论的替代品，而是“当前状态”的补充来源。
+
+适用范围仅限：
+
+- `learn.microsoft.com` 上的 PowerShell 文档、PowerShell release notes、PowerShell Support Lifecycle；
+- 页面必须直接支持记录中的具体陈述，且记录要写明适用版本/日期；
+- 不接受博客、论坛、第三方站点或未注明维护者的文档。
+
+来源对象格式：
+
+```json
+{
+  "author": "Microsoft Learn",
+  "author_association": "NONE",
+  "is_maintainer": false,
+  "url": "https://learn.microsoft.com/..."
+}
+```
+
+约束：
+
+- 每条记录仍须至少保留一条本 issue/评论/修复 PR 的 source；官方文档不能单独替代历史上下文，只能补充当前状态。
+- `confidence_reason` 必须写明“官方文档 + 哪一句/哪一节”，并保留版本/日期；不能只写“docs says so”。
+- 文档来源计入 1–6 条 source 上限。
+- 官方文档可以支持 `high`，但只用于文档直接陈述的当前事实；不能用它推断 issue 历史上未确认的根因或设计意图。
 
 ### 3.6 `record_id`、排序与合并
 
@@ -362,7 +390,7 @@ data/issues_index.json
 - 由 `scripts/embed_bge_m3.py` 生成；当前是**一条记录一个向量**，文本为 `issue_title + "\n" + summary + "\n" + detail`，不切 chunk（见 5.1）。
 - 不进 git（`.gitignore` 排除 `data/generated/*`，只保留 `data/generated/README.md`）；约 8.5 MB，可随时重算。
 - `eval_vector.py` 加载时会按 `record_id` 把向量行对齐到 KB 顺序；KB 里有记录缺失就报错退出，避免用旧向量错配记录。
-- 当前没有向量库（FAISS / Chroma / Qdrant），检索是内存里的暴力余弦；这是 2,043 条规模下的有意选择（D2）。
+- 当前没有向量库（FAISS / Chroma / Qdrant），检索是内存里的暴力余弦；这是 2,028 条规模下的有意选择（D2）。
 
 ### 3.9 原设计稿中未落地的字段与表
 
@@ -440,9 +468,9 @@ data/issues_index.json
 Prompt 不直接贴完整文本（模型与版本待实测后定），但必须包含以下要点，缺一不可：
 
 1. **角色与任务**：你是 PowerShell issue 知识抽取器；输入是一个 issue 的标题、正文与全部评论（按时间排序，带作者身份标注）；输出是 0 到多条 14 字段记录的 JSON 数组。
-2. **只许用来源**：所有字段内容必须来自输入文本；不许补全版本、不许推断根因、不许把猜测写成结论；来源没提的信息不填、不猜，不许编造。
+2. **只许用来源**：所有字段内容必须来自输入文本；不许补全版本、不许推断根因、不许把猜测写成结论；来源没提的信息不填、不猜，不许编造。唯一例外是 3.5.1 的官方文档：可以用它补充/修正“当前安装方式、支持状态、生命周期”等当前事实，但必须保留本 issue source 并在 `confidence_reason` 说明。
 3. **类型先行**：先判断每条结论属于 3.4 中的哪种 `type`，再写 `summary`；类型错了整条记录就错了。
-4. **出处强制**：每条记录必须填 `sources`（至少一个 issue 或评论 URL）；没有明确出处的结论不输出。
+4. **出处强制**：每条记录必须填 `sources`，其中至少一条是本 issue/评论/修复 PR URL；官方 Microsoft Learn 文档只能作为追加的当前状态 source（见 3.5.1）。没有明确出处的结论不输出。
 5. **冲突与时效**：若讨论串中有“后来被推翻”“新版本已改”的表态，把当前有效结论单独成条，旧结论不要重复输出；在 `confidence_reason` 中写明依据。当前 schema 没有 `is_superseded` 字段，不要输出它。
 6. **输出格式**：严格 JSON 数组；字段名与 3.3 一致，多余字段不输出；无法抽取时输出 `[]`，不要输出解释性文字。
 7. **去重**：同一 issue 内重复出现的同一结论只输出一次，取表述最完整、出处最权威的那一条。
@@ -458,7 +486,7 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 每条 LLM 输出的记录必须通过以下校验，否则退回重抽或丢弃并记日志：
 
 - 字段完整性：14 个键齐全；`record_id`、`issue_number`、`issue_title`、`issue_url`、`type`、`summary`、`detail`、`status`、`confidence`、`confidence_reason`、`sources`、`labels`、`closed_at`、`timeline_fully_covered` 均存在；`type` / `status` / `confidence` 在 3.4 的枚举内。
-- 引用存在性：`sources` 非空；每个 `sources[].url` 必须指向本 issue（issue URL 或本 issue 的评论锚点）或修复本 issue 的 PR；跨 issue 的讨论只能出现在 `detail` 的“另见”中，不能作为主出处；不允许 bot 来源。
+- 引用存在性：`sources` 非空；每个 `sources[].url` 必须指向本 issue（issue URL 或本 issue 的评论锚点）、修复本 issue 的 PR，或 `learn.microsoft.com` 的官方 PowerShell 产品文档（见 3.5.1）；每条记录至少有一条本 issue/PR source；跨 issue 的讨论只能出现在 `detail` 的“另见”中，不能作为主出处；不允许 bot 来源。
 - 去重：同一 issue 内 `summary` 高度相似的记录只保留一条（相似度阈值待实测）。
 - 冲突检测：同一 issue 内两条 `high` 记录结论矛盾时，标记为待人工复核，不自动入库。
 
@@ -474,6 +502,7 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 - 当前 schema 没有 `versions_affected` / `versions_fixed` 字段；来源明确提到版本时，写进 `summary` / `detail` / `confidence_reason` 的正文，不单列字段、不按 issue 创建时间推断。
 - 记录的“有效性”以 `closed_at` 与讨论串最后一条 maintainer 评论的时间为准；不要用“当前最新 PowerShell 版本”去反推旧 issue 的结论是否仍有效，除非有来源说明。
 - 增量更新时，若一个已入库的 issue 被 reopen 或新增了推翻性评论，要重新抽取，用 `merge_batches.py --update <record_id>` 覆盖或新增记录；当前没有 `is_superseded` 字段，旧结论的去留由人工裁决，并在 `confidence_reason` 写明时效，不能把旧结论继续标成 `high` 当当前结论输出。
+- 若官方文档明确说明旧安装方式已被新版本取代（例如 macOS PKG 自 2026-05 起 notarized/signed），可以把该记录改写为 `resolved` 的当前答案；保留本 issue 的历史 source，并新增官方文档 source（见 3.5.1）。不要保留已明确不推荐的旧绕过步骤。
 
 ---
 
@@ -512,10 +541,10 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 - RRF 公式为标准形式：`score(d) = Σ 1 / (k + rank(d))`，其中 `k` 为常数（实验默认 60）；未出现在某一路的记录在该路得分为 0。
 - 向量实验在 RRF 后直接取 Top-5，**没有 reranker**。
 - 全局 rerank（2026-12-01）：RRF Top-20 → `BAAI/bge-reranker-v2-m3` → Top-5，
-  正式集 58/60（MRR 0.917 → 0.980），但扩展集可回答题 36/36 → 34/36；
+  正式集 58/60（MRR 0.923 → 0.980），但扩展集可回答题 35/35 → 33/35；
   **不接入**。
 - issue-locked rerank（2026-12-01）：RRF 锁定前 5 个 issue，CE 只在同 issue 内
-  选记录；扩展集可回答题保持 36/36，记录级 36/36，记录级 MRR 0.690 → 0.831，
+  选记录；扩展集可回答题保持 35/35，记录级 35/35，记录级 MRR 0.700 → 0.829，
   CPU 延迟约 1.0 秒。`#23197` 的过期 7.4 workaround 已清理，root_cause 保留。
   作为下一轮候选，暂不生产。
 - 后续可选优化：type/confidence 过滤、比较轻量 reranker、按分数边界触发；
@@ -552,7 +581,7 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 | 文件 | 规模 | 用途 | 是否验收门 |
 |---|---|---|---|
 | `data/eval_formal.json` | 60 条 | 正式验收集：duplicate 25、qa 22、decision 11、abstain 2 | **是**；57/60 是当前基线，Dockerfile / `eval_formal.py` 以此为准 |
-| `data/eval_vector_ext.json` | 50 条 | 向量实验扩展集：paraphrase_qa 18、exact_term 8、paraphrase_decision 10、abstain_far 8、abstain_near 6 | 否；只用于判断向量是否值得接入 |
+| `data/eval_vector_ext.json` | 49 条 | 向量实验扩展集：paraphrase_qa 17、exact_term 8、paraphrase_decision 10、abstain_far 8、abstain_near 6 | 否；只用于判断向量是否值得接入 |
 
 两套 JSON 的 case 字段：
 
@@ -564,7 +593,7 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 
 - **Duplicate**：取已关闭的 duplicate issue，用标题+正文改写查询；期望 issue 是人工选定的主 issue。当前没有 `links` 表，不能靠 `duplicate_of` 自动生成。
 - **问答 / 设计决策**：从 KB 记录反向出题；扩展集刻意让 paraphrase 题避开记录原词，exact_term 题保留 cmdlet/参数/报错原文作为对照。
-- **Abstain**：只表示“KB 里没有答案”，不表示“现实中不支持”。扩展集的 14 条已逐条核对：主题不在 1,627 个 index 标题中，也不在 2,043 条记录正文中；BM25 的最近命中已人工看过，均不是答案。
+- **Abstain**：只表示“KB 里没有答案”，不表示“现实中不支持”。扩展集的 14 条已逐条核对：主题不在 1,627 个 index 标题中，也不在 2,028 条记录正文中；BM25 的最近命中已人工看过，均不是答案。
 - 测试集与抽取/检索开发隔离：出题时不要用测试 query 去调 prompt 或参数；正式集一旦冻结，不得为了通过而改题。
 
 ### 6.2 指标定义
@@ -601,7 +630,7 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 ### 6.3 评估流程
 
 1. **冻结正式集**（`data/eval_formal.json`），不再改题；扩展集可以迭代，但每次迭代要保留旧结果以便对比。
-2. **跑 BM25 基线**：`scripts/eval_formal.py` 必须保持 57/60；`scripts/eval_vector.py --mode bm25` 在正式集上必须复现同一分数，在扩展集上得到 33/50（当前基线，作为向量对比的参照）。
+2. **跑 BM25 基线**：`scripts/eval_formal.py` 必须保持 57/60；`scripts/eval_vector.py --mode bm25` 在正式集上必须复现同一分数，在扩展集上得到 32/49（当前基线，作为向量对比的参照）。
 3. **跑向量 / 混合**：先编码（`embed_bge_m3.py`），再跑两套集：
    - 正式集：`--cases data/eval_formal.json --out data/generated/eval_vector_result.json`；
    - 扩展集：`--cases data/eval_vector_ext.json --out data/generated/eval_vector_ext_result.json`。
@@ -609,13 +638,13 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 5. **错误分析**：把失败分类为“检索没召回 / 召回但排序错 / 抽取结论就错 / 引用指错 / 拒答阈值不可分”，按类别定下一轮优化；不要用调测试集的方式掩盖问题。
 6. **回归**：每次改模型、改文本拼装、改 chunk、改 RRF 参数后，都重跑正式集 + 扩展集；正式集下降即回滚。
 
-向量首轮结果（2026-11-30）见 `docs/VECTOR_RESULT.md`：正式集向量/混合 58/60，
-扩展集混合可回答题 36/36，`#9284` 已找回，精确术语 8/8 未退化；但扩展集
+向量首轮结果（2026-11-30）见 `docs/VECTOR_RESULT.md`：正式集向量 57/60、混合 58/60，
+扩展集混合可回答题 35/35，`#9284` 已找回，精确术语 8/8 未退化；但扩展集
 拒答 separation −0.132，硬拒答不成立。
 
 Reranker 结果（2026-12-01）见 `docs/RERANK_RESULT.md`：全局 rerank 正式集
-58/60、MRR 0.917 → 0.980，但扩展集可回答题 36/36 → 34/36，不接入；
-issue-locked rerank 保持 36/36、记录级 36/36、记录级 MRR 0.690 → 0.831，作为下一轮候选。
+58/60、MRR 0.923 → 0.980，但扩展集可回答题 35/35 → 33/35，不接入；
+issue-locked rerank 保持 35/35、记录级 35/35、记录级 MRR 0.700 → 0.829，作为下一轮候选。
 生产仍保持 BM25，混合检索作为下一轮候选，不接入“Top-1 余弦低就拒答”。
 
 ### 6.4 人工抽检流程（与 4.6 衔接）
@@ -634,10 +663,10 @@ issue-locked rerank 保持 36/36、记录级 36/36、记录级 MRR 0.690 → 0.8
 |---|---|
 | Issue 范围 | 2023-11-27 至 2026-11-26 已关闭的 **1,627 个** issue（不含 PR；索引 `data/issues_index.json`） |
 | 采集方式 | Search API 建索引 + REST API 抓正文/评论/timeline（需只读 PAT；见 2.2） |
-| 抽取 | 1,627 个 issue 已跑 LLM 抽取；产出 **2,043 条**记录，覆盖 **1,315 个** issue（312 个零记录） |
+| 抽取 | 1,627 个 issue 已跑 LLM 抽取；产出 **2,028 条**记录，覆盖 **1,313 个** issue（314 个零记录） |
 | 索引 | 当前生产是 BM25（`scripts/bm25.py` + MVP 页内 JS）；向量与 RRF 混合是实验模式；issue-locked reranker 是候选、未上线 |
 | 服务 | 静态 MVP 页已上线；FastAPI 后端 / MCP Server 待定（PROGRESS 待办 2） |
-| 评估 | 正式集 60 条：57/60；向量扩展集 50 条：BM25 基线 33/50；结果见 6.1–6.3 |
+| 评估 | 正式集 60 条：57/60；向量扩展集 49 条：BM25 基线 32/49；结果见 6.1–6.3 |
 | 不做 | GraphRAG、Agentic triage、自动关闭/回复、源码检索、微调 |
 
 MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流水线 + 评估报告 + 一份“已知问题清单”。
@@ -727,7 +756,7 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 ## 附录 B：待实测清单（实施时逐项填数）
 
 > 2026-11-30 已填：正式集 BM25 **57/60**（Recall@5 0.98、MRR 0.88）；
-> BGE-M3 首轮正式集向量/混合 **58/60**，扩展集混合可回答题 **36/36**，
+> BGE-M3 首轮正式集向量 57/60、混合 **58/60**，扩展集混合可回答题 **35/35**，
 > 但硬拒答阈值不成立。其余项仍待实测；详见 `docs/VECTOR_RESULT.md`。
 
 - [ ] 100 个样本的平均输入/输出 token、耗时、失败率（4.4、7.3）
@@ -737,9 +766,9 @@ MVP 的交付物：本设计文档 + 可运行的采集/抽取/索引/查询流�
 - [ ] 人工抽检比例（4.6）
 - [ ] 查询延迟 P50/P95（1.5）
 - [ ] 全量 LLM 抽取成本外推（7.3）
-- [ ] 是否需要向量库（当前 2,043 条用暴力余弦；规模暴涨再评估）（2.3）
+- [ ] 是否需要向量库（当前 2,028 条用暴力余弦；规模暴涨再评估）（2.3）
 - [ ] 基线（BM25 only / GitHub 关键词搜索）的 Precision@k / Recall@k（6.2、6.3）；当前 BM25 正式集 57/60、Recall@5 0.98、MRR 0.88
-- [ ] 扩展评估集是否足够（当前 50 条；abstain 仅 14 条，阈值结论需更多样本复核）（6.1）
+- [ ] 扩展评估集是否足够（当前 49 条；abstain 仅 14 条，阈值结论需更多样本复核）（6.1）
 - [ ] 14 字段 schema 是否需要扩展 `is_superseded` / 版本字段（3.9）
 
 ## 附录 C：抽取权重规则（2026-11-27，用户补充要求）

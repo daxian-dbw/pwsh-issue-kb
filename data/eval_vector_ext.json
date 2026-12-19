@@ -3,10 +3,11 @@
  "name": "PS-KB vector experiment extended eval v1",
  "notes": [
   "Separate from data/eval_formal.json, the frozen 60-case acceptance gate. This set exists only for the vector-retrieval experiment; do not use its score to replace the formal gate.",
-  "50 cases: paraphrase_qa 18, exact_term 8, paraphrase_decision 10, abstain_far 8, abstain_near 6.",
+  "49 cases: paraphrase_qa 17, exact_term 8, paraphrase_decision 10, abstain_far 8, abstain_near 6.",
   "Pass criterion matches eval_formal: the expected issue number must appear in the top 5 records. expected_record_id is extra metadata for record-level diagnostics; it does not change the pass rule.",
   "Paraphrase queries deliberately avoid copying distinctive record wording; exact_term queries intentionally use cmdlet names, parameter syntax, versions, or error text as regression controls.",
-  "Abstain labels mean 'the KB has no answer', not 'the platform is unsupported in reality'. Each abstain topic was checked absent from the 1,627 index titles and all 2,046 record texts on 2026-11-29; nearest BM25 hits were manually inspected."
+  "Abstain labels mean 'the KB has no answer', not 'the platform is unsupported in reality'. Each abstain topic was checked absent from the 1,627 index titles and all 2,046 record texts on 2026-11-29 (2,028 as of 2026-12-05); nearest BM25 hits were manually inspected.",
+  "2026-12-05: removed V-PQ-06 (issue 21073) because issue records were removed as an obsolete fixed regression; not counted as a retrieval failure."
  ],
  "cases": [
   {
@@ -53,15 +54,6 @@
    "expected": 20938,
    "expected_record_id": "PS-20938-2",
    "note": "Paraphrases the empty Target property for hardlinks."
-  },
-  {
-   "id": "V-PQ-06",
-   "kind": "qa",
-   "category": "paraphrase_qa",
-   "query": "Passing credentials to launch a process stopped working after an upgrade; what alternative should I use?",
-   "expected": 21073,
-   "expected_record_id": "PS-21073-2",
-   "note": "Paraphrases Start-Process -Credential regression and the ProcessEx/downgrade workaround."
   },
   {
    "id": "V-PQ-07",

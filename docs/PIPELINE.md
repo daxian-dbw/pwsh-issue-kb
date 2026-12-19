@@ -17,7 +17,7 @@
 ## 基线（2026-11-29 更新）
 
 - 语料：1,627 个已关闭 issue（2023-11-27 至 2026-11-26），11,588 条评论（raw 抓取口径；索引 `comment_count` 汇总为 11,597，差 9 条，见 `data/README.md`）。
-- 知识库：2,043 条记录，覆盖 1,315 个 issue，312 个 issue 零记录；置信度 high 1,632 / medium 285 / low 126；状态 resolved 421 / known_limitation 494 / workaround_available 568 / by_design 355 / not_planned 205。
+- 知识库：2,028 条记录，覆盖 1,313 个 issue，314 个 issue 零记录；置信度 high 1,619 / medium 284 / low 125；状态 resolved 418 / known_limitation 493 / workaround_available 557 / by_design 355 / not_planned 205。
 - 检索：BM25（Okapi，k1=1.2，b=0.75），正式评估 **57/60（95%），Recall@5 0.98，MRR 0.88**。评估只测检索，不测单条记录的内容忠实度。
 
 ## 冻结的规范（各轮必须用同一版）
@@ -137,7 +137,7 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 # 冒烟：验证依赖、模型下载和内存
 .venv/bin/python scripts/embed_bge_m3.py --limit 5
 
-# 全量：当前 2,043 条记录，约 8.5 MB
+# 全量：当前 2,028 条记录，约 8.5 MB
 .venv/bin/python scripts/embed_bge_m3.py
 ```
 
@@ -155,7 +155,7 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
     --out /tmp/eval_vector_ext_bm25.json
 ```
 
-正式集应为 **57/60**，扩展集 BM25 应为 **33/50**。不一致时先停下检查数据/脚本，
+正式集应为 **57/60**，扩展集 BM25 应为 **32/49**。不一致时先停下检查数据/脚本，
 不要继续看向量结果。
 
 再跑三种检索和 reranker：
@@ -179,7 +179,7 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 输出都写到 `data/generated/`，文件清单和字段说明见
 `data/generated/README.md`。当前结论：向量/混合值得作为检索候选；全局 reranker
 不接入，**issue-locked + CE** 是 Q&A 记录选择器的下一轮候选（扩展集
-answerable 36/36、记录级 36/36、记录级 MRR 0.831、CPU 约 1.0 秒/查询）。
+answerable 35/35、记录级 35/35、记录级 MRR 0.829、CPU 约 1.0 秒/查询）。
 
 ### 排障
 
@@ -234,11 +234,98 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 - 8 个 issue 各缺 1–2 条评论（评论被删，API 拿不到）：#11147、#12784、
   #21318、#23993、#25261、#25300、#25461、#25588。
 - 3 条评论拿不到 reactions：ID 1841947014、1501096095、2719200109。
-- 36 条 resolved 记录在 confidence_reason 里提到 PR 号但未写合入日期——2026-11-28 晚已完成核查与统一：重算为 35 条提到本仓库真实 PR（文档的 36 是约数，含 PS-20895-1 的“PR #19903”误称——#19903 实际是 issue，已改为“issue #19903”）；28 条追加标准措辞 `Fix confirmed by PR #N (merged YYYY-MM-DD).`，7 条不改（回归来源 PR、设计定论本身即决议、理由已写明合入日期、或所指 PR 与 resolved 依据无关）。知识库由 2,027 条增至 2,046 条时一并应用，评估重测仍 57/60（2026-12-01 清理后为 2,043 条）。
-- 约 22 条漏记候选——2026-11-28 晚已完成复核：审计点名的未定夺候选实际是 29 条（16 强 + 3 弱 + 10 边界，文档“约 22 条”是约数），补录 19 条、不补 10 条（#26366 截图文字不可读、#26635 纯重复指向、#26071 纯文档指路且 Enhancement 标签禁 answer 等）。知识库由 2,027 条增至 2,046 条（1,315 个 issue），评估重测仍 57/60（2026-12-01 清理后为 2,043 条）。
+- 36 条 resolved 记录在 confidence_reason 里提到 PR 号但未写合入日期——2026-11-28 晚已完成核查与统一：重算为 35 条提到本仓库真实 PR（文档的 36 是约数，含 PS-20895-1 的“PR #19903”误称——#19903 实际是 issue，已改为“issue #19903”）；28 条追加标准措辞 `Fix confirmed by PR #N (merged YYYY-MM-DD).`，7 条不改（回归来源 PR、设计定论本身即决议、理由已写明合入日期、或所指 PR 与 resolved 依据无关）。知识库由 2,027 条增至 2,046 条时一并应用，评估重测仍 57/60（2026-12-01 清理后 2,043 条；2026-12-05 再清理后 2,028 条）。
+- 约 22 条漏记候选——2026-11-28 晚已完成复核：审计点名的未定夺候选实际是 29 条（16 强 + 3 弱 + 10 边界，文档“约 22 条”是约数），补录 19 条、不补 10 条（#26366 截图文字不可读、#26635 纯重复指向、#26071 纯文档指路且 Enhancement 标签禁 answer 等）。知识库由 2,027 条增至 2,046 条（1,315 个 issue），评估重测仍 57/60（2026-12-01 清理后 2,043 条；2026-12-05 再清理后 2,028 条）。
 - 正式评估三处旧账未定：Ctrl+Z、PWD 应拒答用例的期望值，#13129 的去留。
 - 无显式 "Fix #N" 的修复 PR（如 #19742 的 #26120）对串内、timeline、搜索
   三个渠道均不可见。
+
+## 清理与改写知识记录（人工修正 KB）
+
+`knowledge_base.json` 是金标准，不能手工编辑；修正必须先形成审核结论，再用脚本
+应用，并保留备份、日志和评估结果。
+
+### 什么时候用哪个脚本
+
+| 工具 | 适用场景 | 不适用 |
+|---|---|---|
+| `scripts/apply_record_changes.py` | 保留 record，改 `summary` / `detail` / `type` / `status` / `confidence` / `confidence_reason`，或追加 source | 删除 record；删除已有 source |
+| `scripts/prune_records.py` | 按明确的 `record_id` 列表删除整条记录（例如过期/重复 workaround） | 改写内容 |
+| `scripts/merge_batches.py --update` | 用完整新 batch 重新抽取/覆盖记录 | 小范围清理；默认冲突会保留 KB 版 |
+
+常见流程：过期 workaround 需要删除时走 `prune_records.py`；一条记录仍然保留、但要
+替换为当前知识（例如 `#26061` 的 macOS 安装知识）时走 `apply_record_changes.py`。
+一次清理不要把一次性 manifest 放进 `data/`：manifest 是审核过程的临时产物，不是
+持久源数据；需要保留时放 review/commit 附件，或完成后删除。
+
+### `apply_record_changes.py` 的工作流
+
+1. 审核要保留的记录，写一个临时 manifest，例如 `/tmp/reviewed-edits.json`：
+
+   ```json
+   [
+    {
+     "record_id": "PS-26061-1",
+     "issue_number": 26061,
+     "set": {
+      "type": "answer",
+      "status": "resolved",
+      "confidence": "high",
+      "summary": "English summary...",
+      "detail": "English detail...",
+      "confidence_reason": "Why this confidence..."
+     },
+     "sources_add": [
+      {
+       "author": "Microsoft Learn",
+       "author_association": "NONE",
+       "is_maintainer": false,
+       "url": "https://learn.microsoft.com/..."
+      }
+     ]
+    }
+   ]
+   ```
+
+2. 先 dry-run 并检查输出：
+
+   ```bash
+   python3 scripts/apply_record_changes.py \
+       --changes /tmp/reviewed-edits.json --dry-run
+   ```
+
+3. 再应用；备份默认写 `data/generated/knowledge_base_pre_edit.json`，建议用本轮
+   专用文件名：
+
+   ```bash
+   python3 scripts/apply_record_changes.py \
+       --changes /tmp/reviewed-edits.json \
+       --backup data/generated/knowledge_base_pre_edit_round.json
+   ```
+
+4. 脚本会校验 14 字段、source 数量/非 bot、字段可改范围，原子替换 KB；
+   `record_id` / `issue_number` / `issue_title` / `issue_url` / `labels` /
+   `closed_at` / `timeline_fully_covered` 受保护。重复执行同一 manifest 是 no-op。
+   当前 `sources_add` 只追加 source，不支持删除 source；删除 source 需要另行扩展
+   工具，不能手工改 JSON。
+
+5. 删除记录用另一个脚本，显式列出 ID 和理由：
+
+   ```bash
+   python3 scripts/prune_records.py \
+       --remove PS-25865-4 PS-25865-5 \
+       --reason "Remove obsolete workarounds" \
+       --backup data/generated/knowledge_base_pre_prune_round.json
+   ```
+
+6. KB 变化后重新编码向量（`embed_bge_m3.py`），重跑正式集、向量/混合和 rerank
+   评估；检查 eval set 中是否仍有指向已删除 record 的 `expected_record_id`，
+   如有则同步删除/改标，并在 `docs/CLEANUP_LOG.md`、`docs/CLEANUP_AUDIT.md` 和
+   相关计数文档中记录。
+
+官方文档 source 的约束见 `docs/DESIGN.md` §3.5.1：只允许 Microsoft Learn 官方
+PowerShell 文档，记录仍须保留至少一条本 issue/评论/PR source，`confidence_reason`
+写明具体依据和版本。
 
 ## 数据文件清单
 
@@ -265,7 +352,7 @@ issue），步骤与初建相同，只是输入换成新时间窗：
 `build_timeline_review.py`、`apply_timeline_changes.py`、`merge_batches.py`、
 `bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`、
 `embed_bge_m3.py`、`eval_vector.py`、`rerank.py`、`eval_rerank.py`、
-`prune_records.py`）。
+`prune_records.py`、`apply_record_changes.py`）。
 一次性脚本 `scripts/build_batch_25.py` 与 `scripts/apply_fix_wording.py` 已于
 2026-11-28 按用户决定删除（减少维护成本；执行记录见 DESIGN.md C.3 与第 5 轮，
 备份文件保留）。Token 只经 stdin 传给进程，绝不写入任何文件、日志与记忆。
