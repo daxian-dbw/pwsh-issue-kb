@@ -25,8 +25,8 @@ sibling records crowd other issues out of the Top-5. Cross-encoder scores are
 not blended with RRF scores in this version.
 
 Usage:
-    python3 scripts/eval_rerank.py
-    python3 scripts/eval_rerank.py --cases data/eval_vector_ext.json \
+    python3 scripts/eval_rerank.py                    # formal split
+    python3 scripts/eval_rerank.py --split extended \
         --out data/generated/eval_rerank_ext_result.json
     python3 scripts/eval_rerank.py --limit 5      # smoke test
 
@@ -42,6 +42,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bm25 import BM25Index, load_kb
+from eval_cases import load_cases
 from eval_vector import (
     DEFAULT_INSTRUCTION,
     DEFAULT_MODEL,
@@ -211,8 +212,10 @@ def _latency_summary(values):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval_formal.json"),
-                    help="case set JSON (default: data/eval_formal.json)")
+    ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval.json"),
+                    help="unified evaluation JSON (default: data/eval.json)")
+    ap.add_argument("--split", default="formal", choices=["formal", "extended"],
+                    help="case split to evaluate (default: formal)")
     ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "generated", "vectors_bge_m3.npz"),
                     help="vectors file (default: data/generated/vectors_bge_m3.npz)")
     ap.add_argument("--model", default=DEFAULT_MODEL,
@@ -244,12 +247,11 @@ def main():
     issue_limit = max(args.issue_limit, depth)
     kb = load_kb()
     index = BM25Index(kb)
-    case_doc = json.load(open(args.cases))
-    cases = case_doc["cases"]
+    case_doc, cases = load_cases(args.cases, args.split)
     if args.limit:
         cases = cases[:args.limit]
     print(f"KB: {len(kb)} records, case set: {case_doc.get('name', args.cases)} "
-          f"({len(cases)} cases)", flush=True)
+          f"[{args.split}] ({len(cases)} cases)", flush=True)
     print(f"candidate-top: {candidate_top}, issue-limit: {issue_limit}, "
           f"top-k: {depth}, rrf-k: {args.rrf_k}", flush=True)
 
@@ -408,6 +410,7 @@ def main():
         "vectors": args.vectors,
         "cases": args.cases,
         "case_name": case_doc.get("name"),
+        "split": args.split,
         "candidate_top": candidate_top,
         "issue_limit": issue_limit,
         "top_k": depth,

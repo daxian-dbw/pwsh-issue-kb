@@ -14,7 +14,7 @@
   （`#21073`、`#24878` 已无记录）。备份：`data/generated/knowledge_base_pre_prune_11.json`。
 - **未动**：`#26061` 合并、`PS-24435-2` 改写、C/D 节均由后续单独处理。
 - **评估集同步**：`V-PQ-06` 的期望记录是已删除的 `PS-21073-2`，因此从
-  `data/eval_vector_ext.json` 移除（50 → 49 条）；这不是检索 regression。
+  `data/eval_vector_ext.json`（现合并进 `data/eval.json`）移除（50 → 49 条）；这不是检索 regression。
 - **命令**：
 
   ```bash

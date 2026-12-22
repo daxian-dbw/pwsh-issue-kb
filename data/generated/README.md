@@ -14,12 +14,12 @@
 | `knowledge_base_pre_prune_round2.json` | ~3.2 MB | `scripts/prune_records.py` | 第二轮删除前 KB 备份（2,032 条） | 无（清理时自动生成） |
 | `knowledge_base_pre_edit_round2.json` | ~3.2 MB | `scripts/apply_record_changes.py` | 第二轮改写前 KB 备份（2,028 条） | 无（清理时自动生成） |
 | `eval_formal_result.json` | ~12 KB | `scripts/eval_formal.py` | 正式验收门的 BM25 评估输出（`rows` / `summary`） | `python3 scripts/eval_formal.py` |
-| `eval_vector_result.json` | ~69 KB | `scripts/eval_vector.py` | 正式集 60 条的 BM25 / 向量 / 混合三方结果（`params` / `modes` / `focus`） | `python3 scripts/eval_vector.py` |
-| `eval_vector_ext_result.json` | ~71 KB | `scripts/eval_vector.py --cases data/eval_vector_ext.json` | 扩展集 49 条的三方结果与逐题诊断 | 见下方命令 |
-| `eval_rerank_result.json` | ~48 KB | `scripts/eval_rerank.py` | 正式集 hybrid / global / issue-locked / issue-locked+CE 对照 | `python3 scripts/eval_rerank.py` |
-| `eval_rerank_ext_result.json` | ~51 KB | `scripts/eval_rerank.py --cases data/eval_vector_ext.json` | 扩展集 rerank 对照、候选召回与记录选择诊断 | 见下方命令 |
+| `eval_vector_result.json` | ~69 KB | `scripts/eval_vector.py --split formal` | formal split 60 条的 BM25 / 向量 / 混合三方结果（`params` / `modes` / `focus`） | `python3 scripts/eval_vector.py --split formal` |
+| `eval_vector_ext_result.json` | ~71 KB | `scripts/eval_vector.py --split extended` | extended split 49 条的三方结果与逐题诊断 | 见下方命令 |
+| `eval_rerank_result.json` | ~48 KB | `scripts/eval_rerank.py --split formal` | formal split 的 hybrid / global / issue-locked / issue-locked+CE 对照 | `python3 scripts/eval_rerank.py --split formal` |
+| `eval_rerank_ext_result.json` | ~51 KB | `scripts/eval_rerank.py --split extended` | extended split 的 rerank 对照、候选召回与记录选择诊断 | 见下方命令 |
 
-当前结果（2026-12-05）：
+当前结果（2026-12-21）：
 
 | 评估集 | BM25 | 向量 | 混合 |
 |---|---:|---:|---:|
@@ -41,25 +41,23 @@ python3 scripts/embed_bge_m3.py
 python3 scripts/eval_formal.py
 
 # 3) 正式集三方对照
-python3 scripts/eval_vector.py
+python3 scripts/eval_vector.py --split formal
 
 # 4) 扩展集
-python3 scripts/eval_vector.py \
-    --cases data/eval_vector_ext.json \
+python3 scripts/eval_vector.py --split extended \
     --out data/generated/eval_vector_ext_result.json
 
 # 5) reranker（global / issue-locked，正式集 / 扩展集）
-python3 scripts/eval_rerank.py
-python3 scripts/eval_rerank.py \
-    --cases data/eval_vector_ext.json \
+python3 scripts/eval_rerank.py --split formal
+python3 scripts/eval_rerank.py --split extended \
     --out data/generated/eval_rerank_ext_result.json
 ```
 
 ## 目录约定
 
 - 只放**生成物**：向量、评估结果、抓取/切片/检查点等可重算的本地文件。
-- 不放**源数据**：`issues_index.json`、`knowledge_base.json`、`eval_formal.json`、
-  `eval_vector_ext.json`、`author_weights.json` 等进 git 的文件仍留在 `data/` 根目录。
+- 不放**源数据**：`issues_index.json`、`knowledge_base.json`、`eval.json`、
+  `author_weights.json` 等进 git 的文件仍留在 `data/` 根目录。
 - 不要手工修改这里的 JSON；需要改结论时改评估集或脚本，然后重跑。
 - 抓取/切片类的历史中间产物（`issues_raw_api.json`、timeline、reactions、
   `api_slices/`、checkpoint）已删除，当前不在本目录；重抓时用 `--out` 指向

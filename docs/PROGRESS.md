@@ -11,10 +11,10 @@
   314 个 issue 零记录；正式评估 57/60（Recall@5 0.98、MRR 0.88）；
   向量首轮已跑（BGE-M3）：正式集向量 57/60、混合 58/60，扩展集混合可回答
   35/35，但拒答阈值不成立；reranker 全局版不接入；issue-locked 保持 35/35、记录级 35/35、记录级 MRR 0.829。
-  远程 main = 0998d36；工作区有未提交改动
-  （2026-12-01：reranker 首版、实验报告、requirements 修正、eval_vector 诊断、生成物迁移到 data/generated/）；
+  本地 main = 9a1d00b；origin/main = e10d095（本地领先 2 个提交，尚未 push）。
   源码工作树约 4.7 MB（不含本地 `.venv` 与 `data/generated/` 生成物）。
-  MVP（hosted Space）已上线，与最新数据一致（2026-11-29 刷新）。
+  MVP 静态页上次记录刷新为 2026-11-29；当前工作树没有 `mvp/` 目录，未随
+  2026-12-05 清理重建，需单独确认。
 
 ## 已完成（摘要，详细过程见 docs/PIPELINE.md）
 
@@ -25,7 +25,7 @@
   （不批量抓）；置信度复核与 reactions 复核已做；正式评估 57/60。
 - 向量实验脚本已提交（`scripts/embed_bge_m3.py`、`scripts/eval_vector.py`）；
   运行说明见 `docs/PIPELINE.md`「向量 / rerank 运行」。2026-11-29
-  补充扩展评估集（`data/eval_vector_ext.json`，49 条）与 `eval_vector.py`
+  补充扩展评估集（现合并进 `data/eval.json`，49 条）与 `eval_vector.py`
   的分类 / 记录级 / 拒答阈值分析；正式集仍保持 57/60，扩展集 BM25
   基线 32/49。
 - 首轮向量实验已完成（2026-11-30，BGE-M3，CPU）：正式集 BM25 57/60、
@@ -52,7 +52,15 @@
   `#26061` 合并为 `PS-26061-1`，`PS-24435-2` 已改写；C 节保留、D 节保持现状。
   KB 2,028 条；向量与评估已重跑。详见 `docs/CLEANUP_AUDIT.md` 与
   `docs/CLEANUP_LOG.md`。
-- 下一步：合并/审计正式集与扩展集；继续 reranker/拒答验证。
+- 评估集 Phase 1 只读审计完成（2026-12-21）：60 条 formal + 49 条 extended，引用
+  完整性通过；formal 缺 id/category、旧 sample metadata 待清理，26950 两条 decision
+  和 V-PD-06 例外已标记。详见 `docs/EVAL_AUDIT.md`。
+- 评估集 Phase 2 已完成（2026-12-21）：合并为 `data/eval.json`（formal 60 +
+  extended 49），旧的两个评估文件删除；脚本改为 `--split`；
+  `eval_cases.py` 负责统一读取。合并后 formal 仍 57/60，向量/混合/rerank 结果
+  与合并前一致。
+- 下一步：用统一 split 继续筛选/验证，确定 issue-locked+CE 的生产候选；
+  继续拒答验证。
 
 ## 待办（按重要性）
 
@@ -127,9 +135,9 @@ Embedding 模型最终以正式评估上的实验成绩定；准确度优先，�
 ### D6 向量检索首轮：不替换 BM25，不接硬拒答（2026-11-30）
 
 - 检索质量：混合检索在正式集 58/60、扩展集可回答题 35/35，精确术语
-  8/8 未退化，`#9284` 已找回；向量在记录级 MRR 更高（0.843 vs 0.700）。
-- 拒答：扩展集 separation −0.132，最佳阈值 balanced accuracy 0.728，
-  只保留 52.8% 可回答题；没有可用的全局硬阈值。
+  8/8 未退化，`#9284` 已找回；向量在记录级 MRR 更高（0.8381 vs 0.700）。
+- 拒答：扩展集 separation −0.132，最佳阈值 balanced accuracy 0.7357，
+  只保留 54.3% 可回答题；没有可用的全局硬阈值。
 - 结论：暂不替换生产 BM25，不实现“Top-1 余弦低就拒答”；混合检索作为
   下一轮候选，优先补 reranker / LLM 语义校验与记录级选择。
 

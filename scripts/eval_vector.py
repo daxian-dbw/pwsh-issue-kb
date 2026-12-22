@@ -5,16 +5,14 @@ their hybrid, and compare the three side by side.
 This is the experiment harness for the vector-retrieval decision, not a CI
 gate -- the gate stays in scripts/eval_formal.py (BM25 only, 57/60).
 
-Case sets (--cases):
-    data/eval_formal.json (default, 60 cases): the frozen acceptance set.
-        Reproduces the 57/60 baseline and the three known BM25 gaps:
+Case sets (--cases, --split):
+    data/eval.json, split=formal (default, 60 cases): the frozen acceptance
+        set. Reproduces the 57/60 baseline and the known BM25 gaps:
         QA #9284 (Export-Csv newlines) and abstain Haiku / z/OS.
-    data/eval_vector_ext.json (50 cases): extended set for the vector
-        experiment -- paraphrase QA, exact-term controls, paraphrase
-        design decisions, and far/near abstention cases. It is separate
-        from the formal gate and must not replace the 57/60 score; use it
-        to measure semantic recall, regression, and abstention threshold
-        headroom.
+    data/eval.json, split=extended (49 cases): diagnostic set -- paraphrase
+        QA, exact-term controls, paraphrase design decisions, and far/near
+        abstention cases. It is separate from the formal gate and must not
+        replace the 57/60 score.
     Any JSON with a top-level "cases" array works. Optional case fields:
         category (grouping), expected_record_id (record-level diagnostics),
         note. The pass rule stays issue-level: expected issue in top-5.
@@ -44,14 +42,14 @@ model's recommended query format. Records were embedded as plain text
 without it, for an ablation.
 
 Usage:
-    python3 scripts/eval_vector.py [--cases data/eval_formal.json]
+    python3 scripts/eval_vector.py [--split formal|extended]
         [--mode all|bm25|vector|hybrid]
         [--vectors data/generated/vectors_bge_m3.npz] [--model BAAI/bge-m3]
         [--top-k 5] [--vector-top 50] [--rrf-k 60]
         [--out data/generated/eval_vector_result.json]
 
     # expanded set, keep its result separate from the formal one
-    python3 scripts/eval_vector.py --cases data/eval_vector_ext.json \
+    python3 scripts/eval_vector.py --split extended \
         --out data/generated/eval_vector_ext_result.json
 
 Requirements for vector/hybrid modes: torch + sentence-transformers
@@ -65,6 +63,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bm25 import BM25Index, load_kb
+from eval_cases import load_cases
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -244,9 +243,10 @@ def run_eval(rank_fn, cases):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval_formal.json"),
-                    help="case set JSON (default: data/eval_formal.json; "
-                         "use data/eval_vector_ext.json for the expanded set)")
+    ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval.json"),
+                    help="unified evaluation JSON (default: data/eval.json)")
+    ap.add_argument("--split", default="formal", choices=["formal", "extended"],
+                    help="case split to evaluate (default: formal)")
     ap.add_argument("--mode", default="all", choices=["all", "bm25", "vector", "hybrid"],
                     help="which retrieval to evaluate (default: all)")
     ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "generated", "vectors_bge_m3.npz"),
@@ -270,10 +270,9 @@ def main():
 
     kb = load_kb()
     index = BM25Index(kb)
-    case_doc = json.load(open(args.cases))
-    cases = case_doc["cases"]
+    case_doc, cases = load_cases(args.cases, args.split)
     print(f"KB: {len(kb)} records, case set: {case_doc.get('name', args.cases)} "
-          f"({len(cases)} cases)", flush=True)
+          f"[{args.split}] ({len(cases)} cases)", flush=True)
 
     modes = ["bm25", "vector", "hybrid"] if args.mode == "all" else [args.mode]
     need_vectors = any(m in ("vector", "hybrid") for m in modes)
@@ -301,6 +300,8 @@ def main():
     depth = max(args.top_k, 5)
 
     def embed_query(q):
+        if model is None:
+            raise RuntimeError("query model is required for vector/hybrid modes")
         return model.encode([instruction + q], normalize_embeddings=True,
                             show_progress_bar=False, convert_to_numpy=True)[0]
 
@@ -419,7 +420,7 @@ def main():
                   f"abstain {best_threshold['abstain_pass_rate']})")
 
     params = {"model": args.model, "vectors": args.vectors,
-              "cases": args.cases, "case_name": case_doc.get("name"),
+              "cases": args.cases, "case_name": case_doc.get("name"), "split": args.split,
               "top_k": args.top_k, "depth": depth, "vector_top": args.vector_top,
               "rrf_k": args.rrf_k,
               "query_instruction": instruction or None,

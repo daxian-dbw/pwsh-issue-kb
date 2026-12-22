@@ -1,6 +1,6 @@
 # Reranker 实验报告：global vs issue-locked
 
-> 日期：2026-12-05
+> 日期：2026-12-17（第二轮清理后重跑）
 > 状态：global reranker 不接入；issue-locked reranker 有明确收益，作为下一轮候选。
 > 数据：扩展集 49 条（#21073 记录删除后移除了 V-PQ-06）。
 > 代码：`scripts/rerank.py`、`scripts/eval_rerank.py`；结果在
@@ -17,6 +17,10 @@
 - 内容清理（2026-12-01）：`#23197` 的 3 条过期 7.4 workaround 已从 active KB
   删除，只保留 `PS-23197-1` root_cause；因此 issue-locked 不再有 `23197`
   记录选择失败。
+- 第二轮清理（2026-12-05）：删除 `#25865`/`#26061` 的 4 条过期 workaround，
+  合并 `#26061` 为 `PS-26061-1`，改写 `PS-24435-2`；当前 KB 为 2,028 条。
+  本轮表格是清理后的重跑结果；正式集向量因该改写为 57/60，但混合和
+  rerank 的正式集仍为 58/60。
 - 建议：**global reranker 放弃；issue-locked 作为 Q&A 记录选择器的下一轮
   候选**，继续做更大样本验证后再决定生产。
 
@@ -50,9 +54,8 @@
 # 正式集：写 data/generated/eval_rerank_result.json
 .venv/bin/python scripts/eval_rerank.py
 
-# 扩展集：显式指定 cases 和输出
-.venv/bin/python scripts/eval_rerank.py \
-    --cases data/eval_vector_ext.json \
+# 扩展集：显式指定 split 和输出
+.venv/bin/python scripts/eval_rerank.py --split extended \
     --out data/generated/eval_rerank_ext_result.json
 ```
 
@@ -80,16 +83,16 @@
 | 模式 | 通过 | 可回答题（issue 级） | MRR | #9284 排名 | CE 延迟 p50 |
 |---|---:|---:|---:|---:|---:|
 | hybrid | 58/60 | 58/58 | 0.9230 | 5 | — |
-| hybrid_rerank | 58/60 | 58/58 | **0.9799** | **1** | 3.4 s |
+| hybrid_rerank | 58/60 | 58/58 | **0.9799** | **1** | 3.3 s |
 | hybrid_issue_locked | 58/60 | 58/58 | 0.9259 | 5 | — |
 | hybrid_issue_locked_rerank | 58/60 | 58/58 | 0.9259 | 5 | **1.3 s** |
 
 正式集的可回答题在四种模式下都全部命中。global reranker 提升了 MRR 和
 `#9284` 排名；issue-locked 在正式集上小幅提升 MRR（0.9230 → 0.9259），没有回退。
 
-CE 延迟（p50 / p95）：正式集 global **3.4 / 4.2 秒**，issue-locked
-**1.3 / 1.7 秒**；扩展集 global **3.3 / 4.3 秒**，issue-locked
-**1.0 / 1.8 秒**。issue-locked 只对选中的 issue 内部记录打分，因此同时降低了
+CE 延迟（p50 / p95）：正式集 global **3.3 / 4.2 秒**，issue-locked
+**1.3 / 1.7 秒**；扩展集 global **3.3 / 4.2 秒**，issue-locked
+**1.0 / 1.6 秒**。issue-locked 只对选中的 issue 内部记录打分，因此同时降低了
 调用量和延迟。
 
 ## 扩展集结果
@@ -157,16 +160,15 @@ CE 延迟（p50 / p95）：正式集 global **3.4 / 4.2 秒**，issue-locked
 ## 复现
 
 ```bash
-.venv/bin/python scripts/eval_rerank.py
-.venv/bin/python scripts/eval_rerank.py \
-    --cases data/eval_vector_ext.json \
+.venv/bin/python scripts/eval_rerank.py --split formal
+.venv/bin/python scripts/eval_rerank.py --split extended \
     --out data/generated/eval_rerank_ext_result.json
 ```
 
 ## 限制
 
 - 扩展集只有 49 条、35 条可回答题；1 条记录差异都会显著改变比例。
-- `23197` 与 `#21073` 的清理改变了指标（`V-PQ-06` 因记录删除而移出扩展集）；这是知识库时效性修正，不应算作 reranker 的模型提升。
+- `23197`、`#21073` 和 `#26061`/`#25865` 的清理改变了指标（`V-PQ-06` 因记录删除而移出扩展集）；这是知识库时效性修正，不应算作 reranker 的模型提升。
 - 只测了一个 reranker 模型、一个候选深度（20）、一个 batch size。
 - 没有做 CE 分数与 RRF 分数的加权融合。
 - 评估只测检索命中，不测答案内容忠实度；没有测试 MPS。

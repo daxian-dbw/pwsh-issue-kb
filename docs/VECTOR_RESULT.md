@@ -142,9 +142,9 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 
 .venv/bin/python scripts/embed_bge_m3.py
-.venv/bin/python scripts/eval_vector.py --out data/generated/eval_vector_result.json
-.venv/bin/python scripts/eval_vector.py \
-    --cases data/eval_vector_ext.json \
+.venv/bin/python scripts/eval_vector.py --split formal \
+    --out data/generated/eval_vector_result.json
+.venv/bin/python scripts/eval_vector.py --split extended \
     --out data/generated/eval_vector_ext_result.json
 ```
 

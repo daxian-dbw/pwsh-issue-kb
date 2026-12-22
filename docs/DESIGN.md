@@ -170,8 +170,7 @@
 | `data/issues_index.json` | 是 | 0.9 MB | 1,627 个已关闭 issue 的索引（不含正文） | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
 | `data/knowledge_base.json` | 是 | 3.4 MB | 2,028 条知识记录，**金标准** | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py`、`embed_bge_m3.py` |
 | `data/author_weights.json` | 是 | 9 KB | 冻结的作者权重规则；**没有脚本读取**，供抽取/核查查阅 | 人工、抽取模型 |
-| `data/eval_formal.json` | 是 | 9 KB | 60 条正式评估集（验收门） | `eval_formal.py`、`eval_vector.py` |
-| `data/eval_vector_ext.json` | 是 | 17 KB | 49 条向量实验扩展集（不是验收门） | `eval_vector.py --cases` |
+| `data/eval.json` | 是 | 31 KB | 统一评估集：formal 60（验收门）+ extended 49（诊断集） | `eval_formal.py`、`eval_vector.py`、`eval_rerank.py` |
 | `data/generated/README.md` | 是 | 3 KB | 本地生成物清单、格式与重建命令 | 人工查阅 |
 | `data/generated/eval_formal_result.json` | 否 | 约 12 KB | 正式评估输出 | 人工查阅 |
 | `data/generated/vectors_bge_m3.npz` | 否 | 约 8.5 MB | 向量 sidecar（实验阶段） | `eval_vector.py` |
@@ -576,17 +575,17 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 
 ### 6.1 测试集
 
-当前有两套评估集，用途不同，**不要混用分数**：
+当前有一个统一评估文件，按 `split` 分层，**不要混用分数**：
 
-| 文件 | 规模 | 用途 | 是否验收门 |
-|---|---|---|---|
-| `data/eval_formal.json` | 60 条 | 正式验收集：duplicate 25、qa 22、decision 11、abstain 2 | **是**；57/60 是当前基线，Dockerfile / `eval_formal.py` 以此为准 |
-| `data/eval_vector_ext.json` | 49 条 | 向量实验扩展集：paraphrase_qa 17、exact_term 8、paraphrase_decision 10、abstain_far 8、abstain_near 6 | 否；只用于判断向量是否值得接入 |
+| 文件 / split | 规模 | 用途 | 是否验收门 |
+|---|---:|---|---|
+| `data/eval.json` / `formal` | 60 条 | 正式验收集：duplicate 25、qa 22、decision 11、abstain 2 | **是**；57/60 是当前基线，Dockerfile / `eval_formal.py` 以此为准 |
+| `data/eval.json` / `extended` | 49 条 | 诊断集：paraphrase_qa 17、exact_term 8、paraphrase_decision 10、abstain_far 8、abstain_near 6 | 否；只用于判断向量 / reranker 是否值得继续 |
 
-两套 JSON 的 case 字段：
-
-- 必填：`kind`（`duplicate` / `qa` / `decision` / `abstain`）、`query`、`expected`（期望命中的 issue 号；abstain 为 `null`）。
-- 扩展集额外字段：`id`、`category`、`expected_record_id`（记录级诊断用）、`note`。
+统一 case 字段：`id`、`split`、`kind`（`duplicate` / `qa` / `decision` / `abstain`）、
+`category`、`query`、`expected`（期望 issue 号；abstain 为 `null`）、
+`expected_record_id`（记录级诊断，formal 为 `null`）、`note`。
+formal 的 `category` 当前等于 `kind`；formal 没有记录级标签，不凭空补。
 - 通过规则（两套一致）：`expected` 出现在 Top-5 记录所属 issue 中即通过；abstain 的旧规则是“无命中或 Top-1 的 `confidence` 为 `low`”，但它不是可靠的拒答指标，真正的判据见 6.2 的余弦分布。
 
 建设方法：
@@ -629,11 +628,11 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 
 ### 6.3 评估流程
 
-1. **冻结正式集**（`data/eval_formal.json`），不再改题；扩展集可以迭代，但每次迭代要保留旧结果以便对比。
-2. **跑 BM25 基线**：`scripts/eval_formal.py` 必须保持 57/60；`scripts/eval_vector.py --mode bm25` 在正式集上必须复现同一分数，在扩展集上得到 32/49（当前基线，作为向量对比的参照）。
+1. **冻结 `eval.json` 的 formal split**，不再改题；extended split 可以迭代，但每次迭代要保留旧结果以便对比。
+2. **跑 BM25 基线**：`scripts/eval_formal.py` 必须保持 57/60；`scripts/eval_vector.py --split formal --mode bm25` 在正式集上必须复现同一分数，`--split extended --mode bm25` 在扩展集上得到 32/49（当前基线，作为向量对比的参照）。
 3. **跑向量 / 混合**：先编码（`embed_bge_m3.py`），再跑两套集：
-   - 正式集：`--cases data/eval_formal.json --out data/generated/eval_vector_result.json`；
-   - 扩展集：`--cases data/eval_vector_ext.json --out data/generated/eval_vector_ext_result.json`。
+   - 正式集：`--split formal --out data/generated/eval_vector_result.json`；
+   - 扩展集：`--split extended --out data/generated/eval_vector_ext_result.json`。
 4. **判定**：三条同时满足才接入向量——正式集不跌破 57、扩展集 paraphrase 类有可解释提升且 exact_term 不退化、拒答余弦存在稳定阈值。任何一条不满足就保持 BM25。
 5. **错误分析**：把失败分类为“检索没召回 / 召回但排序错 / 抽取结论就错 / 引用指错 / 拒答阈值不可分”，按类别定下一轮优化；不要用调测试集的方式掩盖问题。
 6. **回归**：每次改模型、改文本拼装、改 chunk、改 RRF 参数后，都重跑正式集 + 扩展集；正式集下降即回滚。

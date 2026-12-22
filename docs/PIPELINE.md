@@ -31,7 +31,7 @@
   按证据缺口按需触发核查、GraphQL `ClosedEvent.closer` 优先、fix 验证标准句式。
 - `data/author_weights.json`：maintainer / trusted 非 maintainer / contributor
   权重表（含 sdwheeler 与全员非 bot contributor 高权重）。
-- `data/eval_formal.json`：60 个 case 的正式评估集（验收门）。
+- `data/eval.json`：统一评估集；`split=formal` 60 条验收门、`split=extended` 49 条诊断集。
 
 ## 五轮流程（2026-11-27 实际走过的）
 
@@ -149,9 +149,8 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 先跑 BM25 基线，确认评估脚本本身正常：
 
 ```bash
-.venv/bin/python scripts/eval_vector.py --mode bm25
-.venv/bin/python scripts/eval_vector.py --mode bm25 \
-    --cases data/eval_vector_ext.json \
+.venv/bin/python scripts/eval_vector.py --split formal --mode bm25
+.venv/bin/python scripts/eval_vector.py --split extended --mode bm25 \
     --out /tmp/eval_vector_ext_bm25.json
 ```
 
@@ -162,17 +161,15 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 
 ```bash
 # 正式集：BM25 / 向量 / 混合
-.venv/bin/python scripts/eval_vector.py
+.venv/bin/python scripts/eval_vector.py --split formal
 
 # 扩展集：BM25 / 向量 / 混合
-.venv/bin/python scripts/eval_vector.py \
-    --cases data/eval_vector_ext.json \
+.venv/bin/python scripts/eval_vector.py --split extended \
     --out data/generated/eval_vector_ext_result.json
 
 # reranker：正式集与扩展集，一次跑四种模式
-.venv/bin/python scripts/eval_rerank.py
-.venv/bin/python scripts/eval_rerank.py \
-    --cases data/eval_vector_ext.json \
+.venv/bin/python scripts/eval_rerank.py --split formal
+.venv/bin/python scripts/eval_rerank.py --split extended \
     --out data/generated/eval_rerank_ext_result.json
 ```
 
@@ -196,7 +193,7 @@ answerable 35/35、记录级 35/35、记录级 MRR 0.829、CPU 约 1.0 秒/查�
 以扩展到三年前至今的全部已关闭 issue 为例（即抓取 2023-11-27 之前已关闭的
 issue），步骤与初建相同，只是输入换成新时间窗：
 
-1. 冻结规则：用同一版 DESIGN.md、author_weights.json、eval_formal.json。
+1. 冻结规则：用同一版 DESIGN.md、author_weights.json、eval.json（formal split）。
 2. 抓取新时间窗：`scripts/fetch_api.py` 按关闭日期分段抓（GitHub 搜索上限
    1000 条，必须分段；先备份 `data/issues_index.json`，见 README 复用手册），
    再抓 reactions、timeline；新切片、新批次编号顺延（record_id 含 issue 号，
@@ -339,7 +336,7 @@ PowerShell 文档，记录仍须保留至少一条本 issue/评论/PR source，`
 快照包 `raw-data-2026-11-26` 恢复）。
 
 衍生文件：`data/knowledge_base.json`（金标准）、
-`data/eval_formal.json`（验收集）、`data/eval_vector_ext.json`（向量扩展集）；
+`data/eval.json`（统一评估集：formal 60 / extended 49）；
 评估结果由脚本写到 `data/generated/`（本地，不进 git）。核查报告与改动清单（`data/timeline_pr_sweep.md`、
 `data/pr_status_sweep.md`、`data/timeline_pr_changes.json`）与采集报告
 `data/fetch_report.md` 已于 2026-11-29 删除，仅存于 git 历史；核查教训已移入
@@ -351,8 +348,8 @@ PowerShell 文档，记录仍须保留至少一条本 issue/评论/PR source，`
 `fetch_closer.py`、`fetch_index_search.py`、
 `build_timeline_review.py`、`apply_timeline_changes.py`、`merge_batches.py`、
 `bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`、
-`embed_bge_m3.py`、`eval_vector.py`、`rerank.py`、`eval_rerank.py`、
-`prune_records.py`、`apply_record_changes.py`）。
+`embed_bge_m3.py`、`eval_vector.py`、`eval_rerank.py`、`eval_cases.py`、
+`rerank.py`、`prune_records.py`、`apply_record_changes.py`）。
 一次性脚本 `scripts/build_batch_25.py` 与 `scripts/apply_fix_wording.py` 已于
 2026-11-28 按用户决定删除（减少维护成本；执行记录见 DESIGN.md C.3 与第 5 轮，
 备份文件保留）。Token 只经 stdin 传给进程，绝不写入任何文件、日志与记忆。

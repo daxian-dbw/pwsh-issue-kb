@@ -10,9 +10,8 @@
 | `knowledge_base.json` | 是 | 3.4 MB | `merge_batches.py`、人工核查修正 | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py` |
 | `issues_index.json` | 是 | 0.9 MB | `fetch_index_search.py` | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
 | `author_weights.json` | 是 | 9 KB | 人工维护（冻结规则） | 抽取与核查时人工/模型查阅，**没有脚本读取它** |
-| `eval_formal.json` | 是 | 9 KB | 人工维护（验收集 v2） | `eval_formal.py`、`eval_vector.py` |
-| `eval_vector_ext.json` | 是 | 17 KB | 人工维护（向量实验扩展集，2026-11-29） | `eval_vector.py --cases` |
-| `generated/` | 否（README 除外） | ~12 MB | 向量/评估脚本 | `eval_vector.py`、人工查阅；清单见 `generated/README.md` |
+| `eval.json` | 是 | 31 KB | 人工维护（2026-12-21 统一 formal/extended） | `eval_formal.py`、`eval_vector.py`、`eval_rerank.py` |
+| `generated/` | 否（README 除外） | ~21 MB | 向量/评估脚本 | `eval_vector.py`、人工查阅；清单见 `generated/README.md` |
 
 ## knowledge_base.json — 知识库本体（金标准）
 
@@ -61,34 +60,36 @@ sdwheeler）、以及“所有非 bot contributor 均为高权重，等同 maint
 查阅的规则文档，规则正文在 `docs/DESIGN.md` 附录 C。改规则要同步改
 两处（本文件与 DESIGN.md）。
 
-## eval_formal.json — 正式评估集（验收门）
+## eval.json — 统一评估集
 
-60 条 case：duplicate 25、qa 22、decision 11、abstain 2；每条含
-`kind`、`query`、`expected`。这是验收标准：`eval_formal.py` 必须跑出
-57/60（Recall@5 0.98、MRR 0.88），Dockerfile 默认也跑它当冒烟测试。
-`eval_vector.py` 复用同一套题做三方对照。
+109 条 case，统一字段：`id`、`split`、`kind`、`category`、`query`、
+`expected`、`expected_record_id`、`note`。顶层 `schema_version` / `splits`
+定义：
 
-评估结果由 `eval_formal.py` 写到
-`data/generated/eval_formal_result.json`（本地生成物，不进 git）。
+- `split=formal`：**60 条**，正式验收 gate（duplicate 25、qa 22、decision 11、
+  abstain 2）；`eval_formal.py` 默认只跑这一 split，必须保持 **57/60**。
+- `split=extended`：**49 条**，诊断集（paraphrase_qa 17、exact_term 8、
+  paraphrase_decision 10、abstain_far 8、abstain_near 6）；不替代 formal gate。
 
-## eval_vector_ext.json — 向量实验扩展集（不进验收门）
+formal 的 `expected_record_id` 为 `null`（此前没有记录级标签）；extended 保留
+`expected_record_id` 记录级诊断。`category` 在 formal 中当前等于 `kind`。
+通过规则：期望 issue 出现在 Top-5；`expected_record_id` 不改变通过规则。
+两套 split 绝不能用同一个通过率笼统比较。
 
-49 条 case，用于判断向量检索是否值得接入，**不替代** `eval_formal.json`
-的 60 条正式验收门。构成：`paraphrase_qa` 17、`exact_term` 8、
-`paraphrase_decision` 10、`abstain_far` 8、`abstain_near` 6。
+使用：
 
-字段：`id`、`kind`（qa / decision / abstain）、`category`、`query`、
-`expected`（期望 issue 号；abstain 为 `null`）、`expected_record_id`
-（记录级诊断）、`note`。通过规则与正式集一致：期望 issue 出现在 Top-5
-即通过；`expected_record_id` 只用于额外的记录级指标，不改变通过规则。
+```bash
+python3 scripts/eval_formal.py                         # formal gate
+python3 scripts/eval_vector.py --split formal
+python3 scripts/eval_vector.py --split extended
+python3 scripts/eval_rerank.py --split formal
+python3 scripts/eval_rerank.py --split extended \
+    --out data/generated/eval_rerank_ext_result.json
+```
 
-用途：
-`eval_vector.py --cases data/eval_vector_ext.json --out data/generated/eval_vector_ext_result.json`。
-BM25 基线为 32/49（paraphrase_qa 15/17、exact_term 8/8、
-paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同时
-保持 exact_term 不退化。abstain 的 14 条只表示“KB 里没有答案”，不表示
-现实中不支持该平台；主题已逐条核对不在 1,627 个 index 标题与 2,028 条
-记录正文中。
+统一评估集由 2026-12-21 的 Phase-1 只读审计确认引用完整性后合并；审计报告见
+`docs/EVAL_AUDIT.md`。旧的 `eval_formal.json` / `eval_vector_ext.json` 已删除，
+git 历史可追溯。
 
 ## generated/ — 本地生成物目录
 
@@ -96,13 +97,13 @@ paraphrase_decision 7/10）；向量/混合应重点改善 paraphrase 类，同�
 全部被 `.gitignore` 排除，也不进 Docker 镜像。当前文件清单、格式、
 产生者与重建命令见 **`data/generated/README.md`**。
 
-当前包含（2026-12-01）：
+当前包含（2026-12-21）：
 
 - `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,028×1024，
   float32，约 8.5 MB）及对应的 `record_ids`。
 - `eval_formal_result.json`：`eval_formal.py` 的正式评估输出。
-- `eval_vector_result.json`：`eval_vector.py` 在正式集上的三方对照结果。
-- `eval_vector_ext_result.json`：`eval_vector.py` 在扩展集上的结果。
-- `eval_rerank_result.json`：`eval_rerank.py` 在正式集上的 rerank 对照。
-- `eval_rerank_ext_result.json`：`eval_rerank.py` 在扩展集上的结果。
+- `eval_vector_result.json`：`eval_vector.py --split formal` 的三方对照结果。
+- `eval_vector_ext_result.json`：`eval_vector.py --split extended` 的结果。
+- `eval_rerank_result.json`：`eval_rerank.py --split formal` 的 rerank 对照。
+- `eval_rerank_ext_result.json`：`eval_rerank.py --split extended` 的结果。
 - 结果解读与判定见 `docs/VECTOR_RESULT.md` 与 `docs/RERANK_RESULT.md`。
