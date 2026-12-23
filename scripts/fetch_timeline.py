@@ -7,8 +7,8 @@
   合入自动关闭）、cross-referenced 事件（哪些 PR/issue 引用过本 issue，含 PR
   正文里的 "Fix #N"）、labeled/unlabeled 事件。评论里看不到的修复 PR
   （如 #26277 的 #26291）会在 timeline 里出现。
-- 断点续跑：每 25 个 issue 写一次 data/issues_timeline_api.json（即 --out 文件本身）；
-  已抓的 issue 跳过。顽固失败记入 data/timeline_skipped.json。
+- 断点续跑：每 25 个 issue 写一次 --out 文件本身；已抓的 issue 跳过。
+  顽固失败记入与 --out 同目录的 timeline_skipped.json（默认 data/）。
 """
 import argparse
 import json

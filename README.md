@@ -85,9 +85,9 @@ powershell-kb/
 
 | 脚本 | 用途 | 依赖 | 典型命令 |
 |---|---|---|---|
-| `scripts/fetch_index_search.py` | **建索引（唯一路线）**：走 Search API（需只读 PAT），不用 HTML；state/state_reason 已归一化为 GraphQL 枚举串、labels 已排序；单次查询超 1000 条时拒绝执行，须按关闭日期分段 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"` |
+| `scripts/fetch_index_search.py` | **建索引（唯一路线）**：走 Search API（需只读 PAT），不用 HTML；state/state_reason 已归一化为 GraphQL 枚举串、labels 已排序；单次查询超 1000 条时拒绝执行，须按关闭日期分段；第 10 页后停止请求，避免 901–1000 条时第 11 页 422 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"` |
 | `scripts/fetch_api.py` | **推荐**：走 REST API 抓 issue 全文 + **完整**评论（分页拉全），断点续跑 | 标准库（urllib） | 见下 |
-| `scripts/fetch_timeline.py` | 走 REST API 抓每个 issue 的 timeline events（`closed` / `cross-referenced` / `labeled`；**必抓项**，见 DESIGN.md §2.2 与附录 C.3），断点续跑 | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_timeline.py` |
+| `scripts/fetch_timeline.py` | 走 REST API 抓每个 issue 的 timeline events（`closed` / `cross-referenced` / `labeled`；**必抓项**，见 DESIGN.md §2.2 与附录 C.3），断点续跑；skip 文件写到 `--out` 同目录（默认 `data/`） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_timeline.py` |
 | `scripts/fetch_pr_refs.py` | 搜索 API 按 issue 号找引用 PR（修复 PR 发现渠道，30 次/分钟；REST/GraphQL timeline 均不返回 cross-referenced 事件，见 DESIGN.md 附录 C.3） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_pr_refs.py` |
 | `scripts/fetch_reactions.py` | 走 reactions API 抓每条评论的点赞数（+1 等），断点续跑（每 25 条存一次） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_reactions.py [--src ... --out ...]` |
 | `scripts/fetch_crossrefs.py` | GraphQL 查每个 issue 的 CrossReferencedEvent（实测全库 0 条，阴性结果留档；默认只查 resolved 相关 issue） | 标准库（urllib） | `echo <PAT> \| python3 scripts/fetch_crossrefs.py [--issues ... --out ...]` |
@@ -172,7 +172,7 @@ python3 scripts/eval_formal.py
 ```
 
 中断后续跑：`fetch_api.py`、`fetch_timeline.py`、`fetch_reactions.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`fetch_closer.py` 与 `fetch_index_search.py` 都是断点续跑的，
-重跑同一条命令会自动跳过已完成的部分（checkpoint 在 `data/checkpoint_*.json`；timeline、reactions、PR 引用、cross-references 靠 `--out` 文件本身续跑）。
+重跑同一条命令会自动跳过已完成的部分（checkpoint 在 `data/checkpoint_*.json`；timeline、reactions、PR 引用、cross-references 靠 `--out` 文件本身续跑；`fetch_timeline.py` 的 `timeline_skipped.json` 写在 `--out` 同目录，因此把 `--out` 放 `data/generated/` 时 skip 文件也在那里）。
 
 ## 数据格式要点
 

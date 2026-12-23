@@ -41,6 +41,9 @@ THE 1000-RESULT LIMIT (READ THIS BEFORE RUNNING)
       closed:2026-01-01..2026-11-26 -> 350
     Rule of thumb: keep each range under ~6 months so its count stays
     well below 1000, and always check the printed total_count.
+    A query may return 901-1000 matches; after page 10 is saved, the script
+    stops instead of requesting page 11 (GitHub returns HTTP 422 beyond
+    the 1000-result page ceiling).
 
 TOKEN
     Reads a GitHub PAT from stdin, first line only. The token is kept

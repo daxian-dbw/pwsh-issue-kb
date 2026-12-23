@@ -39,7 +39,8 @@
 
 - 索引：`scripts/fetch_index_search.py`（Search API，需只读 PAT；2026-11-29
   起唯一建索引路线，HTML 路线 `scripts/fetch_issues.py` 已删除），按关闭日期分
-  5 段抓（GitHub 搜索上限 1000 条，必须分段；超 1000 条时拒绝执行），结果
+  5 段抓（GitHub 搜索上限 1000 条，必须分段；超 1000 条时拒绝执行；第 10 页
+  写完后停止请求，避免 901–1000 条时第 11 页返回 422），结果
   `data/issues_index.json`。
 - 正文 + 全量评论：`scripts/fetch_api.py`（token 从 stdin 读，不落盘），REST
   分页，每 25 个 issue 存一次断点，可断点续抓。结果
@@ -49,7 +50,8 @@
 - 点赞：`scripts/fetch_reactions.py`，结果 `data/comment_reactions.json`
   （11,585/11,588 条评论；3 条顽固拿不到）。
 - Timeline：`scripts/fetch_timeline.py`，结果 `data/issues_timeline_api.json`
-  （31,909 条事件）。REST timeline 给得出关闭者与时间、标签历史，给不出
+  （31,909 条事件）；`--out` 指到其他目录时，`timeline_skipped.json` 写到同一
+  目录。REST timeline 给得出关闭者与时间、标签历史，给不出
   "closed in #PR"（全库 1,814 个 closed 事件 commit 字段全空）。
 
 ### 第 1 轮：抽取（非确定性——差异的主要来源）
