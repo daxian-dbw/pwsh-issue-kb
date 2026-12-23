@@ -12,6 +12,7 @@
 """
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -89,9 +90,10 @@ def main():
         done = json.load(open(args.out))
     except Exception:
         done = {}
+    skipped_path = os.path.join(os.path.dirname(args.out), "timeline_skipped.json")
     skipped = []
     try:
-        skipped = json.load(open("data/timeline_skipped.json"))
+        skipped = json.load(open(skipped_path))
     except Exception:
         pass
     skipped_nums = {s["number"] for s in skipped}
@@ -105,7 +107,7 @@ def main():
         except Exception as e:
             print(f"#{n} FAILED: {e}", file=sys.stderr)
             skipped.append({"number": n, "error": str(e)[:200]})
-            json.dump(skipped, open("data/timeline_skipped.json", "w"),
+            json.dump(skipped, open(skipped_path, "w"),
                       ensure_ascii=False, indent=1)
             continue
         done[str(n)] = events if events is not None else []

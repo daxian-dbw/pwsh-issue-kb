@@ -2,8 +2,8 @@
 
 - **项目**：PowerShell Issue 知识库（PowerShell Knowledge Base，简称 PS-KB）
 - **目标仓库**：`PowerShell/PowerShell`
-- **版本**：v0.4（2026-12-05 增加官方产品文档来源规则）
-- **日期**：2026-11-26 初稿；2026-12-05 更新
+- **版本**：v0.5（2026-12-22 清理已退役的采集说明）
+- **日期**：2026-11-26 初稿；2026-12-22 更新
 - **范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue
 - **已验证规模**：该时间窗内已关闭 issue 共 **1627 个（不含 PR）**；当前开放 issue 约 **1696 个**（第三方统计口径，截至 2026-11-26 前后）
 - **状态说明**：本文数字只采用上述已验证数字；凡未实测的量（如平均 token 数、抽取耗时、检索准确率）一律标注为「待实测」，不做编造。
@@ -88,7 +88,7 @@
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  清洗与知识抽取层（Cleaning & Extraction Layer）                   │
-│  - 清洗：去 HTML、去模板样板、去机器人噪声、去重、语言识别          │
+│  - 清洗：规范化正文、去模板样板、去机器人噪声、去重、语言识别        │
 │  - 结构化抽取：LLM 按第 4 章规则抽取 knowledge_record             │
 │  - 去噪：区分 maintainer 定性 vs 社区猜测；识别过时 / 被推翻结论    │
 │  - 人工抽检：抽样复核抽取质量，错误回流修正                        │
@@ -107,7 +107,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │  采集层（Ingestion Layer）                                        │
 │  - 首选：GitHub REST / GraphQL（需只读 PAT，5000 次/小时）         │
-│  - 采集一律走 API（用户提供 PAT；HTML 路线已删，见 2.2）               │
+│  - 采集一律走 GitHub API（用户提供只读 PAT，见 2.2）                  │
 │  - 增量同步：按 updated_at / closed_at 增量拉取，幂等写入           │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -119,13 +119,14 @@
 **已验证的约束（直接采用，不重新猜测）：**
 
 - 本机未登录 GitHub；匿名 REST API 在共享出口 IP 上已被限流，返回 403 `rate limit exceeded`。
-- `github.com` 的 HTML 页面可正常抓取（已验证：issue 列表页和单个 issue 页 HTTP 200；页面内嵌有 `application/json` 的 React payload，含 issue 正文 `bodyHTML` 与 timeline 评论）。
-- 当前走 REST + Search API（需只读 PAT，5,000 次/小时）；GraphQL 只用于 `ClosedEvent.closer` 等 REST 给不出的字段（见下）。
+- 当前采集走 GitHub REST + Search API（需只读 PAT，5,000 次/小时）；GraphQL 只用于 `ClosedEvent.closer` 等 REST 给不出的字段（见下）。
 
-**据此定采集策略（2026-11-29 更新：全走 API，HTML 路线已删）：**
+**采集策略（2026-11-29 起，用户决定：抓取信息都走 API，由用户提供 PAT）：**
 
-- **2026-11-27 MVP 阶段（无 PAT，曾用 HTML 抓取；已退役）**：当时匿名 REST 被共享出口 IP 限流，索引与详情走 `github.com` HTML 页面（脚本 `scripts/fetch_issues.py`，已于 2026-11-29 删除，仅存于 git 历史）。该阶段的抓取对象、解析方式与风险记录见 git 历史，不再作为现行方法。
-- **2026-11-29 起（用户决定：以后抓取信息都走 API，由用户提供 PAT）**：索引用 `scripts/fetch_index_search.py`（Search API）建，详情、正文与评论用 `scripts/fetch_api.py`（REST）抓，timeline 用 `scripts/fetch_timeline.py`。原计划“有 PAT 后切换到 GraphQL 为主”未采用——实际路线是 REST + Search API，GraphQL 只用于 `ClosedEvent.closer` 这类 REST 给不出的字段（脚本 `scripts/fetch_closer.py`）。HTML 路线不再使用。
+- 索引用 `scripts/fetch_index_search.py`（Search API）建；
+- 详情、正文与评论用 `scripts/fetch_api.py`（REST）抓；
+- timeline 用 `scripts/fetch_timeline.py`；
+- GraphQL 只用于 `ClosedEvent.closer` 这类 REST 给不出的字段（脚本 `scripts/fetch_closer.py`）。
 
 **采集范围界定：**
 
@@ -440,7 +441,7 @@ data/issues_index.json
 
 按顺序执行，清洗结果要可复现（同一快照、同一规则，输出一致）：
 
-1. **去 HTML**：把 `bodyHTML` 转为 Markdown/纯文本；保留代码块、链接、引用块；去掉样式与脚本。
+1. **规范化正文**：使用 REST API 返回的 Markdown `body`；保留代码块、链接、引用块，统一空白与标题层级；去掉模板残片。
 2. **去模板样板**：去掉 issue 模板中的引导语（如“请填写以下信息”类占位文本）；只去掉模板原文，不去掉用户填写的内容。
 3. **去机器人噪声**：标记 bot 评论（如 stale bot、label bot）；机器人评论不作为知识来源，但保留在原始语料 `issues_raw_api.json` 中备查（原始语料不进 KB，见 3.7）。
 4. **去重复**：同一用户短时间内重复发送的相同内容只保留一条；引用他人全文的“+1”式评论只保留其“赞同”信号，不作为独立知识。

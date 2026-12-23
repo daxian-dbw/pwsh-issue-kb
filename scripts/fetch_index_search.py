@@ -281,6 +281,14 @@ def main():
           f"already have {len(items_by_num)} items in this query",
           flush=True)
     while True:
+        # GitHub Search caps a query at 1000 results (10 pages of 100).
+        # Once page 10 is saved, asking for page 11 returns HTTP 422 even
+        # when total_count is between 901 and 1000. Stop before that
+        # request; the checkpoint already contains every available item.
+        if page > SEARCH_RESULT_LIMIT // PER_PAGE:
+            print(f"[index-search:{tag}] reached the Search API page "
+                  f"ceiling -> stop", flush=True)
+            break
         total_count, items, incomplete = search_page(
             args.query, page, token)
         if total_claimed is None:
