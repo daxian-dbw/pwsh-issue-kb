@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Run the combined evaluation set by default under BM25, vector search, and
+"""Evaluation-only harness for BM25, vector search, and their hybrid.
+Run the combined evaluation set by default under BM25, vector search, and
 their hybrid, and compare the three side by side.
 
 This is the experiment harness for the vector-retrieval decision, not a CI
@@ -67,6 +68,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bm25 import BM25Index, load_kb
 from eval_cases import load_cases
+try:
+    from .retrieval import rrf_merge, top_cosine, validate_vectors
+except ImportError:
+    from retrieval import rrf_merge, top_cosine, validate_vectors
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -79,23 +84,7 @@ FOCUS_QA = 9284
 FOCUS_ABSTAIN_QUERIES = ("Haiku", "z/OS")
 
 
-def rrf_merge(bm25_hits, vector_hits, rrf_k=60):
-    """Merge two ranked lists of (score, record) by reciprocal rank fusion.
-
-    Each list contributes 1/(rrf_k + rank) per record (rank 1-based); a
-    record in both lists gets both terms. Returns [(rrf_score, record)]
-    sorted best-first. Pure function -- unit-testable without a model.
-    """
-    fused = {}
-    for hits in (bm25_hits, vector_hits):
-        for rank, (_, record) in enumerate(hits, start=1):
-            rid = record["record_id"]
-            score, rec = fused.get(rid, (0.0, record))
-            fused[rid] = (score + 1.0 / (rrf_k + rank), rec)
-    return sorted(fused.values(), key=lambda x: -x[0])
-
-
-def load_vectors(path, kb):
+def load_vectors(path, kb, expected_model=DEFAULT_MODEL):
     """Load an .npz from embed_bge_m3.py and align its rows to the KB order.
 
     Returns (matrix float32 (N, D) L2-normalized, record_ids). Fails loudly
@@ -112,26 +101,16 @@ def load_vectors(path, kb):
         print("Run scripts/embed_bge_m3.py first.", file=sys.stderr)
         sys.exit(2)
     data = np.load(path, allow_pickle=False)
-    stored_ids = [str(x) for x in data["record_ids"]]
-    matrix = np.asarray(data["vectors"], dtype=np.float32)
-    row_of = {rid: i for i, rid in enumerate(stored_ids)}
-    kb_ids = [r["record_id"] for r in kb]
-    missing = [rid for rid in kb_ids if rid not in row_of]
-    if missing:
-        print(f"ERROR: {len(missing)} KB records missing from {path} "
-              f"(e.g. {missing[:3]}). Re-run embed_bge_m3.py.", file=sys.stderr)
+    try:
+        aligned = np.asarray(
+            validate_vectors(data, kb, expected_model),
+            dtype=np.float32,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(2)
-    aligned = matrix[[row_of[rid] for rid in kb_ids]]
+    kb_ids = [r["record_id"] for r in kb]
     return aligned, kb_ids
-
-
-def top_cosine(matrix, qvec, records, top):
-    """Top-k records by cosine similarity (vectors are L2-normalized, so
-    cosine is the dot product). Pure numpy -- testable without a model."""
-    import numpy as np
-    scores = matrix @ qvec
-    order = np.argsort(-scores)[:top]
-    return [(float(scores[i]), records[i]) for i in order]
 
 
 def best_abstention_threshold(answerable_scores, abstain_values):
@@ -291,7 +270,7 @@ def main():
     matrix = None
     model = None
     if need_vectors:
-        matrix, _ = load_vectors(args.vectors, kb)
+        matrix, _ = load_vectors(args.vectors, kb, args.model)
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError as e:

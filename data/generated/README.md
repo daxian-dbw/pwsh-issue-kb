@@ -103,3 +103,21 @@ python3 scripts/apply_record_changes.py --kb data/knowledge_base_2016-2023.json 
 - 当前 2026 窗口的 `issues_raw_api.json`、`issues_timeline_api.json`、
   `comment_reactions.json` 仍已删除；历史窗口的对应文件在本目录。
 - 新增文件时，同步更新本 README 的文件表；本 README 是唯一会被 git 跟踪的文件。
+
+## 当前向量基线
+
+- 文件：`vectors_bge_m3.npz`
+- 模型：`BAAI/bge-m3`
+- 形状：`(7880, 1024)`，`float32`，L2 normalized
+- `record_ids`：与 `data/knowledge_base.json` 顺序完全一致
+- KB SHA-256：`6c46343f7a3e7b13ec7bf5c86754e5b0a92e38e936dc4fe89a5a692d84dbef8e`
+- 向量 SHA-256：`5c82be9fe2c145fe0ddb8f22a791775faf2cedc27aa6cddb5af4b878518622f9`
+- 重建：`.venv/bin/python -m scripts.embed_bge_m3`
+
+校验顺序：
+
+```bash
+.venv/bin/python -c "import json,numpy as np; kb=json.load(open('data/knowledge_base.json')); z=np.load('data/generated/vectors_bge_m3.npz'); assert list(z['record_ids']) == [r['record_id'] for r in kb]; assert z['vectors'].shape == (7880, 1024)"
+```
+
+`.npz` 是派生物，不进 git；分享时应随 KB SHA、模型名和向量 SHA 一起提供。

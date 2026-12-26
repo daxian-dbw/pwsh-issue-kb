@@ -220,6 +220,36 @@ issue），步骤与初建相同，只是输入换成新时间窗：
    不变，视为质量等价；新时间窗的 case 可后续补进评估集。
 6. 刷新 MVP：`scripts/build_mvp.py`（默认合并 `data/` 下全部 `issues_index*.json`，多窗口的索引页一次生成；`--index` 可指定文件）；网页版 Space 随之刷新。
 
+## 产品检索入口
+
+职责边界：
+
+- `scripts/eval_bm25.py` / `eval_vector.py` / `eval_rerank.py`：**只评测**，
+  读取 `data/eval.json`，计算 pass、Recall、MRR、delta、latency。
+- `scripts/retrieval.py`：**产品检索核心**，供 FastAPI、MCP、CLI 和 worker
+  调用；唯一拥有模型生命周期、向量/KB 校验和 query cache。
+- `scripts/search_kb.py`：**CLI smoke/调试入口**，不包含检索实现。
+- `scripts/test_retrieval.py`：核心单元测试。
+
+评测与产品共享 `RetrievalEngine` 的纯函数逻辑（RRF、cosine、vector
+validator），但产品调用方不得直接导入 `eval_*.py`。
+
+`scripts/retrieval.py` 的入口：
+
+```python
+from retrieval import RetrievalEngine
+
+engine = RetrievalEngine()
+results = engine.search(query, mode="global_rerank", top_k=5)
+```
+
+模式：`bm25`、`vector`、`hybrid`、`global_rerank`。`global_rerank` 是当前
+生产候选，固定使用 BM25/vector 各 Top-50、RRF Top-20 和 cross-encoder Top-5。
+`RetrievalEngine` 惰性加载模型、复用进程内 cache，并严格校验向量 record_id
+与 KB 对齐。FastAPI/MCP/CLI 应构造一个长期存活的 engine，而不是每次请求重建。
+模型初始化与推理由引擎锁保护，避免并发冷启动构造多个大模型实例；这一约束
+优先保证服务稳定性，吞吐扩展应通过进程/工作线程而不是并行共享同一模型。
+
 ## 重建（同一时间窗推倒重来）
 
 与扩展走同一套流程，区别只在第 4 步：**不要直接替换旧库。** 以现有

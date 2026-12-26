@@ -59,7 +59,7 @@ powershell-kb/
 │   ├── VECTOR_RESULT_OLD_2026-11-30.md       # 旧 2,028 条 KB 的向量实验
 │   ├── RERANK_RESULT_OLD_2026-12-17.md       # 旧 KB 的 rerank 实验
 │   └── RERANK_RESULT_2026-12-25.md           # 当前 7,880 条 KB 的检索/rerank 结论
-├── scripts/                   # 24 个可复用的程序（详见下表）
+├── scripts/                   # 27 个可复用的程序（详见下表）
 │   ├── fetch_index_search.py  # Search API 建索引（需只读 PAT，唯一建索引路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
 │   ├── fetch_timeline.py      # REST API 抓取：每个 issue 的 timeline events（必抓项，需只读 PAT）
@@ -110,10 +110,13 @@ powershell-kb/
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/generated/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
 | `scripts/eval_vector.py` | 在 BM25 / 向量 / 混合 RRF 三种检索下对照；默认跑 combined 159 条并同时输出三个 split 分项 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--split combined\|formal\|extended\|historical]` |
 | `scripts/rerank.py` | CrossEncoder 封装：加载 BGE reranker、批量打分、按 CE 分数重排；库文件，无 CLI | torch + sentence-transformers | `from rerank import Reranker` |
+| `scripts/retrieval.py` | 产品检索核心：统一 BM25 / vector / hybrid / global_rerank，惰性加载模型、进程内查询缓存、严格向量/KB ID 校验 | BM25 只需标准库；其他模式需 torch + sentence-transformers | `from retrieval import RetrievalEngine` |
+| `scripts/search_kb.py` | `RetrievalEngine` 的 CLI smoke/调试入口；支持 text 或 JSON 输出 | 同 `retrieval.py` | `python3 scripts/search_kb.py "<query>" [--mode ...] [--json]` |
 | `scripts/prune_records.py` | 按显式 record_id 列表从 KB 删除记录；备份、14 字段校验、原子写入；用于过期知识清理 | 标准库 | `python3 scripts/prune_records.py --remove ... --reason ...` |
 | `scripts/apply_record_changes.py` | 按审核过的 manifest 改写 summary/detail/status/confidence 或追加 source；备份、校验、原子写入 | 标准库 | `python3 scripts/apply_record_changes.py --changes /path/to/reviewed-edits.json` |
 | `scripts/eval_cases.py` | 统一读取 `eval.json` 并按 `split` 过滤；库文件，也可直接显示计数 | 标准库 | `python3 scripts/eval_cases.py data/eval.json` |
 | `scripts/eval_rerank.py` | rerank 对照；默认跑 combined 159 条并同时输出三个 split 分项 | torch + sentence-transformers | `python3 scripts/eval_rerank.py` |
+| `scripts/test_retrieval.py` | `RetrievalEngine` 的轻量单元测试：RRF、缓存、BM25 无模型依赖、ID/schema 失败 | numpy 仅在向量模式需要；测试本身使用标准库 | `python3 -m unittest scripts.test_retrieval` |
 
 ## Token 的处理（重要）
 

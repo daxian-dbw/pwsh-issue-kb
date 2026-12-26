@@ -175,6 +175,18 @@ global hybrid rerank 候选，详见 `RERANK_RESULT_2026-12-25.md`。
 4. 再处理原 276 条 Enhancement type 规则冲突与 ghost/docs/PR source 抽查。
 5. 验证后生成最终生产候选；不回退已批准的数据清理。
 
+## 统一检索入口实现（2026-12-26）
+
+- 新增 `scripts/retrieval.py`：`RetrievalEngine` 长生命周期入口，支持
+  `bm25` / `vector` / `hybrid` / `global_rerank`。
+- 新增 `scripts/search_kb.py`：CLI 与 JSON 输出，可供 shell/API/MCP smoke。
+- `eval_vector.py` 已复用核心模块的 RRF 与 cosine 实现，避免评测与产品
+  逻辑漂移。
+- BM25 mode 不加载 numpy 或模型；其他模式惰性加载一次 query model、
+  reranker 和向量矩阵。
+- 进程内 bounded query cache 默认 256；向量/KB ID 不一致时显式失败。
+- 单元测试 5/5；#9284 在 `global_rerank` CLI 中进入 Top-5。
+
 ## 最终合并后的首轮 BM25 基线（2026-12-25）
 
 - Active KB：**7,880 条 / 6,174 issue**。
@@ -198,6 +210,10 @@ global hybrid rerank 候选，详见 `RERANK_RESULT_2026-12-25.md`。
 ## 7,880 条向量 / rerank 基线（2026-12-25）
 
 - BGE-M3 向量已重建：`(7,880, 1024)`，float32，L2 normalized。
+- 向量文件与 KB provenance：
+  - KB SHA：`6c46343f7a3e7b13ec7bf5c86754e5b0a92e38e936dc4fe89a5a692d84dbef8e`
+  - 向量 SHA：`5c82be9fe2c145fe0ddb8f22a791775faf2cedc27aa6cddb5af4b878518622f9`
+  - `.npz` 不进 git；完整重建/校验方法见 `data/generated/README.md`。
 - Vector/hybrid 结果：
   - formal：BM25 54/60、vector 56/60、hybrid 57/60；
   - extended：BM25 28/49、vector 33/49、hybrid 33/49；
@@ -233,6 +249,11 @@ KB 是 JSON 文件（14 字段/record，`record_id` 为 `PS-<issue>-<seq>`）；
 当前 active KB 为合并后的 **7,880 条**记录，并保留
 `data/knowledge_base_2016-2023.json` 作为 5,859 条的分区归档。
 BM25/向量索引在内存中现建；目前没有数据库。active KB 覆盖 6,174 个 issue。
+
+**2026-12-26 存储决策**：7,880 条 / 约 15 MB 继续以
+`data/knowledge_base.json` 为唯一 canonical source。未来后端若需要事务、
+过滤、分页或并发读取，可由 JSON 派生可重建 SQLite；SQLite 只能是运行时
+索引，不能反向成为第二套编辑源。
 
 ### D2 内存索引
 

@@ -64,7 +64,11 @@
 
 **不改动的设计（已定论，直接复用）：**
 
-- 数据模型：当前是 `data/issues_index_2023-2026.json` + `data/knowledge_base.json` 的 JSON 文件（14 字段记录，见 DESIGN.md §3）；若未来迁移到关系库，目标仍是原来的五张表，`knowledge_base.json` 是 `knowledge_records` 的种子——迁移是"把 JSON 写进库"，不是重做。
+- 数据模型：当前是按时间窗划分的 `data/issues_index_*.json` +
+  `data/knowledge_base.json`；14 字段 JSON 仍是唯一 canonical source。
+  **2026-12-26 决定暂不迁移**：7,880 条 / 约 15 MB 尚不足以要求关系库。
+  FastAPI/MCP 需要事务、分页过滤或并发读取时，再将 JSON 导入 SQLite；
+  SQLite 只作可重建的派生运行时存储，不能成为第二套人工编辑入口。
 - 检索：BM25（`scripts/bm25.py`，Python 版）+ 向量（待选型）+ RRF 融合，见 §5。MVP 里已有一套 JS 版 BM25，后端上线后以 Python 版为准、只留一份实现，避免两套逻辑漂移。
 - 抽取规则：附录 C 的全部权重规则（maintainer / WG 总结 / 全体非 bot contributor / sdwheeler / Resolution-Answered 标签 / 👍 信号不是分数）原样执行，不因换后端而改。
 - 引用强制：§5.5，所有回答必须附出处。

@@ -94,7 +94,13 @@ record MRR 只统计有明确 `expected_record_id` 的 89 条。通过数仍按�
 - `data/generated/eval_merged_formal_rerank_2026-12-25.json`
 - `data/generated/eval_merged_extended_rerank_2026-12-25.json`
 - `data/generated/eval_merged_historical_rerank_2026-12-25.json`
-- `data/generated/vectors_bge_m3.npz`：7,880 × 1,024
+- `data/generated/vectors_bge_m3.npz`：7,880 × 1,024，float32，L2 normalized
+  - 模型：`BAAI/bge-m3`
+  - 记录顺序与 `data/knowledge_base.json` 的 `record_id` 完全一致
+  - KB SHA-256：`6c46343f7a3e7b13ec7bf5c86754e5b0a92e38e936dc4fe89a5a692d84dbef8e`
+  - 向量 SHA-256：`5c82be9fe2c145fe0ddb8f22a791775faf2cedc27aa6cddb5af4b878518622f9`
+  - 重建命令：`.venv/bin/python -m scripts.embed_bge_m3`
+  - `.npz` 不进 git；若用于发布或调试，必须同时发布上述两个 SHA。
 - `data/generated/eval_merged_extended_rerank_c30_2026-12-25.json`
 - `data/generated/eval_merged_extended_rerank_c50_2026-12-25.json`
 

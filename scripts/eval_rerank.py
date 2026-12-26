@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Evaluate hybrid retrieval with optional reranking.
+"""Evaluation-only harness for hybrid retrieval with optional reranking.
+Product callers must use scripts.retrieval.RetrievalEngine.
 
 All modes share the same candidate generation:
 
@@ -256,7 +257,7 @@ def main():
     print(f"candidate-top: {candidate_top}, issue-limit: {issue_limit}, "
           f"top-k: {depth}, rrf-k: {args.rrf_k}", flush=True)
 
-    matrix, _ = load_vectors(args.vectors, kb)
+    matrix, _ = load_vectors(args.vectors, kb, args.model)
     device = detect_device(args.device)
     from sentence_transformers import SentenceTransformer
 
