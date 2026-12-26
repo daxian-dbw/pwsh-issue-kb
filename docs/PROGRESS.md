@@ -171,7 +171,7 @@ global hybrid rerank 候选，详见 `RERANK_RESULT_2026-12-25.md`。
 
 1. 实现统一在线检索入口：BM25 + vector → RRF → global rerank。
 2. 增加 combined 159 的 CI/smoke check，并保留三个 split 诊断。
-3. 重建 MVP/API 使用的索引与缓存，测量端到端延迟。
+3. 对已实现的 FastAPI + 薄前端测量端到端延迟、并发行为与容器启动。
 4. 再处理原 276 条 Enhancement type 规则冲突与 ghost/docs/PR source 抽查。
 5. 验证后生成最终生产候选；不回退已批准的数据清理。
 

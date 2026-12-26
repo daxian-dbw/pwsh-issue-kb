@@ -104,7 +104,7 @@ git 历史可追溯。
 ## generated/ — 本地生成物目录
 
 所有脚本生成的本地文件统一放在 `generated/`；该目录除 `README.md` 外
-全部被 `.gitignore` 排除，也不进 Docker 镜像。当前文件清单、格式、
+全部被 `.gitignore` 排除。当前文件清单、格式、
 产生者与重建命令见 **`data/generated/README.md`**。
 
 当前包含（2026-12-21；以下结果基于旧 2,028 条 KB，7,880 条合并后需重建）：

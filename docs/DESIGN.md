@@ -590,7 +590,7 @@ Prompt 不直接贴完整文本（模型与版本待实测后定），但必须�
 
 | 文件 / split | 规模 | 用途 | 是否验收门 |
 |---|---:|---|---|
-| `data/eval.json` / `combined` | 159 条 | 当前完整评测视图；同时输出三个 split 分项 | **是**；7,880 条 BM25 baseline 为 131/159，Dockerfile / `eval_bm25.py` 以此为 smoke check |
+| `data/eval.json` / `combined` | 159 条 | 当前完整评测视图；同时输出三个 split 分项 | **是**；7,880 条 BM25 baseline 为 131/159，`eval_bm25.py` 以此为 smoke check |
 | `data/eval.json` / `extended` | 49 条 | 诊断集：paraphrase_qa 17、exact_term 8、paraphrase_decision 10、abstain_far 8、abstain_near 6 | 否；只用于判断向量 / reranker 是否值得继续 |
 
 统一 case 字段：`id`、`split`、`kind`（`duplicate` / `qa` / `decision` / `abstain`）、

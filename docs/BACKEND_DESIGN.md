@@ -48,7 +48,8 @@
 │ 后端服务（Python FastAPI，     │
 │ DESIGN.md §2.3 已定）         │
 │ - 检索核心：BM25 + 向量（RRF   │
-│   融合），与 MVP 同一套逻辑     │
+│   + global rerank）             │
+│ - 单例 RetrievalEngine           │
 │ - 引用强制：无出处不输出事实断言 │
 │ - MCP Server 与 API 共用检索核心│
 └───────────────┬───────────────┘
@@ -69,7 +70,11 @@
   **2026-12-26 决定暂不迁移**：7,880 条 / 约 15 MB 尚不足以要求关系库。
   FastAPI/MCP 需要事务、分页过滤或并发读取时，再将 JSON 导入 SQLite；
   SQLite 只作可重建的派生运行时存储，不能成为第二套人工编辑入口。
-- 检索：BM25（`scripts/bm25.py`，Python 版）+ 向量（待选型）+ RRF 融合，见 §5。MVP 里已有一套 JS 版 BM25，后端上线后以 Python 版为准、只留一份实现，避免两套逻辑漂移。
+- 检索：统一由 `scripts/retrieval.py` 的 `RetrievalEngine` 提供
+  BM25 / vector / hybrid / global_rerank；评测与产品共享同一 RRF/cosine/
+  vector validation。薄前端不复制 BM25，也不嵌入 KB/向量。
+- HTTP：`api/main.py` 提供 `/health`、`/ready`、`/stats`、`/search`，以及
+  `/` 上的薄静态前端；当前不实现认证、MCP、SQLite、反馈或复杂超时策略。
 - 抽取规则：附录 C 的全部权重规则（maintainer / WG 总结 / 全体非 bot contributor / sdwheeler / Resolution-Answered 标签 / 👍 信号不是分数）原样执行，不因换后端而改。
 - 引用强制：§5.5，所有回答必须附出处。
 
@@ -111,7 +116,7 @@
 
 | 选项 | 优点 | 代价 | 适合如果 |
 |---|---|---|---|
-| A. 本机服务（用户电脑上跑 FastAPI + SQLite/Chroma，Muse 帮他起） | 零托管成本；数据完全在自己手里；与现有脚本同一台机器 | 他电脑关机就查不到；链接分享仍需解决（Muse 文件链接会过期的问题并没有消失，只是换了形式） | 只他一个人用，且接受"开电脑才能查" |
+| A. 本机服务（用户电脑上跑 FastAPI，SQLite/Chroma 仅在以后需要时引入） | 零托管成本；数据完全在自己手里；与现有脚本同一台机器 | 他电脑关机就查不到；链接分享仍需解决 | 只他一个人用，且接受"开电脑才能查" |
 | B. Muse 里的网页版（artifact / hosted 页面，后端由 Muse 侧提供） | 点开直接是页面，不用下载、链接不过期；正好解决他今天遇到的"提示下载"问题 | 后端形态取决于 Muse 侧能提供什么，需要先确认能力边界 | 他想要"点开即用、不用管服务器" |
 | C. 轻量云托管（小 VPS / serverless + Postgres/Qdrant 托管版） | 真正的 24 小时可用；更新定时任务跑在云上，不依赖他的电脑 | 有月费（小）；要管一次部署与备份 | 以后想给别人用，或想接 GitHub triage 机器人 |
 | D. 先不上独立后端：定时重建静态页 + 固定托管链接 | 改动最小，沿用现有 `build_mvp.py` | 更新仍是"整文件重传"，没解决根本问题；只是换个更稳的托管 | 只是想先解决"链接过期/提示下载"，后端以后再说 |

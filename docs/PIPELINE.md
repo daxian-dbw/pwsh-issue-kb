@@ -220,7 +220,7 @@ issue），步骤与初建相同，只是输入换成新时间窗：
    不变，视为质量等价；新时间窗的 case 可后续补进评估集。
 6. 刷新 MVP：`scripts/build_mvp.py`（默认合并 `data/` 下全部 `issues_index*.json`，多窗口的索引页一次生成；`--index` 可指定文件）；网页版 Space 随之刷新。
 
-## 产品检索入口
+## 产品检索入口与最小 API
 
 职责边界：
 
@@ -247,6 +247,31 @@ results = engine.search(query, mode="global_rerank", top_k=5)
 生产候选，固定使用 BM25/vector 各 Top-50、RRF Top-20 和 cross-encoder Top-5。
 `RetrievalEngine` 惰性加载模型、复用进程内 cache，并严格校验向量 record_id
 与 KB 对齐。FastAPI/MCP/CLI 应构造一个长期存活的 engine，而不是每次请求重建。
+
+最小 HTTP service 位于 `api/main.py`：
+
+- `GET /`：薄前端 `mvp/index.html`
+- `GET /health`：进程 health
+- `GET /ready`：KB 数量、向量文件可用性、支持模式
+- `GET /stats`：record/issue 数和模式
+- `GET /search?q=...&mode=global_rerank&top_k=5`：统一检索
+
+开发启动：
+
+```bash
+python3 scripts/build_mvp.py
+python3 -m uvicorn api.main:app --reload
+```
+
+`mvp/index.html` 现在是仅约 4 KB 的薄静态客户端，已进 git；重新生成只用于
+更新 UI 模板，不再把 KB/向量嵌入 HTML。
+
+服务不在此阶段实现认证、SQLite、MCP 或固定硬超时；部署环境可由反向代理
+或云平台补超时、限流与认证。
+
+`vectors_bge_m3.npz` 是 gitignored 派生物，未部署它时 API 以
+BM25-only degraded mode 启动。若要启用 vector/hybrid/global_rerank，需重建、
+挂载或下载与当前 KB SHA 对应的向量文件，并设置 `PSKB_VECTORS_PATH`。
 模型初始化与推理由引擎锁保护，避免并发冷启动构造多个大模型实例；这一约束
 优先保证服务稳定性，吞吐扩展应通过进程/工作线程而不是并行共享同一模型。
 

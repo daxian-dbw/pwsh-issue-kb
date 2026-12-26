@@ -16,14 +16,11 @@ changing anything.
 git clone <repo-url> powershell-kb
 cd powershell-kb
 
-# Option A: Docker (recommended — same image everywhere)
-docker build -t ps-kb .
-docker run --rm ps-kb          # smoke test: combined 159-case BM25, expect 131/159
-
-# Option B: local Python 3.12
+# Local Python 3.12
 pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 pip install -r requirements.txt
 python3 scripts/eval_bm25.py   # expect 131/159 combined for the 7,880-record KB
+python3 -m uvicorn api.main:app --reload
 ```
 
 The current pipeline (fetch / split / merge / BM25 eval) is stdlib-only; the

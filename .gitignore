@@ -10,9 +10,6 @@ data/api_slices/
 # ---- runtime state: checkpoints and resume files ----
 data/checkpoint_*.json
 
-# ---- generated artifacts: rebuild with scripts/build_mvp.py ----
-mvp/index.html
-
 # ---- local generated artifacts: rebuildable, never committed ----
 # The directory README is the only tracked file; everything else is ignored.
 data/generated/*

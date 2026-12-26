@@ -24,14 +24,12 @@ workaround、design decision 解释）抽取出来，建成结构化、可检索
 git clone <repo-url> powershell-kb
 cd powershell-kb
 
-# Docker（推荐）：同一个镜像到哪都能跑
-docker build -t ps-kb .
-docker run --rm ps-kb          # combined BM25 smoke；当前 131/159
-
-# 或本地 Python 3.12（当前流水线只需标准库；依赖是向量 + API 阶段用的）
+# 本地 Python 3.12（先安装依赖，再生成薄前端并启动 API）
 pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 pip install -r requirements.txt
-python3 scripts/eval_bm25.py   # combined BM25 基线：131/159
+python3 scripts/build_mvp.py
+python3 -m uvicorn api.main:app --reload
+# 浏览器打开 http://localhost:8000；API 文档在 http://localhost:8000/docs
 ```
 
 贡献方式见 `CONTRIBUTING.md`。注意：任何地方都不要保存 token——GitHub PAT
@@ -43,9 +41,8 @@ python3 scripts/eval_bm25.py   # combined BM25 基线：131/159
 powershell-kb/
 ├── README.md                  # 本文件：项目说明 + 复用手册
 ├── CONTRIBUTING.md            # 贡献指南：搭建、流水线、规则、评审
-├── Dockerfile                 # 可移植镜像：python:3.12-slim + torch CPU + 依赖；默认跑正式评估当冒烟测试
 ├── requirements.txt           # 向量 + API 阶段依赖（当前流水线只需标准库）
-├── .gitignore / .dockerignore # 代码与数据分离：原始抓取数据不进 git、不进镜像
+├── .gitignore                 # 代码与数据分离：原始抓取数据不进 git
 ├── docs/
 │   ├── DESIGN.md                            # 总体架构、数据模型、规则与评估设计
 │   ├── PIPELINE.md                          # 抓取、抽取、核查、合并与重评测流程
@@ -59,6 +56,7 @@ powershell-kb/
 │   ├── VECTOR_RESULT_OLD_2026-11-30.md       # 旧 2,028 条 KB 的向量实验
 │   ├── RERANK_RESULT_OLD_2026-12-17.md       # 旧 KB 的 rerank 实验
 │   └── RERANK_RESULT_2026-12-25.md           # 当前 7,880 条 KB 的检索/rerank 结论
+├── api/                       # FastAPI 服务：health/stats/search + 单例 RetrievalEngine
 ├── scripts/                   # 27 个可复用的程序（详见下表）
 │   ├── fetch_index_search.py  # Search API 建索引（需只读 PAT，唯一建索引路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
@@ -76,7 +74,7 @@ powershell-kb/
 │   ├── eval.json              # 统一评估集：combined 159；三个 split 仅作诊断
 │   └── generated/             # 本地生成物（向量/评估结果；除 README 外不进 git）
 ├── mvp/
-│   └── index.html             # MVP 检索页（查知识 / 新问题查答案 / 1627 索引；本地搜索，无需服务器；生成物，不进 git）
+│   └── index.html             # 薄静态检索页（只调用 FastAPI，不嵌入 KB）
 └── logs/                      # （本地，不进 git）各次抓取的日志（fetch_api.log、fetch_remaining.log）
 ```
 
@@ -104,7 +102,7 @@ powershell-kb/
 | `scripts/apply_timeline_changes.py` | 应用复核改动清单（含主审撤销规则与 sources_add 身份核对；只改 status/confidence/reason/summary/detail/sources） | 标准库 | `python3 scripts/apply_timeline_changes.py` |
 | `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
 | `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
-| `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + 全部 `data/issues_index*.json`（多窗口自动合并，按 issue 号去重）重新生成 `mvp/index.html`；`--index` 可指定文件 | 标准库 | `python3 scripts/build_mvp.py` |
+| `scripts/build_mvp.py` | 生成不嵌入 KB 的轻量 `mvp/index.html`；页面只调用 FastAPI `/search` 与 `/stats` | 标准库 | `python3 scripts/build_mvp.py` |
 | `scripts/bm25.py` | BM25 检索实现（Okapi，标题/正文分字段），被评估脚本与 MVP 共用；库文件，无 CLI | 标准库 | `from bm25 import BM25Index, load_kb` |
 | `scripts/eval_bm25.py` | 默认跑 combined 159 条，并输出 formal / extended / historical 分项 | 标准库 | `python3 scripts/eval_bm25.py` |
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/generated/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
@@ -207,5 +205,6 @@ python3 scripts/eval_bm25.py
   不是已上线路径。硬拒答仍不成立。
 - merged active KB 覆盖 6,174 个 issue；历史 2023–2026 窗口仍有 314 个零记录 issue。8 个 issue 各缺 1–2 条已被删除的
   评论，46 个 issue 零评论；这些缺口不影响检索代码，但影响“全量”表述。
-- MVP 是静态页，无反馈入口、无搜索统计；FastAPI 后端 / MCP Server 尚未实现。
+- 前端为薄静态页，不嵌入 KB；检索由 FastAPI 单例 `RetrievalEngine` 提供。
+  MCP Server、反馈入口与搜索统计仍未实现。
 - 原始抓取语料（正文、评论、timeline）已删除，重抓需要只读 PAT；见下方复用手册。
