@@ -1,7 +1,7 @@
 # 评估集 Phase 1 只读审计（2026-12-21）
 
 > 范围：`data/eval_formal.json`（60 条）+ `data/eval_vector_ext.json`（49 条）；
-> 对照当前 `data/knowledge_base.json`（2,028 条）、`data/issues_index.json`（1,627 个 issue）
+> 对照当前 `data/knowledge_base.json`（2,028 条）、`data/issues_index_2023-2026.json`（1,627 个 issue）
 > 和最新生成结果。本次**没有修改**评估集或 KB。
 >
 > **Phase 2 已执行（2026-12-21）**：两条旧文件合并为 `data/eval.json`
@@ -21,7 +21,7 @@
 
 - **109 条 case**：formal 60、extended 49；无重复 `id`（extended 49 个 ID 均唯一）。
 - **expected issue 全部有效**：所有非 abstain 的 expected issue 都在
-  `issues_index.json` 中，并且当前 KB 至少有一条记录。
+  `issues_index_2023-2026.json` 中，并且当前 KB 至少有一条记录。
 - **expected record 全部有效**：extended 的 35 个 `expected_record_id` 都存在，
   且所属 issue 与 `expected` 一致；全部为 `confidence=high`。
 - **abstain 标签完整**：formal 2 条、extended 14 条，expected 均为 `null`，

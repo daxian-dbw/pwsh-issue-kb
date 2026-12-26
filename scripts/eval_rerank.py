@@ -25,7 +25,7 @@ sibling records crowd other issues out of the Top-5. Cross-encoder scores are
 not blended with RRF scores in this version.
 
 Usage:
-    python3 scripts/eval_rerank.py                    # formal split
+    python3 scripts/eval_rerank.py                    # combined 159 cases
     python3 scripts/eval_rerank.py --split extended \
         --out data/generated/eval_rerank_ext_result.json
     python3 scripts/eval_rerank.py --limit 5      # smoke test
@@ -214,8 +214,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval.json"),
                     help="unified evaluation JSON (default: data/eval.json)")
-    ap.add_argument("--split", default="formal", choices=["formal", "extended"],
-                    help="case split to evaluate (default: formal)")
+    ap.add_argument("--split", default="combined",
+                    choices=["combined", "formal", "extended", "historical"],
+                    help="case view to evaluate (default: combined)")
     ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "generated", "vectors_bge_m3.npz"),
                     help="vectors file (default: data/generated/vectors_bge_m3.npz)")
     ap.add_argument("--model", default=DEFAULT_MODEL,
@@ -352,6 +353,11 @@ def main():
         if summary["record_n"]:
             print(f"  record-level: {summary['record_passed']}/{summary['record_n']} "
                   f"MRR {summary['record_mrr']:.2f}")
+        if len(summary.get("by_split", {})) > 1:
+            for split, split_summary in summary["by_split"].items():
+                print(f"  split {split}: {split_summary['passed']}/{split_summary['n']} "
+                      f"Recall@5 {split_summary['recall_at_5']:.2f} "
+                      f"MRR {split_summary['mrr']:.2f}")
         for row in rows:
             if not row["pass"]:
                 print(f"  [FAIL] ({row['kind']}) exp={row['expected']} "

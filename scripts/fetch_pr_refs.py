@@ -71,7 +71,7 @@ def search_prs(number, token, tries=5):
 
 def default_numbers():
     kb = json.load(open("data/knowledge_base.json"))
-    idx = json.load(open("data/issues_index.json"))
+    idx = json.load(open("data/issues_index_2023-2026.json"))
     nums = {r["issue_number"] for r in kb if r["status"] == "resolved"}
     nums |= {i["number"] for i in idx
              if "Resolution-Fixed" in (i.get("labels") or [])}

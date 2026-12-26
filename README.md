@@ -6,15 +6,15 @@ workaround、design decision 解释）抽取出来，建成结构化、可检索
 不是 duplicate triage（仓库已有 similar-issues-ai bot 做重复上报）。
 
 - **目标仓库**：`PowerShell/PowerShell`
-- **当前范围（MVP）**：2023-11-27 至 2026-11-26 之间已关闭的 issue，共 **1627 个**（不含 PR）
-- **状态（2026-12-05）**：2,028 条记录，覆盖 1,313 个 issue；正式评估 57/60（v2，
-  Recall@5 0.98、MRR 0.88）；向量首轮已完成：正式集向量 57/60、混合 58/60，扩展集
-  混合 issue 级可回答题 35/35，但硬拒答阈值不成立；全局 reranker 不接入，
-  issue-locked reranker 保持 35/35、记录级 35/35、记录级 MRR 0.829，待迭代，见
-  `docs/RERANK_RESULT.md`；MVP 网页版已上线；样本评估已退役。
+- **当前范围**：2016-01-20 至 2026-11-26 之间已关闭的 issue；两个索引窗口合计 12,386 个 issue（不含 PR）
+- **状态（2026-12-25）**：active KB 已合并并清理，为 **7,880 条记录 / 6,174 个 issue**；
+  combined 159-case 结果为 BM25 131/159、vector 139/159、hybrid 139/159、
+  global hybrid rerank **145/159**；combined BM25 smoke baseline 为 131/159。
+  硬拒答阈值仍不成立；当前 global rerank 尚未接入生产。详见
+  `docs/RERANK_RESULT_2026-12-25.md`。
   流程见 `docs/PIPELINE.md`。
 - **设计文档**：`docs/DESIGN.md`（架构、数据模型、抽取流程、检索设计、评估方法）
-- **检索实验**：`docs/VECTOR_RESULT.md`（向量）与 `docs/RERANK_RESULT.md`
+- **检索实验**：`docs/VECTOR_RESULT_OLD_2026-11-30.md`（向量）与 `docs/RERANK_RESULT_OLD_2026-12-17.md`
   （reranker：global / issue-locked；运行说明见 `docs/PIPELINE.md`「向量 / rerank 运行」）
 - **进度与待办**：`docs/PROGRESS.md`（项目级待办与已定的关键设计决策）
 
@@ -26,12 +26,12 @@ cd powershell-kb
 
 # Docker（推荐）：同一个镜像到哪都能跑
 docker build -t ps-kb .
-docker run --rm ps-kb          # 冒烟测试：正式评估，应为 57/60
+docker run --rm ps-kb          # combined BM25 smoke；当前 131/159
 
 # 或本地 Python 3.12（当前流水线只需标准库；依赖是向量 + API 阶段用的）
 pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 pip install -r requirements.txt
-python3 scripts/eval_formal.py   # 应为 57/60
+python3 scripts/eval_bm25.py   # combined BM25 基线：131/159
 ```
 
 贡献方式见 `CONTRIBUTING.md`。注意：任何地方都不要保存 token——GitHub PAT
@@ -47,14 +47,18 @@ powershell-kb/
 ├── requirements.txt           # 向量 + API 阶段依赖（当前流水线只需标准库）
 ├── .gitignore / .dockerignore # 代码与数据分离：原始抓取数据不进 git、不进镜像
 ├── docs/
-│   ├── DESIGN.md              # 详细设计文档（架构、数据模型、抽取、检索、评估、附录 C 权重规则）
-│   ├── PIPELINE.md            # 构建流水线：初建/重建/扩展通用流程
-│   ├── VECTOR_RESULT.md       # 向量检索首轮结果、错误分析与判定（2026-11-30）
-│   ├── RERANK_RESULT.md       # reranker global / issue-locked 结果与判定（2026-12-17）
-│   ├── CLEANUP_LOG.md         # 知识库清理记录（移除/降级、原因、命令）
-│   ├── CLEANUP_AUDIT.md       # 全库过期知识审计（2026-12-05，只读）
-│   ├── PROGRESS.md            # 项目级待办与已定的关键设计决策
-│   └── BACKEND_DESIGN.md      # 后端与更新循环设计草稿（待定稿）
+│   ├── DESIGN.md                            # 总体架构、数据模型、规则与评估设计
+│   ├── PIPELINE.md                          # 抓取、抽取、核查、合并与重评测流程
+│   ├── PROGRESS.md                          # 当前进度、基线、待办与关键决策
+│   ├── BACKEND_DESIGN.md                    # 后端、更新循环与部署设计草稿
+│   ├── EVAL_AUDIT.md                        # eval.json 的只读语义/引用审计
+│   ├── CLEANUP_AUDIT.md                     # 是否应清理：只读候选与判断依据
+│   ├── CLEANUP_LOG.md                       # 已执行清理：删除/改写/备份/命令/哈希
+│   ├── APPLICABILITY_REVIEW_STANDARD.md     # 时效性审核规则、基线与统计口径
+│   ├── APPLICABILITY_REVIEW_AUDIT_2026-12-24.md # 2016–2023 时效性审核归档
+│   ├── VECTOR_RESULT_OLD_2026-11-30.md       # 旧 2,028 条 KB 的向量实验
+│   ├── RERANK_RESULT_OLD_2026-12-17.md       # 旧 KB 的 rerank 实验
+│   └── RERANK_RESULT_2026-12-25.md           # 当前 7,880 条 KB 的检索/rerank 结论
 ├── scripts/                   # 24 个可复用的程序（详见下表）
 │   ├── fetch_index_search.py  # Search API 建索引（需只读 PAT，唯一建索引路线）
 │   ├── fetch_api.py           # REST API 抓取：issue + 完整评论（推荐路线，需只读 PAT）
@@ -64,20 +68,21 @@ powershell-kb/
 │   └── ……（其余见下表）
 ├── data/                      # 数据（约 25 MB；进 git 的 6 个文件约 4.1 MB；generated/ 约 21 MB 本地）
 │   ├── README.md              # 本目录说明：各数据文件的作用与使用
-│   ├── issues_index.json      # 1627 个已关闭 issue 的索引（编号/标题/label/关闭日期/评论数）
-│   ├── knowledge_base.json    # 合并后的知识库：2,028 条记录，覆盖 1,313 个 issue
+│   ├── issues_index_2016-2023.json # 2016–2023 索引：10,759 个 closed issue
+│   ├── issues_index_2023-2026.json # 2023–2026 索引：1,627 个 closed issue
+│   ├── knowledge_base.json    # active 知识库：7,880 条记录，覆盖 6,174 个 issue
+│   ├── knowledge_base_2016-2023.json # 清理后的 2016–2023 分区归档：5,859 条
 │   ├── author_weights.json    # 抽取权重规则：maintainer / WG 总结 / 社区专家名单与判定规则（2026-11-27；详见 docs/DESIGN.md 附录 C）
-│   ├── eval.json              # 统一评估集：formal 60（验收门）+ extended 49（诊断集）
+│   ├── eval.json              # 统一评估集：combined 159；三个 split 仅作诊断
 │   └── generated/             # 本地生成物（向量/评估结果；除 README 外不进 git）
 ├── mvp/
 │   └── index.html             # MVP 检索页（查知识 / 新问题查答案 / 1627 索引；本地搜索，无需服务器；生成物，不进 git）
 └── logs/                      # （本地，不进 git）各次抓取的日志（fetch_api.log、fetch_remaining.log）
 ```
 
-大小说明：源码工作树约 4.7 MB（不含 `.venv` 与 `data/generated/`），
-其中进 git 的 `data/` 约 4.1 MB；本地生成物在 `data/generated/` 约 21 MB，
-可重建、不进 git；含 `.git` 的目录约 8 MB。进 git 的仓库内容约 4.5 MB
-（代码 + 文档 + 入库数据 4.1 MB）。如需交接给别人：
+大小说明：合并后的 `knowledge_base.json` 约 15 MB，数据工作树规模已高于
+早期 MVP；`data/generated/` 仍用于本地可重建的向量、备份和评估产物，不进 git。
+如需交接给别人：
 抓取类中间产物不用带——脚本可重抓（复现方法见下文复用手册），原始数据快照
 也在 GitHub Release 里（raw-data-2026-11-26，34 MB）。
 
@@ -101,14 +106,14 @@ powershell-kb/
 | `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
 | `scripts/build_mvp.py` | 由 `data/knowledge_base.json` + 全部 `data/issues_index*.json`（多窗口自动合并，按 issue 号去重）重新生成 `mvp/index.html`；`--index` 可指定文件 | 标准库 | `python3 scripts/build_mvp.py` |
 | `scripts/bm25.py` | BM25 检索实现（Okapi，标题/正文分字段），被评估脚本与 MVP 共用；库文件，无 CLI | 标准库 | `from bm25 import BM25Index, load_kb` |
-| `scripts/eval_formal.py` | 跑 `eval.json` 的 formal split（60 条验收门），输出通过率 / Recall@5 / MRR | 标准库 | `python3 scripts/eval_formal.py` |
+| `scripts/eval_bm25.py` | 默认跑 combined 159 条，并输出 formal / extended / historical 分项 | 标准库 | `python3 scripts/eval_bm25.py` |
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/generated/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
-| `scripts/eval_vector.py` | 在 BM25 / 向量 / 混合 RRF 三种检索下对照；`--split formal\|extended` 选择 60 条验收集或 49 条诊断集；含分类、记录级、#9284 与拒答分析；不是 CI 门 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py --split formal [--mode all\|bm25\|vector\|hybrid]` |
+| `scripts/eval_vector.py` | 在 BM25 / 向量 / 混合 RRF 三种检索下对照；默认跑 combined 159 条并同时输出三个 split 分项 | BM25 模式只需标准库；向量/混合需 torch + sentence-transformers | `python3 scripts/eval_vector.py [--split combined\|formal\|extended\|historical]` |
 | `scripts/rerank.py` | CrossEncoder 封装：加载 BGE reranker、批量打分、按 CE 分数重排；库文件，无 CLI | torch + sentence-transformers | `from rerank import Reranker` |
 | `scripts/prune_records.py` | 按显式 record_id 列表从 KB 删除记录；备份、14 字段校验、原子写入；用于过期知识清理 | 标准库 | `python3 scripts/prune_records.py --remove ... --reason ...` |
 | `scripts/apply_record_changes.py` | 按审核过的 manifest 改写 summary/detail/status/confidence 或追加 source；备份、校验、原子写入 | 标准库 | `python3 scripts/apply_record_changes.py --changes /path/to/reviewed-edits.json` |
 | `scripts/eval_cases.py` | 统一读取 `eval.json` 并按 `split` 过滤；库文件，也可直接显示计数 | 标准库 | `python3 scripts/eval_cases.py data/eval.json` |
-| `scripts/eval_rerank.py` | rerank 对照：hybrid / 全局 rerank / issue-locked / issue-locked+CE；`--split` 选择正式或扩展集 | torch + sentence-transformers | `python3 scripts/eval_rerank.py --split formal` |
+| `scripts/eval_rerank.py` | rerank 对照；默认跑 combined 159 条并同时输出三个 split 分项 | torch + sentence-transformers | `python3 scripts/eval_rerank.py` |
 
 ## Token 的处理（重要）
 
@@ -126,18 +131,18 @@ powershell-kb/
 1. **GitHub 搜索单次查询最多返回 1000 条**，所以索引必须按关闭日期分段抓，
    每段的 issue 数控制在 1000 以内（五段划分见 `scripts/fetch_index_search.py`
    的 docstring，段与段按关闭日期衔接，不要重叠也不要留空）。
-2. 建索引与抓详情都走 API（2026-11-29 用户决定：以后抓取信息都走 API，由用户提供 PAT；HTML 路线 `scripts/fetch_issues.py` 已删除）。索引默认**合并进** `data/issues_index.json`，而 `fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` 写死只读这个文件——所以抓新窗口前必须先把现有索引**移走**，不要复制：
-   `mv data/issues_index.json data/issues_index_2023-2026.json`
-   （用 `mv` 不用 `cp`：`cp` 会留下原文件，新索引合并进去就新旧混在一起，后面 `fetch_api.py` 会把旧的 1,627 个也重抓一遍。）
+2. 建索引与抓详情都走 API。当前脚本默认把 2023–2026 当前窗口写入
+   `data/issues_index_2023-2026.json`；如抓新时间窗，显式传 `--out data/issues_index_<窗口>.json`
+   或在对应脚本中传 `--index`，不要把不同窗口的数据混入同一索引。
 
 步骤（在 `~/workspace/powershell-kb` 下执行，`<A>..<B>` 换成实际日期段）：
 
 ```bash
 # 1. 分段抓新时间窗的索引（每段 <1000 条；段与段按关闭日期衔接，不要重叠也不要留空）
-echo <PAT> | python3 scripts/fetch_index_search.py --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>"
-# 2. 把这次的新索引单独存一份（避免与旧索引混淆）
-cp data/issues_index.json data/issues_index_<A>_<B>.json
-# 3. 用 PAT 走 API 抓新时间窗的详情与完整评论（--index/--out 指定新文件；token 从 stdin 读，不落盘）
+echo <PAT> | python3 scripts/fetch_index_search.py \
+    --query "is:issue is:closed repo:PowerShell/PowerShell closed:<A>..<B>" \
+    --out data/issues_index_<A>_<B>.json
+# 2. 用 PAT 走 API 抓新时间窗的详情与完整评论（--index/--out 指定新文件；token 从 stdin 读，不落盘）
 echo <PAT> | python3 scripts/fetch_api.py --index data/issues_index_<A>_<B>.json \
     --out data/issues_raw_api_<A>_<B>.json
 # 3b. 抓新时间窗的 timeline events（必抓项，与详情同一份 token；断点续跑靠 --out 文件本身）
@@ -168,7 +173,7 @@ python3 scripts/split_api.py --src data/issues_raw_api_<A>_<B>.json \
 # 6. 重新生成 MVP 页并重跑评估（build_mvp.py 默认合并 data/ 下全部
 #    issues_index*.json，多窗口的索引页一次生成；--index 可指定文件）
 python3 scripts/build_mvp.py
-python3 scripts/eval_formal.py
+python3 scripts/eval_bm25.py
 ```
 
 中断后续跑：`fetch_api.py`、`fetch_timeline.py`、`fetch_reactions.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`fetch_closer.py` 与 `fetch_index_search.py` 都是断点续跑的，
@@ -180,23 +185,24 @@ python3 scripts/eval_formal.py
   字段含 `number, title, body（Markdown 原文）, labels, state, state_reason,
   author, created_at, closed_at, url, comments[]`，
   每条评论含 `author, author_association, is_maintainer, created_at, url, body`。
-- `knowledge_base.json`：每条记录含 `record_id（PS-<issue号>-<序号>）, issue_number,
+- `knowledge_base.json`：active 合并库（7,880 条），每条记录含
+  `record_id（PS-<issue号>-<序号>）, issue_number,
   issue_title, issue_url, type（answer / workaround / design_decision / root_cause /
   known_limitation / troubleshooting）, summary, detail, status, confidence（high/medium/low）,
   confidence_reason, sources[]（作者 + 评论链接 + 是否 maintainer）, labels, closed_at,
   timeline_fully_covered`。记录的 `summary/detail` 为英文（保留原文术语与代码）。
 - 抽取规则见 `docs/DESIGN.md` 第 3、4 章；评估方法见第 6 章。
 
-## 已知局限（截至 2026-12-05）
+## 已知局限（截至 2026-12-25）
 
 - 评估只测检索是否命中 issue/记录，不测答案内容的忠实度；Faithfulness / 引用准确率
   仍需人工抽检。
 - 正式评估集（60 条）与向量扩展集（49 条）均由实现者编写，不是盲测；结论只代表这两个集合。
-- 向量首轮结论：检索质量值得继续（正式集向量 57/60、混合 58/60，扩展集混合可回答题 35/35），
-  但硬拒答阈值不成立。全局 reranker 会损失 2 条可回答题，不接入；issue-locked
-  reranker 保持 35/35、记录级 35/35、记录级 MRR 0.829；生产仍用 BM25。
-  详见 `docs/VECTOR_RESULT.md` 与 `docs/RERANK_RESULT.md`。
-- 知识库覆盖 1,313/1,627 个 issue，314 个 issue 零记录；8 个 issue 各缺 1–2 条已被删除的
+- 旧 57/60、旧 vector/rerank 结论仅对应清理前 2,028 条知识库，见
+  `VECTOR_RESULT_OLD_2026-11-30.md` / `RERANK_RESULT_OLD_2026-12-17.md`。
+- 当前生产仍以 combined BM25 smoke baseline 131/159 为基线；global rerank 是已验证候选，
+  不是已上线路径。硬拒答仍不成立。
+- merged active KB 覆盖 6,174 个 issue；历史 2023–2026 窗口仍有 314 个零记录 issue。8 个 issue 各缺 1–2 条已被删除的
   评论，46 个 issue 零评论；这些缺口不影响检索代码，但影响“全量”表述。
 - MVP 是静态页，无反馈入口、无搜索统计；FastAPI 后端 / MCP Server 尚未实现。
 - 原始抓取语料（正文、评论、timeline）已删除，重抓需要只读 PAT；见下方复用手册。

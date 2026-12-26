@@ -77,7 +77,7 @@ def fetch_timeline(number, token):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--index", default="data/issues_index.json")
+    ap.add_argument("--index", default="data/issues_index_2023-2026.json")
     ap.add_argument("--out", default="data/issues_timeline_api.json")
     args = ap.parse_args()
     token = sys.stdin.readline().strip()

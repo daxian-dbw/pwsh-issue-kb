@@ -7,15 +7,17 @@
 | 文件 | 进 git | 大小 | 产生者 | 主要使用者 |
 |---|---|---|---|---|
 | `README.md` | 是 | — | 人工维护 | 人工查阅 |
-| `knowledge_base.json` | 是 | 3.4 MB | `merge_batches.py`、人工核查修正 | `bm25.py`、`eval_formal.py`、`eval_vector.py`、`build_mvp.py` |
-| `issues_index.json` | 是 | 0.9 MB | `fetch_index_search.py` | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
+| `knowledge_base.json` | 是 | ~15 MB | 分区合并、增量抽取、人工核查修正 | `bm25.py`、`eval_bm25.py`、`eval_vector.py`、`build_mvp.py` |
+| `knowledge_base_2016-2023.json` | 是 | ~12 MB | 时效性清理后的历史分区归档 | 审计、回滚、分区重建 |
+| `issues_index_2016-2023.json` | 是 | ~5.7 MB | `fetch_index_search.py` | `build_mvp.py`、历史窗口抓取/审计 |
+| `issues_index_2023-2026.json` | 是 | 0.9 MB | `fetch_index_search.py` | `build_mvp.py`、`fetch_api.py`、`fetch_timeline.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`build_timeline_review.py` |
 | `author_weights.json` | 是 | 9 KB | 人工维护（冻结规则） | 抽取与核查时人工/模型查阅，**没有脚本读取它** |
-| `eval.json` | 是 | 31 KB | 人工维护（2026-12-21 统一 formal/extended） | `eval_formal.py`、`eval_vector.py`、`eval_rerank.py` |
+| `eval.json` | 是 | 31 KB | 人工维护（2026-12-21 统一 formal/extended） | `eval_bm25.py`、`eval_vector.py`、`eval_rerank.py` |
 | `generated/` | 否（README 除外） | ~21 MB | 向量/评估脚本 | `eval_vector.py`、人工查阅；清单见 `generated/README.md` |
 
 ## knowledge_base.json — 知识库本体（金标准）
 
-2,028 条记录，覆盖 1,313 个 issue；每条 14 个字段（`record_id`、
+7,880 条记录，覆盖 6,174 个 issue；每条 14 个字段（`record_id`、
 `issue_number`、`issue_title`、`issue_url`、`type`、`summary`、`detail`、
 `status`、`confidence`、`confidence_reason`、`sources`、`labels`、
 `closed_at`、`timeline_fully_covered`），按 `record_id` 字典序排列。
@@ -29,9 +31,15 @@ MVP 生成都只读这一个文件。**不要手工改它**：修正走核查流
 （见 `docs/DESIGN.md` 附录 C.3），合并新批次走 `merge_batches.py`
 （增量语义：冲突默认保留库内版本）。
 
-## issues_index.json — issue 索引（一个时间窗）
+`knowledge_base_2016-2023.json` 是 active KB 中历史窗口的 5,859 条分区归档；
+它不作为独立检索入口，但保留用于审计、回滚与从两个分区重建 active KB。
+2026-12-24 applicability 审核的逐轮 JSON/CSV/TXT 过程产物统一存放在
+`generated/applicability_review_2026-12-24/`，属于本地归档，不进 git。
 
-1,627 个 issue（PowerShell/PowerShell 2023-11-27 至 2026-11-26 间已关闭），
+## issues_index_*.json — issue 索引（按时间窗）
+
+`issues_index_2016-2023.json` 含 10,759 个 issue，
+`issues_index_2023-2026.json` 含 1,627 个 issue。各窗口均为已关闭 issue，
 每条含 `number`、`title`、`labels`、`state`、`state_reason`（COMPLETED
 1,480 / NOT_PLANNED 90 / DUPLICATE 57）、`author`、`created_at`、
 `closed_at`、`updated_at`、`url`、`comment_count`（归一化后）与
@@ -43,8 +51,7 @@ issue 号排序，无任何抓取时间戳字段——在 GitHub 内容不变的
 `data/issues_index*.json`）；`fetch_api.py`、`fetch_timeline.py` 用它当
 抓取范围（`--index`）；`fetch_pr_refs.py`、`fetch_crossrefs.py`、
 `build_timeline_review.py` 只读这一个文件。**每个时间窗一个索引文件**：
-抓新窗口前先 `mv data/issues_index.json data/issues_index_<旧窗>.json`
-（不要 `cp`，否则新旧混合），详见主 README 复用手册第 0 步。
+新窗口应写为独立的 `issues_index_<日期>.json`；不要把不同窗口写入同一文件。
 
 ## author_weights.json — 作者权重规则（冻结的判定标准）
 
@@ -62,14 +69,17 @@ sdwheeler）、以及“所有非 bot contributor 均为高权重，等同 maint
 
 ## eval.json — 统一评估集
 
-109 条 case，统一字段：`id`、`split`、`kind`、`category`、`query`、
+159 条 case，统一字段：`id`、`split`、`kind`、`category`、`query`、
 `expected`、`expected_record_id`、`note`。顶层 `schema_version` / `splits`
 定义：
 
-- `split=formal`：**60 条**，正式验收 gate（duplicate 25、qa 22、decision 11、
-  abstain 2）；`eval_formal.py` 默认只跑这一 split，必须保持 **57/60**。
-- `split=extended`：**49 条**，诊断集（paraphrase_qa 17、exact_term 8、
-  paraphrase_decision 10、abstain_far 8、abstain_near 6）；不替代 formal gate。
+- `combined`：默认视图，包含全部 **159 条**；`eval_bm25.py` 的 smoke gate
+  当前为 **131/159**。
+- `split=formal`：**60 条**历史回归诊断集（duplicate 25、qa 22、decision 11、
+  abstain 2）。
+- `split=extended`：**49 条**，改写/难例诊断集。
+- `split=historical`：**50 条**，覆盖清理后的 2016–2023 窗口，包含 6 类
+  record/type；仅作 diagnostic。
 
 formal 的 `expected_record_id` 为 `null`（此前没有记录级标签）；extended 保留
 `expected_record_id` 记录级诊断。`category` 在 formal 中当前等于 `kind`。
@@ -79,7 +89,7 @@ formal 的 `expected_record_id` 为 `null`（此前没有记录级标签）；ex
 使用：
 
 ```bash
-python3 scripts/eval_formal.py                         # formal gate
+python3 scripts/eval_bm25.py                         # combined 159 + split diagnostics
 python3 scripts/eval_vector.py --split formal
 python3 scripts/eval_vector.py --split extended
 python3 scripts/eval_rerank.py --split formal
@@ -97,13 +107,13 @@ git 历史可追溯。
 全部被 `.gitignore` 排除，也不进 Docker 镜像。当前文件清单、格式、
 产生者与重建命令见 **`data/generated/README.md`**。
 
-当前包含（2026-12-21）：
+当前包含（2026-12-21；以下结果基于旧 2,028 条 KB，7,880 条合并后需重建）：
 
-- `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的向量矩阵（2,028×1024，
+- `vectors_bge_m3.npz`：`embed_bge_m3.py` 生成的旧向量矩阵（2,028×1024，
   float32，约 8.5 MB）及对应的 `record_ids`。
-- `eval_formal_result.json`：`eval_formal.py` 的正式评估输出。
+- `eval_bm25_result.json`：`eval_bm25.py` 的 combined BM25 评估输出。
 - `eval_vector_result.json`：`eval_vector.py --split formal` 的三方对照结果。
 - `eval_vector_ext_result.json`：`eval_vector.py --split extended` 的结果。
 - `eval_rerank_result.json`：`eval_rerank.py --split formal` 的 rerank 对照。
 - `eval_rerank_ext_result.json`：`eval_rerank.py --split extended` 的结果。
-- 结果解读与判定见 `docs/VECTOR_RESULT.md` 与 `docs/RERANK_RESULT.md`。
+- 结果解读与判定见 `docs/VECTOR_RESULT_OLD_2026-11-30.md` 与 `docs/RERANK_RESULT_OLD_2026-12-17.md`。

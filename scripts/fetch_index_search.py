@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the issue index (data/issues_index.json) via the GitHub Search API.
+"""Build the issue index (data/issues_index_2023-2026.json) via the GitHub Search API.
 
 WHAT THIS IS
     The "index" is the corpus inventory: one short entry per closed issue
@@ -16,7 +16,7 @@ WHY THIS IS THE ONLY INDEX SCRIPT
     all fetching goes through the API (they provide a PAT), so the HTML
     builder was deleted and this script became the only index builder.
     Its output entries have exactly the same shape as the committed
-    data/issues_index.json, so every later step works unchanged.
+    data/issues_index_2023-2026.json, so every later step works unchanged.
 
 WHEN TO USE IT
     Only when building a NEW index (a new time window, or a rebuild from
@@ -63,7 +63,7 @@ USAGE
 
     Default --query is the full current window
     ("is:issue is:closed repo:PowerShell/PowerShell closed:>2023-11-26").
-    Default --out is data/issues_index.json. Results are MERGED into the
+    Default --out is data/issues_index_2023-2026.json. Results are MERGED into the
     output file by issue number, never overwritten wholesale, so running
     the five segments in any order ends with the same union index.
 """
@@ -82,7 +82,7 @@ REPO = "PowerShell/PowerShell"
 
 # Where the index goes unless --out says otherwise.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_OUT = os.path.join(ROOT, "data", "issues_index.json")
+DEFAULT_OUT = os.path.join(ROOT, "data", "issues_index_2023-2026.json")
 
 # Default query: the full current window. Note the repo: qualifier is
 # part of the query itself -- the Search API searches all of GitHub
@@ -169,7 +169,7 @@ def search_page(query, page, token, tries=5):
 def to_index_entry(item):
     """Convert one Search API result into an index entry.
 
-    The field names and shapes match the committed data/issues_index.json
+    The field names and shapes match the committed data/issues_index_2023-2026.json
     exactly, so an index built by this script can be used by every later
     step without changes. Three normalizations make that promise true --
     the two APIs spell the same facts differently, and without these a
@@ -254,7 +254,7 @@ def main():
                     help="GitHub issues search query "
                          "(default: %(default)s)")
     ap.add_argument("--out", default=DEFAULT_OUT,
-                    help="output index JSON (default: data/issues_index.json)")
+                    help="output index JSON (default: data/issues_index_2023-2026.json)")
     ap.add_argument("--fresh", action="store_true",
                     help="ignore the checkpoint for this query and start "
                          "from page 1")

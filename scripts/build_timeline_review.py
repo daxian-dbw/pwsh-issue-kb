@@ -5,7 +5,7 @@
 - data/knowledge_base.json（记录：status + 文本里引用的 PR）
 - data/issues_pr_refs_api.json（搜索 API 找到的引用 PR：merged_at/标题/正文）
 - data/issues_timeline_api.json（closed 事件、标签历史、duplicate 标记）
-- data/issues_index.json（Resolution-Fixed 标签）
+- data/issues_index_2023-2026.json（Resolution-Fixed 标签）
 输出 data/timeline_pr_review.json：每 issue 一条，含记录、证据与自动标记：
 - A: resolved 记录引用的 PR 未合入（或搜索不到）→ 可能降级
 - B: 非 resolved 记录，但有已合入 PR 且正文写明 Fix/Fixes/Closes #N → 可能升级
@@ -38,7 +38,7 @@ def cited_prs(rec):
 
 def main():
     kb = json.load(open("data/knowledge_base.json"))
-    idx = {i["number"]: i for i in json.load(open("data/issues_index.json"))}
+    idx = {i["number"]: i for i in json.load(open("data/issues_index_2023-2026.json"))}
     refs = json.load(open("data/issues_pr_refs_api.json"))
     tl = json.load(open("data/issues_timeline_api.json"))
     by_issue = {}

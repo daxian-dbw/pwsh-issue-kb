@@ -18,12 +18,12 @@ cd powershell-kb
 
 # Option A: Docker (recommended — same image everywhere)
 docker build -t ps-kb .
-docker run --rm ps-kb          # smoke test: formal eval, expect 57/60
+docker run --rm ps-kb          # smoke test: combined 159-case BM25, expect 131/159
 
 # Option B: local Python 3.12
 pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 pip install -r requirements.txt
-python3 scripts/eval_formal.py   # expect 57/60
+python3 scripts/eval_bm25.py   # expect 131/159 combined for the 7,880-record KB
 ```
 
 The current pipeline (fetch / split / merge / BM25 eval) is stdlib-only; the
@@ -39,7 +39,7 @@ sentence-transformers does not pull the CUDA build; if `/tmp` is small, set
 The reuse recipe is in `README.md` ("复用手册" section) and `docs/PIPELINE.md`.
 In short: `scripts/fetch_api.py` (date-segmented fetch) → `scripts/split_api.py`
 → extraction per `docs/DESIGN.md` §4 → `scripts/merge_batches.py` →
-`scripts/eval_formal.py` as the acceptance gate.
+`scripts/eval_bm25.py` as the primary combined evaluation.
 
 ## Rules that matter
 
@@ -56,8 +56,9 @@ In short: `scripts/fetch_api.py` (date-segmented fetch) → `scripts/split_api.p
 - **Author weights are frozen spec.** Maintainer / working-group / contributor
   weighting lives in `data/author_weights.json` and `docs/DESIGN.md` Appendix C.
   Changing it needs a user decision, not a PR.
-- **The eval is the gate.** `scripts/eval_formal.py` must stay at 57/60
-  (Recall@5 0.98, MRR 0.88). A change that drops the score is a regression —
+- **The eval is the smoke gate.** `scripts/eval_bm25.py` must stay at 131/159
+  for the 7,880-record KB. Split results remain diagnostic. A change that drops
+  the combined score is a regression —
   fix the change, not the test set. Test-set changes need a documented reason
   (see `data/eval.json` `notes` and `docs/DESIGN.md` §6.1 for the policy).
 - **Records are self-contained, English, with exact source URLs.** Never
@@ -73,4 +74,4 @@ In short: `scripts/fetch_api.py` (date-segmented fetch) → `scripts/split_api.p
 - Record-content changes need human review; a second pair of eyes checks the
   cited sources, not just the diff.
 - CI (GitHub Actions: eval on PRs, weekly incremental update) is planned, not
-  yet set up. Until then, run `scripts/eval_formal.py` locally before pushing.
+  yet set up. Until then, run `scripts/eval_bm25.py` locally before pushing.

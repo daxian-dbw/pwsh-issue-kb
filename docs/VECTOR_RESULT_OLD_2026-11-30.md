@@ -1,6 +1,7 @@
-# 向量检索实验报告（BGE-M3，首轮）
+# 向量检索实验报告（BGE-M3，首轮）— OLD historical report
 
 > 日期：2026-11-30
+> **历史说明**：本报告仅对应当时 2,028 条 KB；7,880 条合并后的复测见 `docs/RERANK_RESULT_2026-12-25.md`。
 > 状态：首轮完成。结论是**检索质量值得继续，但硬拒答不成立，暂不整体替换 BM25**。
 > 运行步骤见 `docs/PIPELINE.md`「向量 / rerank 运行」；原始结果在
 > `data/generated/eval_vector_result.json` 与 `data/generated/eval_vector_ext_result.json`
@@ -156,4 +157,4 @@ python3.12 -m venv .venv
 - 没有跑 `--no-instruction` 消融，也没有比较 MPS 与 CPU 的速度。
 - 记录级指标目前只在扩展集有 `expected_record_id`；正式集没有记录级对照。
 - 向量实验不改变知识库的 14 字段 schema；所有生成物（`.npz`、结果 JSON）都不进 git。
-- 后续 reranker 结果见 `docs/RERANK_RESULT.md`：全局版不接入；issue-locked 版保持 35/35、记录级 35/35、记录级 MRR 0.829，作为下一轮候选。
+- 后续 reranker 结果见 `docs/RERANK_RESULT_OLD_2026-12-17.md`：全局版不接入；issue-locked 版保持 35/35、记录级 35/35、记录级 MRR 0.829，作为下一轮候选。

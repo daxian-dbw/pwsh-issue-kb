@@ -1,8 +1,10 @@
-# Reranker 实验报告：global vs issue-locked
+# Reranker 实验报告：global vs issue-locked — OLD historical report
 
 > 日期：2026-12-17（第二轮清理后重跑）
 > 状态：global reranker 不接入；issue-locked reranker 有明确收益，作为下一轮候选。
 > 数据：扩展集 49 条（#21073 记录删除后移除了 V-PQ-06）。
+> **历史说明**：本报告仅对应当时 2,028 条 KB。7,880 条合并后的复测见
+> `docs/RERANK_RESULT_2026-12-25.md`。
 > 代码：`scripts/rerank.py`、`scripts/eval_rerank.py`；结果在
 > `data/generated/eval_rerank_result.json` 与
 > `data/generated/eval_rerank_ext_result.json`（本地生成物，不进 git）。

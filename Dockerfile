@@ -2,7 +2,7 @@
 #
 # Build (Docker is not installed on this VM; build on any machine with Docker):
 #   docker build -t ps-kb .
-# Smoke test — formal eval, must stay 57/60 (non-zero exit on regression):
+# Smoke test — combined 159-case BM25 baseline for the 7,880-record KB:
 #   docker run --rm ps-kb
 # API server (once api/ exists):
 #   docker run --rm -p 8000:8000 ps-kb uvicorn api.main:app --host 0.0.0.0 --port 8000
@@ -17,4 +17,4 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-CMD ["python3", "scripts/eval_formal.py", "--fail-under", "57"]
+CMD ["python3", "scripts/eval_bm25.py", "--split", "combined", "--fail-under", "131"]

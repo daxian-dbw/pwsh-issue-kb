@@ -20,7 +20,7 @@ import urllib.request
 import urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INDEX = os.path.join(ROOT, 'data', 'issues_index.json')
+INDEX = os.path.join(ROOT, 'data', 'issues_index_2023-2026.json')
 OUT = os.path.join(ROOT, 'data', 'issues_raw_api.json')
 CKPT = os.path.join(ROOT, 'data', 'checkpoint_api.json')
 REPO = 'PowerShell/PowerShell'
@@ -81,7 +81,7 @@ def main():
     ap = argparse.ArgumentParser(description='Fetch closed issues + full '
                                  'comments via the GitHub REST API.')
     ap.add_argument('--index', default=INDEX,
-                    help='issue index JSON (default: data/issues_index.json)')
+                    help='issue index JSON (default: data/issues_index_2023-2026.json)')
     ap.add_argument('--out', default=OUT,
                     help='output raw JSON (default: data/issues_raw_api.json)')
     args = ap.parse_args()

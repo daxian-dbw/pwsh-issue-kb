@@ -4,7 +4,7 @@ index, and implements client-side token search + duplicate-check mode.
 No server needed.
 
 The index may span several time windows, one file per window
-(data/issues_index.json, data/issues_index_2023-2026.json, ...). This
+(data/issues_index_2016-2023.json, data/issues_index_2023-2026.json, ...). This
 script merges them: --index accepts one or more files (repeatable, and
 the shell can glob: --index data/issues_index*.json); with no --index
 it reads every data/issues_index*.json. Entries are deduped by issue

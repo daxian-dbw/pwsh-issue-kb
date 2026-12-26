@@ -9,7 +9,8 @@
 
 > **历史窗口（2016–2023）的最终交付物不在本目录**：
 > `data/issues_index_2016-2023.json`、`data/knowledge_base_2016-2023.json`、
-> `data/analyzed_issues_2016-2023.json` 是进 git 的源数据/候选 KB。
+> 历史窗口分析范围直接由 `data/issues_index_2016-2023.json` 唯一表示；
+> 冗余的 `data/analyzed_issues_2016-2023.json` 已删除。
 > 本目录的 `issues_index_2016-2023.json` 是 Search 工作副本；
 > `knowledge_base_2016-2023_pre_review.json` 和 `knowledge_base_combined_2016-2026_trial.json`
 > 是派生/试验文件。
@@ -23,7 +24,7 @@
 | `knowledge_base_pre_prune_11.json` | ~3.2 MB | `scripts/prune_records.py` | 删除 11 条审计记录前的 KB 备份（2,043 条） | 无（清理时自动生成） |
 | `knowledge_base_pre_prune_round2.json` | ~3.2 MB | `scripts/prune_records.py` | 第二轮删除前 KB 备份（2,032 条） | 无（清理时自动生成） |
 | `knowledge_base_pre_edit_round2.json` | ~3.2 MB | `scripts/apply_record_changes.py` | 第二轮改写前 KB 备份（2,028 条） | 无（清理时自动生成） |
-| `eval_formal_result.json` | ~12 KB | `scripts/eval_formal.py` | formal 验收门的 BM25 评估输出 | `python3 scripts/eval_formal.py` |
+| `eval_bm25_result.json` | ~12 KB | `scripts/eval_bm25.py` | combined 159 BM25 smoke-check 输出 | `python3 scripts/eval_bm25.py` |
 | `eval_vector_result.json` | ~72 KB | `scripts/eval_vector.py --split formal` | formal 60 条的 BM25 / 向量 / 混合结果 | `python3 scripts/eval_vector.py --split formal` |
 | `eval_vector_ext_result.json` | ~70 KB | `scripts/eval_vector.py --split extended` | extended 49 条的三方结果 | 见下方命令 |
 | `eval_rerank_result.json` | ~100 KB | `scripts/eval_rerank.py --split formal` | formal 的 hybrid / global / issue-locked / issue-locked+CE 对照 | `python3 scripts/eval_rerank.py --split formal` |
@@ -74,7 +75,7 @@ fact-check 待办见 `docs/PROGRESS.md`。
 ```bash
 # 现有正式集 / 扩展集
 python3 scripts/embed_bge_m3.py
-python3 scripts/eval_formal.py
+python3 scripts/eval_bm25.py
 python3 scripts/eval_vector.py --split formal
 python3 scripts/eval_vector.py --split extended \
     --out data/generated/eval_vector_ext_result.json
@@ -95,7 +96,7 @@ python3 scripts/apply_record_changes.py --kb data/knowledge_base_2016-2023.json 
 ## 目录约定
 
 - 只放**生成物**：向量、评估结果、抓取/切片/检查点、历史窗口中间数据。
-- 不放**源数据**：`issues_index.json`、`knowledge_base.json`、`eval.json`、
+- 不放**源数据**：`issues_index_*.json`、`knowledge_base.json`、`eval.json`、
   `author_weights.json`、`issues_index_2016-2023.json`、
   `knowledge_base_2016-2023.json` 等进 git 的文件仍在 `data/` 根目录。
 - 不要手工修改这里的 JSON；需要改结论时改抽取 batch/评估集或脚本，然后重跑。

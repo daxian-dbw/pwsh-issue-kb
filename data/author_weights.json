@@ -41,7 +41,9 @@
     ],
     "emeritus_or_former": [
       "anmenaga",
-      "iSazonov"
+      "iSazonov",
+      "joeyaiello",
+      "rjmholt"
     ],
     "observed_in_corpus": {
       "COLLABORATOR": [
@@ -85,6 +87,7 @@
   },
   "rules": [
     "Maintainer comments (author_association MEMBER/COLLABORATOR/OWNER, or author in the maintainer lists) get high weight. A design_decision, root_cause or answer is confidence=high only when a maintainer confirms it.",
+    "User-confirmed former maintainers rjmholt and joeyaiello carry maintainer-tier high weight (confirmed 2026-12-24), even when their historical comments use CONTRIBUTOR or another association.",
     "Verification nuance (found 2026-11-27 in batch_01): Committee members lzybkr and joeyaiello appear with author_association CONTRIBUTOR in old threads, because GitHub's association reflects repo role, not Committee membership. For the high-confidence check, an author in the committee/maintainer lists counts as a maintainer even when their association is CONTRIBUTOR. All 6 such records in batch_01 (PS-2290-2, PS-3173-2, PS-3582-1, PS-3866-1, PS-4068-1, PS-5558-1) are compliant on this basis; PS-16696-1 in batch_04 was NOT (sources were NONE/CONTRIBUTOR non-maintainers) and was downgraded high -> medium. (Superseded 2026-11-27: the user confirmed sdwheeler is trustworthy, so PS-16696-1 was restored to high.)",
     "Working-group summary comments get high weight regardless of author: a comment that states a WG outcome ('working group', 'WG decided/agreed/reviewed', 'the Engine WG ...') or any comment on an issue carrying a WG-Reviewed / WG-Engine / WG-Cmdlets label by a WG participant. In the corpus, 345 comments mention the working group / WG-; the most frequent WG voices are SeeminglyScience (55), theJasonHelmick (37), SteveL-MSFT (30), kilasuit (22), iSazonov (21). SeeminglyScience is NOT a repo collaborator by association in this corpus, but is the top WG voice, so he is weighted by behavior, not by title.",
     "Community-expert comments (mklement0, jborean93) get high weight as corroboration. They do not by themselves lift a record to confidence=high; a maintainer confirmation is still required.",

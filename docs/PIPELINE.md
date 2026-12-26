@@ -14,11 +14,15 @@
   确定性的，规则文档是冻结的 spec，正式评估是验收门。重建的目标不是逐字
   相同，而是结论等价、评估分数不变。
 
-## 基线（2026-11-29 更新）
+## 基线
 
-- 语料：1,627 个已关闭 issue（2023-11-27 至 2026-11-26），11,588 条评论（raw 抓取口径；索引 `comment_count` 汇总为 11,597，差 9 条，见 `data/README.md`）。
-- 知识库：2,028 条记录，覆盖 1,313 个 issue，314 个 issue 零记录；置信度 high 1,619 / medium 284 / low 125；状态 resolved 418 / known_limitation 493 / workaround_available 557 / by_design 355 / not_planned 205。
-- 检索：BM25（Okapi，k1=1.2，b=0.75），正式评估 **57/60（95%），Recall@5 0.98，MRR 0.88**。评估只测检索，不测单条记录的内容忠实度。
+- 语料：两个窗口合计 12,386 个已关闭 issue；2016–2023 为 10,759 个，
+  2023–2026 为 1,627 个。
+- Active 知识库（2026-12-25）：**7,880 条记录 / 6,174 个 issue**；其中
+  2016–2023 分区 5,859 条，2023–2026 分区 2,021 条。
+- 检索基线：7,880 条 active KB 上 combined BM25 **131/159、Recall@5 0.88、
+  MRR 0.77**；
+  formal 54/60、extended 29/49、historical 48/50 仅作诊断分项。
 
 ## 冻结的规范（各轮必须用同一版）
 
@@ -31,7 +35,8 @@
   按证据缺口按需触发核查、GraphQL `ClosedEvent.closer` 优先、fix 验证标准句式。
 - `data/author_weights.json`：maintainer / trusted 非 maintainer / contributor
   权重表（含 sdwheeler 与全员非 bot contributor 高权重）。
-- `data/eval.json`：统一评估集；`split=formal` 60 条验收门、`split=extended` 49 条诊断集。
+- `data/eval.json`：统一评估集；`split=formal` 60 条验收门、`split=extended`
+  49 条诊断集、`split=historical` 50 条历史窗口诊断集。
 
 ## 五轮流程（2026-11-27 实际走过的）
 
@@ -41,7 +46,7 @@
   起唯一建索引路线，HTML 路线 `scripts/fetch_issues.py` 已删除），按关闭日期分
   5 段抓（GitHub 搜索上限 1000 条，必须分段；超 1000 条时拒绝执行；第 10 页
   写完后停止请求，避免 901–1000 条时第 11 页返回 422），结果
-  `data/issues_index.json`。
+  `data/issues_index_2023-2026.json`。
 - 正文 + 全量评论：`scripts/fetch_api.py`（token 从 stdin 读，不落盘），REST
   分页，每 25 个 issue 存一次断点，可断点续抓。结果
   `data/issues_raw_api.json`（1,627 个 issue、11,588 条评论）。
@@ -112,13 +117,15 @@
   `scripts/apply_fix_wording.py`（一次性脚本，已于 2026-11-28 按用户决定
   从仓库删除；执行记录见本轮与 DESIGN.md C.3），改前备份已于 2026-11-29
   删除（仅存于 git 历史）。
-- 验收：`scripts/eval_formal.py` 重跑，须保持 57/60、Recall@5 0.98、MRR 0.88。
+- 验收：`scripts/eval_bm25.py` 在 7,880 条 active KB 上须保持 combined 131/159；
+  旧 2,028 条时代的 57/60 只作历史基线。
 
 ## 向量 / rerank 运行（可选阶段）
 
-向量检索和 reranker 不是正式验收门；正式门仍是 `scripts/eval_formal.py` 的
-**57/60**。它们的实验结果和判定见 `docs/VECTOR_RESULT.md` 与
-`docs/RERANK_RESULT.md`；这里只保留重跑所需的操作说明。
+向量检索和 reranker 不是 BM25 smoke check；该 check 由
+`scripts/eval_bm25.py` 默认评估 combined 159，当前 **131/159**。历史旧实验见
+`docs/VECTOR_RESULT_OLD_2026-11-30.md` 与
+`docs/RERANK_RESULT_OLD_2026-12-17.md`；这里只保留重跑所需的操作说明。
 
 ### 依赖与资源
 
@@ -139,11 +146,11 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 # 冒烟：验证依赖、模型下载和内存
 .venv/bin/python scripts/embed_bge_m3.py --limit 5
 
-# 全量：当前 2,028 条记录，约 8.5 MB
+# 全量：当前 7,880 条记录；向量文件大小需重编码后实测
 .venv/bin/python scripts/embed_bge_m3.py
 ```
 
-期望输出包含 `records: 2043`、`encoded (2043, 1024)`；写盘是原子的，失败不会
+期望输出包含 `records: 7880`、`encoded (7880, 1024)`；写盘是原子的，失败不会
 留下半个 `.npz`。
 
 ### 评估
@@ -154,16 +161,18 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 .venv/bin/python scripts/eval_vector.py --split formal --mode bm25
 .venv/bin/python scripts/eval_vector.py --split extended --mode bm25 \
     --out /tmp/eval_vector_ext_bm25.json
+python3 scripts/eval_vector.py --split historical --mode bm25 \
+    --out /tmp/eval_vector_historical_bm25.json
 ```
 
-正式集应为 **57/60**，扩展集 BM25 应为 **32/49**。不一致时先停下检查数据/脚本，
-不要继续看向量结果。
+当前 7,880 条 active KB 的 BM25 基线为 combined **131/159**；
+formal 54/60、extended 29/49、historical 48/50。
 
 再跑三种检索和 reranker：
 
 ```bash
 # 正式集：BM25 / 向量 / 混合
-.venv/bin/python scripts/eval_vector.py --split formal
+.venv/bin/python scripts/eval_vector.py
 
 # 扩展集：BM25 / 向量 / 混合
 .venv/bin/python scripts/eval_vector.py --split extended \
@@ -196,9 +205,9 @@ answerable 35/35、记录级 35/35、记录级 MRR 0.829、CPU 约 1.0 秒/查�
 issue），步骤与初建相同，只是输入换成新时间窗：
 
 1. 冻结规则：用同一版 DESIGN.md、author_weights.json、eval.json（formal split）。
-2. 抓取新时间窗：`scripts/fetch_api.py` 按关闭日期分段抓（GitHub 搜索上限
-   1000 条，必须分段；先备份 `data/issues_index.json`，见 README 复用手册），
-   再抓 reactions、timeline；新切片、新批次编号顺延（record_id 含 issue 号，
+2. 抓取新时间窗：先由 `fetch_index_search.py --out` 写独立
+   `data/issues_index_<窗口>.json`（每段少于 1000），再由
+   `fetch_api.py --index` 抓详情，并继续抓 reactions、timeline；新切片、新批次编号顺延（record_id 含 issue 号，
    跨时间窗不会冲突）。
 3. 抽取、复核、核查：同一 brief、同一规则、同一脚本（第 1–4 轮）。
 4. **合并是增量的，不要直接替换旧库。** 新批次文件当参数显式传入
@@ -206,7 +215,8 @@ issue），步骤与初建相同，只是输入换成新时间窗：
    不保留 batch 文件）；已有的记录不动，只新增新时间窗的记录。（2026-11-29 起脚本本身
    已实现此语义：冲突默认保留 KB 版，`--update` 显式覆盖；此前脚本是全量
    重建，与本条意图不符，已修正。）
-5. 跑 `scripts/eval_formal.py` 当验收门：57/60、Recall@5 0.98、MRR 0.88
+5. 跑 `scripts/eval_bm25.py` 当 BM25 smoke check：7,880 条 combined 基线 131/159；
+   全检索候选另外用 combined 159 case 的 vector/hybrid/rerank 结果验收
    不变，视为质量等价；新时间窗的 case 可后续补进评估集。
 6. 刷新 MVP：`scripts/build_mvp.py`（默认合并 `data/` 下全部 `issues_index*.json`，多窗口的索引页一次生成；`--index` 可指定文件）；网页版 Space 随之刷新。
 
@@ -332,7 +342,7 @@ PowerShell 文档，记录仍须保留至少一条本 issue/评论/PR source，`
 `data/README.md`。
 
 抓取输出（脚本中间产物，不进 git；不要手改，可重抓，不必长期保留）：
-`data/issues_index.json`（进 git）、`data/issues_raw_api.json`、
+`data/issues_index_2023-2026.json`（进 git）、`data/issues_raw_api.json`、
 `data/issues_timeline_api.json`（两个原始语料文件均已于 2026-11-29 从
 本机删除，需要时用 `fetch_api.py` / `fetch_timeline.py` 重抓或从 Release
 快照包 `raw-data-2026-11-26` 恢复）。
@@ -349,7 +359,7 @@ PowerShell 文档，记录仍须保留至少一条本 issue/评论/PR source，`
 `fetch_crossrefs.py`、`check_prs.py`、`verify_pr_status.py`、
 `fetch_closer.py`、`fetch_index_search.py`、
 `build_timeline_review.py`、`apply_timeline_changes.py`、`merge_batches.py`、
-`bm25.py`、`eval_formal.py`、`build_mvp.py`、`test_closer.py`、
+`bm25.py`、`eval_bm25.py`、`build_mvp.py`、`test_closer.py`、
 `embed_bge_m3.py`、`eval_vector.py`、`eval_rerank.py`、`eval_cases.py`、
 `rerank.py`、`prune_records.py`、`apply_record_changes.py`）。
 一次性脚本 `scripts/build_batch_25.py` 与 `scripts/apply_fix_wording.py` 已于

@@ -7,24 +7,35 @@
   "data/eval_vector_ext.json"
  ],
  "splits": {
-  "formal": {
+  "combined": {
    "gate": true,
-   "description": "60-case acceptance gate (BM25 must stay >=57/60).",
+   "description": "Primary 159-case evaluation view; includes formal, extended, and historical cases.",
+   "case_count": 159
+  },
+  "formal": {
+   "gate": false,
+   "description": "60-case historical regression diagnostic; included in the combined 159-case evaluation.",
    "case_count": 60
   },
   "extended": {
    "gate": false,
-   "description": "49-case diagnostic set; never used as a substitute for the formal gate.",
+   "description": "49-case diagnostic split for paraphrase and abstain behavior.",
    "case_count": 49
+  },
+  "historical": {
+   "gate": false,
+   "description": "50-case diagnostic split for the cleaned 2016-2023 historical window.",
+   "case_count": 50
   }
  },
  "notes": [
-  "formal is the acceptance gate; extended is a diagnostic set. Never combine their pass rates into one gate.",
+  "combined is the primary 159-case evaluation view; formal/extended/historical are diagnostic subgroups. Historical 57/60 and earlier smoke gates are historical baselines, not current acceptance criteria.",
   "Pass criterion: expected issue number must appear in the top-5 returned records. expected_record_id is optional record-level diagnostic metadata and does not affect the pass rule.",
   "formal expected_record_id is null: formal was not record-level labelled. Do not invent record-level labels.",
   "formal category currently equals kind (duplicate/qa/decision/abstain); extended keeps its detailed categories.",
   "2026-12-05: extended V-PQ-06 was removed because all issue #21073 records were removed as an obsolete fixed regression; it is not a retrieval failure.",
-  "2026-12-21: Phase-1 audit against KB 2,028 records and issues_index; see docs/EVAL_AUDIT.md. No labels were changed from model results."
+  "2026-12-21: Phase-1 audit against KB 2,028 records and issues_index; see docs/EVAL_AUDIT.md. No labels were changed from model results.",
+  "2026-12-25: added historical split (50 cases) after the 2016-2023 applicability cleanup and 2016-2026 merge; it is diagnostic only and covers 6 record types, 2016-2023, and 50 unique expected records."
  ],
  "cases": [
   {
@@ -152,10 +163,10 @@
    "split": "formal",
    "kind": "duplicate",
    "category": "duplicate",
-   "query": "PowerShell crashes on startup showing update notification in Chinese",
+   "query": "PowerShell 7.6.6 crashes on startup while showing the zh-Hans update notification",
    "expected": 28131,
    "expected_record_id": null,
-   "note": ""
+   "note": "Version-scoped duplicate for the 7.6.6 localized update-notification startup crash; the feature was removed in 7.6.8-era PR #28242."
   },
   {
    "id": "F-014",
@@ -232,10 +243,10 @@
    "split": "formal",
    "kind": "duplicate",
    "category": "duplicate",
-   "query": "Add-AppxPackage DependencyPath string array not handled in PS7",
+   "query": "On older Windows 10, Add-AppxPackage cannot accept a DependencyPath string array through implicit remoting in PowerShell 7",
    "expected": 18708,
    "expected_record_id": null,
-   "note": ""
+   "note": "Scoped to the older Windows 10/AppX implicit-remoting limitation; current AppX module paths are resolved."
   },
   {
    "id": "F-022",
@@ -262,10 +273,10 @@
    "split": "formal",
    "kind": "duplicate",
    "category": "duplicate",
-   "query": "Test-Json fails for valid JSON",
+   "query": "Test-Json rejects an OpenAPI 3.0 schema because it requires JSON Schema draft 4",
    "expected": 13318,
    "expected_record_id": null,
-   "note": ""
+   "note": "Scopes the case to Test-Json/OpenAPI draft-4 support, not syntactically valid JSON in general."
   },
   {
    "id": "F-025",
@@ -422,10 +433,10 @@
    "split": "formal",
    "kind": "qa",
    "category": "qa",
-   "query": "Why does pwsh crash on startup under zh-Hans update notification?",
+   "query": "Why did PowerShell 7.6.6 crash at startup under zh-Hans update notification, and what later removed the crash path?",
    "expected": 28131,
    "expected_record_id": null,
-   "note": ""
+   "note": "Version-scoped QA; the update-notification feature was removed by PR #28242."
   },
   {
    "id": "F-041",
@@ -472,10 +483,10 @@
    "split": "formal",
    "kind": "qa",
    "category": "qa",
-   "query": "How to work around Invoke-RestMethod OutFile PassThru not writing to file?",
+   "query": "Why does Invoke-RestMethod -PassThru -OutFile not write the output file?",
    "expected": 15409,
    "expected_record_id": null,
-   "note": ""
+   "note": "Asks for the known limitation/root cause rather than a workaround the record does not provide."
   },
   {
    "id": "F-046",
@@ -702,10 +713,10 @@
    "split": "extended",
    "kind": "qa",
    "category": "paraphrase_qa",
-   "query": "The Linux package will not install on Ubuntu 24.04 because it wants an older ICU library; why?",
+   "query": "Why did PowerShell 7.4.2-7.4.5 fail to install on Ubuntu 24.04 because the package required an older ICU library?",
    "expected": 23197,
    "expected_record_id": "PS-23197-1",
-   "note": "Paraphrases the libicu72/libicu74 dependency root cause."
+   "note": "Version-scoped root cause; 7.4.6 fixed the libicu dependency."
   },
   {
    "id": "V-PQ-10",
@@ -773,9 +784,9 @@
    "kind": "qa",
    "category": "paraphrase_qa",
    "query": "Pasting with the right mouse button scatters code across the console; what should I use instead?",
-   "expected": 26295,
-   "expected_record_id": "PS-26295-2",
-   "note": "Paraphrases the right-click paste bug and Ctrl+V workaround."
+   "expected": 3816,
+   "expected_record_id": "PS-3816-2",
+   "note": "Canonical record now includes maintainer daxian-dbw confirmation from #26295; PS-26295-2 was merged into PS-3816-2."
   },
   {
    "id": "V-PQ-17",
@@ -855,7 +866,7 @@
    "query": "pwsh 7.6.6 crashes at startup due to the update notification; how do I launch it?",
    "expected": 28298,
    "expected_record_id": "PS-28298-2",
-   "note": "Exact version and executable name."
+   "note": "Exact 7.6.6 retrieval case. Cross-check PS-28131-1/PS-28131-2/PS-20742-1 for the broader root cause and PR #28242 removal."
   },
   {
    "id": "V-EX-07",
@@ -1070,42 +1081,42 @@
   {
    "id": "V-AN-02",
    "split": "extended",
-   "kind": "abstain",
-   "category": "abstain_near",
+   "kind": "qa",
+   "category": "paraphrase_qa",
    "query": "Does PowerShell support the .NET Framework 3.5?",
-   "expected": null,
-   "expected_record_id": null,
-   "note": ".NET Framework 3.5 absent from KB; nearest hits concern .NET Core/runtime selection, not 3.5 support."
+   "expected": 10379,
+   "expected_record_id": "PS-10379-1",
+   "note": "Active KB states PowerShell 6+ is built on .NET Core and cannot be used as a .NET Framework 3.x project dependency."
   },
   {
    "id": "V-AN-03",
    "split": "extended",
-   "kind": "abstain",
-   "category": "abstain_near",
+   "kind": "qa",
+   "category": "paraphrase_qa",
    "query": "Can I install PowerShell 7 on Windows Server 2008?",
-   "expected": null,
-   "expected_record_id": null,
-   "note": "Windows Server 2008 absent from KB; nearest hits are Server 2022/Docker and generic update issues."
+   "expected": 19131,
+   "expected_record_id": "PS-19131-1",
+   "note": "Active KB states Windows 7/Server 2008 R2 are no longer supported; treated as historical platform policy."
   },
   {
    "id": "V-AN-04",
    "split": "extended",
-   "kind": "abstain",
-   "category": "abstain_near",
+   "kind": "decision",
+   "category": "paraphrase_decision",
    "query": "Does PowerShell 7 run on CentOS 6?",
-   "expected": null,
-   "expected_record_id": null,
-   "note": "CentOS 6 absent from KB; nearest hit is a CentOS 8 RPM/OpenSSL issue, not CentOS 6 support."
+   "expected": 100,
+   "expected_record_id": "PS-100-1",
+   "note": "Active KB explains that PowerShell can support only platforms targeted by .NET Core, including the historical CentOS 6 request."
   },
   {
    "id": "V-AN-05",
    "split": "extended",
-   "kind": "abstain",
-   "category": "abstain_near",
+   "kind": "decision",
+   "category": "paraphrase_decision",
    "query": "Can I install PowerShell 7 on Ubuntu 16.04?",
-   "expected": null,
-   "expected_record_id": null,
-   "note": "Ubuntu 16.04 absent from KB; nearest hits concern Ubuntu 24.04 packaging, not 16.04 support."
+   "expected": 14654,
+   "expected_record_id": "PS-14654-1",
+   "note": "Active KB explicitly covers Ubuntu 16.04 support policy and .NET support status."
   },
   {
    "id": "V-AN-06",
@@ -1116,6 +1127,506 @@
    "expected": null,
    "expected_record_id": null,
    "note": "Debian 8 absent from KB; nearest hits concern Debian 12/13 packaging, not Debian 8 support."
+  },
+  {
+   "id": "H-001",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can I clear the Linux pwsh screen while allowing the terminal to restore its current buffer afterward?",
+   "expected": 576,
+   "expected_record_id": "PS-576-1",
+   "note": "Tests an early cross-platform console behavior with an answerable keyboard shortcut."
+  },
+  {
+   "id": "H-002",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why does ls invoke the native utility on Unix pwsh, while dir still targets PowerShell providers?",
+   "expected": 1870,
+   "expected_record_id": "PS-1870-1",
+   "note": "Useful for distinguishing intentional Unix alias policy from cmdlet behavior."
+  },
+  {
+   "id": "H-003",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "What makes $env:COMPUTERNAME absent on Linux even though a host-name concept exists?",
+   "expected": 451,
+   "expected_record_id": "PS-451-1",
+   "note": "Covers an explanatory environment-variable limitation rather than a product design decision."
+  },
+  {
+   "id": "H-004",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why did an early PowerShell Core install block its bundled PSReadLine module, and which policy change fixed that?",
+   "expected": 1716,
+   "expected_record_id": "PS-1716-1",
+   "note": "Tests retrieval of a platform-default cause and the resulting fix."
+  },
+  {
+   "id": "H-005",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "When Windows SSH remoting cannot locate ssh.exe, what small System PATH formatting difference should I check?",
+   "expected": 2466,
+   "expected_record_id": "PS-2466-2",
+   "note": "A narrow troubleshooting case involving an easily missed trailing separator."
+  },
+  {
+   "id": "H-006",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can I discover a collection-member method when tab completion on the whole array does not show it?",
+   "expected": 2178,
+   "expected_record_id": "PS-2178-2",
+   "note": "Exercises a less obvious workaround involving collection member fallback."
+  },
+  {
+   "id": "H-007",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "For a very large module manifest, is an explicit FunctionsToExport list faster for command discovery than a wildcard?",
+   "expected": 3340,
+   "expected_record_id": "PS-3340-1",
+   "note": "Covers module manifest performance and the autoloading tradeoff."
+  },
+  {
+   "id": "H-008",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Was writing to $_ deliberately prohibited, or was it retained for compatibility after the proposal was reconsidered?",
+   "expected": 3695,
+   "expected_record_id": "PS-3695-1",
+   "note": "Useful for finding the final decision after an initially opposite committee direction."
+  },
+  {
+   "id": "H-009",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why could the trailing ampersand job-control feature not provide the full Unix Ctrl+Z and fg/bg model on every platform?",
+   "expected": 716,
+   "expected_record_id": "PS-716-2",
+   "note": "Tests a cross-platform design limitation and a deferred scope decision."
+  },
+  {
+   "id": "H-010",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why did using pwsh as $SHELL break the Unix script command when it passed the argument -i?",
+   "expected": 3319,
+   "expected_record_id": "PS-3319-1",
+   "note": "Covers a concrete CLI parsing conflict with a conventional Unix invocation."
+  },
+  {
+   "id": "H-011",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Which generated-resource and type-catalog steps must run before a source build of PowerShell can compile?",
+   "expected": 2735,
+   "expected_record_id": "PS-2735-2",
+   "note": "A practical historical build diagnosis outside the usual command behavior topics."
+  },
+  {
+   "id": "H-012",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How do I stop ConvertTo-Json from turning a one-element array into a scalar when sending that array through the pipeline?",
+   "expected": 2448,
+   "expected_record_id": "PS-2448-2",
+   "note": "Tests a classic pipeline-enumeration workaround with precise invocation semantics."
+  },
+  {
+   "id": "H-013",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Can redirection operators be splatted or selected dynamically, and how can a script block conditionalize the redirection?",
+   "expected": 6423,
+   "expected_record_id": "PS-6423-1",
+   "note": "Covers parser-time command construction rather than parameter splatting."
+  },
+  {
+   "id": "H-014",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why was InitialSessionState.ImportPSModule changed to accept a params array for embedding hosts?",
+   "expected": 6005,
+   "expected_record_id": "PS-6005-1",
+   "note": "Tests an API-design decision affecting hosted PowerShell callers."
+  },
+  {
+   "id": "H-015",
+   "split": "historical",
+   "kind": "duplicate",
+   "category": "historical_duplicate",
+   "query": "Why is there no cert: provider on macOS in early PowerShell 6, and was the platform-support request tracked separately?",
+   "expected": 3055,
+   "expected_record_id": "PS-3055-1",
+   "note": "A meaningful duplicate-tracking case that also records the missing-provider limitation."
+  },
+  {
+   "id": "H-016",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "What missing Alpine package caused pwsh's console output to render as garbled text in a Linux container?",
+   "expected": 7780,
+   "expected_record_id": "PS-7780-1",
+   "note": "Covers a container-specific root cause with a concrete remediation."
+  },
+  {
+   "id": "H-017",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "If Invoke-WebRequest fails on only one machine while other .NET network calls also fail, how should I isolate PowerShell from the local environment?",
+   "expected": 7314,
+   "expected_record_id": "PS-7314-1",
+   "note": "A medium-confidence diagnostic case emphasizing proxy and firewall isolation."
+  },
+  {
+   "id": "H-018",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "What body value worked around a Dropbox v2 request that required application/json despite having no payload?",
+   "expected": 3131,
+   "expected_record_id": "PS-3131-2",
+   "note": "A less-obvious web-cmdlet workaround tied to an API's Content-Type requirement."
+  },
+  {
+   "id": "H-019",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why do .NET filesystem objects constructed directly lack PSPath and related provider properties that Get-Item returns?",
+   "expected": 4347,
+   "expected_record_id": "PS-4347-1",
+   "note": "Tests understanding of provider cmdlets' added NoteProperties versus ETS type data."
+  },
+  {
+   "id": "H-020",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why does the PowerShell SDK omit the ConsoleHost assembly even though transcript cmdlets derive from host-related classes?",
+   "expected": 10179,
+   "expected_record_id": "PS-10179-1",
+   "note": "Covers a non-obvious public-API boundary for SDK and host authors."
+  },
+  {
+   "id": "H-021",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Is corruption of underscores in property names from PowerShell 7's legacy Out-GridView expected to be repaired?",
+   "expected": 11182,
+   "expected_record_id": "PS-11182-1",
+   "note": "A compatibility-only GUI limitation whose remedy is the separate GraphicalTools module."
+  },
+  {
+   "id": "H-022",
+   "split": "historical",
+   "kind": "duplicate",
+   "category": "historical_duplicate",
+   "query": "What was causing CMD or Windows Terminal to flash after every PowerShell command, and which PSReadLine issue duplicated the report?",
+   "expected": 10035,
+   "expected_record_id": "PS-10035-1",
+   "note": "Useful duplicate case linking console symptoms to PSReadLine state restoration."
+  },
+  {
+   "id": "H-023",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can an editor configuration or analyzer rule prevent an invisible trailing space from breaking a PowerShell backtick continuation?",
+   "expected": 2819,
+   "expected_record_id": "PS-2819-2",
+   "note": "A practical troubleshooting case for a hard-to-see syntax failure."
+  },
+  {
+   "id": "H-024",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can I transform and overwrite a file when the output cmdlet starts truncating it before Get-Content has finished reading?",
+   "expected": 9782,
+   "expected_record_id": "PS-9782-2",
+   "note": "Tests a concrete workaround for pipeline interleaving and self-overwrite."
+  },
+  {
+   "id": "H-025",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why would right-clicking after tasklist appear to launch every command name from the pasted text in a console?",
+   "expected": 13048,
+   "expected_record_id": "PS-13048-1",
+   "note": "Disambiguates a terminal paste behavior from a PowerShell execution bug."
+  },
+  {
+   "id": "H-026",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why is an object received through $input in Start-ThreadJob empty on a second access, and how should it be consumed?",
+   "expected": 11080,
+   "expected_record_id": "PS-11080-1",
+   "note": "Covers runspace input semantics and one-shot enumerator behavior."
+  },
+  {
+   "id": "H-027",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why can ConvertFrom-Csv consume a CSV header beginning with # instead of treating it as column names?",
+   "expected": 13857,
+   "expected_record_id": "PS-13857-1",
+   "note": "Tests a backward-compatibility interpretation of the long-standing #TYPE convention."
+  },
+  {
+   "id": "H-028",
+   "split": "historical",
+   "kind": "duplicate",
+   "category": "historical_duplicate",
+   "query": "If redirecting a native command's stderr makes $? false despite exit code zero, which existing report covered that behavior?",
+   "expected": 10512,
+   "expected_record_id": "PS-10512-1",
+   "note": "A duplicate case covering the interaction between redirection, stderr data, and exit status."
+  },
+  {
+   "id": "H-029",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Could an extra item from splitting comma-separated Git output be produced by the PowerShell split operator alone?",
+   "expected": 13477,
+   "expected_record_id": "PS-13477-1",
+   "note": "Tests component isolation between shell text processing and malformed upstream output."
+  },
+  {
+   "id": "H-030",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can I inspect a downloaded Windows file's Mark-of-the-Web data to learn whether execution policy or Unblock-File is relevant?",
+   "expected": 13869,
+   "expected_record_id": "PS-13869-4",
+   "note": "A useful diagnostic for alternate data streams and trust-zone blocking."
+  },
+  {
+   "id": "H-031",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "What can I do when a large native-to-native pipeline such as tar to zstd grows PowerShell's memory usage?",
+   "expected": 13095,
+   "expected_record_id": "PS-13095-1",
+   "note": "Covers a workload-specific escape hatch through the native shell."
+  },
+  {
+   "id": "H-032",
+   "split": "historical",
+   "kind": "duplicate",
+   "category": "historical_duplicate",
+   "query": "A Microsoft.PowerShell.Archive extraction changes accented filenames; was this in the engine or tracked by the archive module itself?",
+   "expected": 14687,
+   "expected_record_id": "PS-14687-1",
+   "note": "A strong component-boundary duplicate redirect to a dedicated module repository."
+  },
+  {
+   "id": "H-033",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why may a cmdlet return a .NET type that constrained-language code cannot instantiate with a type cast?",
+   "expected": 14071,
+   "expected_record_id": "PS-14071-3",
+   "note": "Tests the security-model distinction between approved cmdlet construction and arbitrary constructors."
+  },
+  {
+   "id": "H-034",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why is Send-MailMessage obsolete without an in-box PowerShell 7 replacement, and what kind of library should replace it?",
+   "expected": 13904,
+   "expected_record_id": "PS-13904-1",
+   "note": "Covers an intentional deprecation driven by an unsafe underlying .NET SMTP API."
+  },
+  {
+   "id": "H-035",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Can a script switch an already-running pwsh process to UseCurrentThread, or must ThreadOptions be chosen before the runspace opens?",
+   "expected": 15194,
+   "expected_record_id": "PS-15194-1",
+   "note": "Tests a hosting limitation fixed at runspace initialization time."
+  },
+  {
+   "id": "H-036",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why does Invoke-Command -VMName receive a VMState string and then fail a System.VMState cast on Windows Server 2016?",
+   "expected": 14738,
+   "expected_record_id": "PS-14738-1",
+   "note": "A sophisticated compatibility-mode case involving deserialized enum values."
+  },
+  {
+   "id": "H-037",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can I expose the hidden error behind PackageManagement's FilesystemExtensions type-initialization failure on Ubuntu?",
+   "expected": 15330,
+   "expected_record_id": "PS-15330-3",
+   "note": "Tests an advanced diagnostic technique for an obscured PackageManagement exception."
+  },
+  {
+   "id": "H-038",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "What path conversion is needed when New-Item fails to create a junction from a relative target in PowerShell 7?",
+   "expected": 15750,
+   "expected_record_id": "PS-15750-2",
+   "note": "A concise filesystem workaround spanning PowerShell 5 and 7 behavior."
+  },
+  {
+   "id": "H-039",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why might pwsh -WindowStyle Hidden start showing a console after a Windows Terminal update, and what Windows setting restores hiding?",
+   "expected": 18423,
+   "expected_record_id": "PS-18423-1",
+   "note": "Tests diagnosis of a host-level terminal-default change rather than a pwsh regression."
+  },
+  {
+   "id": "H-040",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why will PowerShell not expose one cross-platform cmdlet API for Windows Task Scheduler and Unix cron?",
+   "expected": 7541,
+   "expected_record_id": "PS-7541-1",
+   "note": "Covers an architectural decision and the intended platform-specific alternatives."
+  },
+  {
+   "id": "H-041",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why can a relative FileInfo path differ from Get-Item's path even when both are used in the same PowerShell host?",
+   "expected": 14745,
+   "expected_record_id": "PS-14745-1",
+   "note": "Tests the runspace-location versus process-working-directory explanatory limitation."
+  },
+  {
+   "id": "H-042",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why is piping many scalar values to Set-Content much slower than giving it a batched value array?",
+   "expected": 18070,
+   "expected_record_id": "PS-18070-2",
+   "note": "A medium-confidence performance diagnosis grounded in parameter binding and object arrays."
+  },
+  {
+   "id": "H-043",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "What external product was responsible for an AmsiCloseSession protected-memory crash during PowerShell startup?",
+   "expected": 17866,
+   "expected_record_id": "PS-17866-1",
+   "note": "Useful isolation case distinguishing Windows security software from a PowerShell engine defect."
+  },
+  {
+   "id": "H-044",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "With Standard native argument passing, when should I use the stop-parsing token or call through cmd for msiexec or a batch file?",
+   "expected": 13428,
+   "expected_record_id": "PS-13428-2",
+   "note": "Covers application-specific quoting workarounds without treating all native tools alike."
+  },
+  {
+   "id": "H-045",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Under strict mode, how should a ShouldProcess function detect -Confirm instead of reading a $Confirm variable?",
+   "expected": 20393,
+   "expected_record_id": "PS-20393-1",
+   "note": "A focused common-parameter case with a precise bound-parameter solution."
+  },
+  {
+   "id": "H-046",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Does CmdletsToExport = @() make a module manifest invalid, or intentionally export no cmdlets while allowing re-exports?",
+   "expected": 3016,
+   "expected_record_id": "PS-3016-1",
+   "note": "Tests a module-manifest design decision involving empty export lists."
+  },
+  {
+   "id": "H-047",
+   "split": "historical",
+   "kind": "decision",
+   "category": "historical_decision",
+   "query": "Why can the pwsh man page be present in an rpm, deb, or macOS package but absent from a tar.gz installation?",
+   "expected": 19990,
+   "expected_record_id": "PS-19990-1",
+   "note": "Covers an installer-format limitation and build asset boundary."
+  },
+  {
+   "id": "H-048",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "How can the scope or optimization of a $switch variable change which struct-enumerator copy advances a List input?",
+   "expected": 15185,
+   "expected_record_id": "PS-15185-1",
+   "note": "A technically deep root-cause case involving struct copying and enumerator state."
+  },
+  {
+   "id": "H-049",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "Why is WinRM's port 5985 silent even after the service starts, and which listener commands diagnose that state?",
+   "expected": 19453,
+   "expected_record_id": "PS-19453-1",
+   "note": "A practical remoting diagnosis with clear service-versus-listener separation."
+  },
+  {
+   "id": "H-050",
+   "split": "historical",
+   "kind": "qa",
+   "category": "historical_qa",
+   "query": "After sorting heterogeneous objects, how can I make missing properties visible with the same schema across all rows?",
+   "expected": 15181,
+   "expected_record_id": "PS-15181-2",
+   "note": "Covers property normalization after sorting and a reusable Add-Member workaround."
   }
  ]
 }

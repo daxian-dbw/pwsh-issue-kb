@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Run a case set (formal eval by default) under BM25, vector search, and
+"""Run the combined evaluation set by default under BM25, vector search, and
 their hybrid, and compare the three side by side.
 
 This is the experiment harness for the vector-retrieval decision, not a CI
-gate -- the gate stays in scripts/eval_formal.py (BM25 only, 57/60).
+baseline -- the combined BM25 smoke check stays in scripts/eval_bm25.py
+(7,880-record baseline: 131/159).
 
 Case sets (--cases, --split):
-    data/eval.json, split=formal (default, 60 cases): the frozen acceptance
-        set. Reproduces the 57/60 baseline and the known BM25 gaps:
+    data/eval.json, split=combined (default, 159 cases): the product-level
+        evaluation, with formal/extended/historical also reported as diagnostics.
+    data/eval.json, split=formal (60 cases): the frozen acceptance
+        set. Reproduces the 54/60 7,880-record baseline and the known BM25 gaps:
         QA #9284 (Export-Csv newlines) and abstain Haiku / z/OS.
     data/eval.json, split=extended (49 cases): diagnostic set -- paraphrase
         QA, exact-term controls, paraphrase design decisions, and far/near
-        abstention cases. It is separate from the formal gate and must not
-        replace the 57/60 score.
+        abstention cases. It remains a diagnostic split and must not replace
+        the combined 131/159 7,880-record score.
     Any JSON with a top-level "cases" array works. Optional case fields:
         category (grouping), expected_record_id (record-level diagnostics),
         note. The pass rule stays issue-level: expected issue in top-5.
@@ -28,8 +31,8 @@ breaking BM25's exact-term strengths?
 
 Modes (--mode, default all):
     bm25    BM25 only (scripts/bm25.py). Needs no model; reproduces the
-            57/60 baseline. Use it to check this script agrees with
-            eval_formal.py before trusting the vector numbers.
+            54/60 baseline. Use it to check this script agrees with
+            eval_bm25.py before trusting the vector numbers.
     vector  Cosine similarity over data/generated/vectors_bge_m3.npz only.
     hybrid  BM25 top-50 + vector top-50 merged by RRF, score = sum
             1/(rrf_k + rank) with rrf_k=60 (DESIGN.md section 5.2).
@@ -42,7 +45,7 @@ model's recommended query format. Records were embedded as plain text
 without it, for an ablation.
 
 Usage:
-    python3 scripts/eval_vector.py [--split formal|extended]
+    python3 scripts/eval_vector.py [--split combined|formal|extended|historical]
         [--mode all|bm25|vector|hybrid]
         [--vectors data/generated/vectors_bge_m3.npz] [--model BAAI/bge-m3]
         [--top-k 5] [--vector-top 50] [--rrf-k 60]
@@ -194,7 +197,7 @@ def run_eval(rank_fn, cases):
     """Score one retrieval function against a case list.
 
     rank_fn(query) -> ranked [(score, record)] best-first. Pass rules are
-    identical to scripts/eval_formal.py: the expected issue number must be
+    identical to scripts/eval_bm25.py: the expected issue number must be
     in the top-5, and an abstain case passes only when there are no hits or
     the top hit's confidence is low. Each case is ranked once; MRR is derived
     from the stored rank so a case cannot be scored differently on the second
@@ -220,6 +223,7 @@ def run_eval(rank_fn, cases):
             if exp_rec:
                 detail += f" record_rank={rec_rank}"
         rows.append({"query": q, "expected": exp, "kind": kind,
+                      "split": c.get("split"),
                      "category": c.get("category"),
                      "expected_record_id": exp_rec,
                      "pass": ok, "rank": rank,
@@ -229,15 +233,21 @@ def run_eval(rank_fn, cases):
 
     by_kind = {}
     by_category = {}
+    by_split = {}
     for r in rows:
         by_kind.setdefault(r["kind"], []).append(r)
         if r["category"]:
             by_category.setdefault(r["category"], []).append(r)
+        if r["split"]:
+            by_split.setdefault(r["split"], []).append(r)
     summary = _metrics(rows)
     summary["by_kind"] = {k: _metrics(rs) for k, rs in by_kind.items()}
     if by_category:
         summary["by_category"] = {k: _metrics(rs)
                                   for k, rs in by_category.items()}
+    if by_split:
+        summary["by_split"] = {k: _metrics(rs)
+                              for k, rs in sorted(by_split.items())}
     return rows, summary
 
 
@@ -245,8 +255,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cases", default=os.path.join(ROOT, "data", "eval.json"),
                     help="unified evaluation JSON (default: data/eval.json)")
-    ap.add_argument("--split", default="formal", choices=["formal", "extended"],
-                    help="case split to evaluate (default: formal)")
+    ap.add_argument("--split", default="combined",
+                    choices=["combined", "formal", "extended", "historical"],
+                    help="case view to evaluate (default: combined)")
     ap.add_argument("--mode", default="all", choices=["all", "bm25", "vector", "hybrid"],
                     help="which retrieval to evaluate (default: all)")
     ap.add_argument("--vectors", default=os.path.join(ROOT, "data", "generated", "vectors_bge_m3.npz"),
@@ -343,6 +354,11 @@ def main():
             print(f"  record-level: {summary['record_passed']}/{summary['record_n']} "
                   f"Recall@5 {summary['record_recall_at_5']:.2f} "
                   f"MRR {summary['record_mrr']:.2f}")
+        if len(summary.get("by_split", {})) > 1:
+            for split, split_summary in summary["by_split"].items():
+                print(f"  split {split}: {split_summary['passed']}/{split_summary['n']} "
+                      f"Recall@5 {split_summary['recall_at_5']:.2f} "
+                      f"MRR {split_summary['mrr']:.2f}")
         for r in rows:
             if not r["pass"]:
                 print(f"  [FAIL] ({r['kind']}) exp={r['expected']} "

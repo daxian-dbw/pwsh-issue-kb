@@ -1,38 +1,45 @@
 # 进度与待办
 
-最后更新：2026-12-23。
+最后更新：2026-12-25。
 
-> **交接重点**：2016–2023 历史窗口已完成抓取、抽取和结构校验，产出了
-> `data/knowledge_base_2016-2023.json`（7,802 条）和 `data/analyzed_issues_2016-2023.json`。
-> **还没有合并进现有 `data/knowledge_base.json`**：试合并后的 formal BM25 从
-> 57/60 掉到 54/60。下一步优先 fact-check，随后再处理合并/检索策略。
-> 现有 `data/issues_index.json`、`data/knowledge_base.json`、`data/eval.json`
-> 均未修改。
+时效性审核标准见 `docs/APPLICABILITY_REVIEW_STANDARD.md`（2026-12-24）；
+当前进展归档见 `docs/APPLICABILITY_REVIEW_AUDIT_2026-12-24.md`
+（QA12 已达停止条件，人工复核完成，删除已执行）。
+
+> **交接重点**：2016–2023 历史窗口已完成时效性清理和用户人工复核：
+> 7,802 → 5,859 条；随后与 2023–2026 窗口完成语义去重并合并到 active
+> `data/knowledge_base.json`。最终 active KB 为 **7,880 条 / 6,174 个 issue**。
+> `knowledge_base_2016-2023.json` 保留为清理后分区归档。旧试合并 formal BM25
+> 57→54 的回归仍是下一阶段的检索风险，需要重建索引并重新评估。
 
 ## 当前状态
 
-### 现有 2026 窗口（保持不动）
+### Active KB（已合并，待重建索引/评估）
 
-- 现有 KB：`data/knowledge_base.json` — 2,028 条，覆盖 1,313 个 issue，314 个 issue 零记录。
-- 现有索引：`data/issues_index.json` — 1,627 个 closed issue，closed_at 2023-11-27 至 2026-11-26。
-- 评估集：`data/eval.json` — formal 60 + extended 49；formal BM25 **57/60**，MRR 0.8784。
-- 生产检索仍是 BM25；hybrid 是候选，issue-locked + CE 是记录选择候选；全局 reranker 不接入。
-- 当前 `git HEAD = 234dc83`；2016–2023 数据和新改动尚未 commit。
+- Active KB：`data/knowledge_base.json` — **7,880 条**，覆盖 **6,174 个 issue**，
+  closed_at 2016-01-22 至 2026-11-25。
+- Active KB 由清理后的 2016–2023 分区 5,859 条和 2023–2026 分区 2,021 条组成；
+  两个来源的 record_id 无交集，合并后按 record_id 排序。
+- 现有索引：`data/issues_index_2023-2026.json` — 1,627 个 closed issue，closed_at 2023-11-27 至 2026-11-26。
+- 评估集：`data/eval.json` — formal 60 + extended 49 + historical 50。
+  当前 combined BM25 **131/159**；formal BM25 **54/60**、MRR 0.81。
+- 生产检索仍以 BM25 为 baseline；当前实现候选是 BM25 + vector → RRF →
+  global rerank，combined rerank **145/159**；尚未接入生产。
 
-### 2016–2023 历史窗口（新增，待 fact-check / 待合并）
+### 2016–2023 历史窗口（已清理、已合并、保留分区归档）
 
 - 索引：`data/issues_index_2016-2023.json` — **10,759** 个 closed issue，
   closed_at 2016-01-20 至 2023-11-26；与现有索引 **0 重叠**。
-- 历史 KB：`data/knowledge_base_2016-2023.json` — **7,802 条记录**，
-  覆盖 **6,478 个 issue**；其余 **4,281 个**已分析 issue 无 record。
-- 已分析清单：`data/analyzed_issues_2016-2023.json` — 10,759 个 issue 号，
-  仅 int 列表；没有 `analyzed` 字段，也不记录零记录原因。
-- 最终分布（经 DBNull 修正后）：
-  - type：answer 2,211 / design_decision 1,501 / root_cause 1,481 /
-    workaround 1,491 / known_limitation 954 / troubleshooting 164
-  - confidence：high 5,873 / medium 1,781 / low 148
-  - 与现有 KB 的 record_id overlap = 0、issue_number overlap = 0。
-- 两个窗口合计：12,386 个 closed issue；如果合并候选 KB，则为 9,830 条记录、7,791 个 issue。
+- 历史 KB：`data/knowledge_base_2016-2023.json` — **5,859 条记录**，
+  覆盖 **4,865 个 issue**；这是最终 active KB 中该时间窗口的分区归档。
+- 历史窗口分析范围由 `data/issues_index_2016-2023.json` 的 10,759 个 issue
+  唯一表示；不再维护冗余的 `analyzed_issues_2016-2023.json`。
+  - 12 轮 QA 后，最终人工复核结果为 CURRENT 5,867 / HISTORICAL_ONLY 1,935 /
+    UNCERTAIN 0；用户批准后删除 1,935 条，历史 KB 变为 5,867 条。
+  - 语义去重第一、二批又删除旧分区重复记录，并将 `PS-18310-1`
+    / `PS-20742-1` 的 canonical 内容更新，历史分区最终为 5,859 条。
+  - 2023–2026 分区从 2,028 条经历史既有清理和本轮语义去重后为 2,021 条。
+  - 最终合并结果：**7,880 条记录 / 6,174 个 issue**；record_id overlap = 0。
 
 ## 2016–2023 历史补齐：已执行
 
@@ -45,7 +52,8 @@
 | reactions | 67,273 comment ids | `data/generated/comment_reactions_2016-2023.json` |
 | slices | 216 × 50 issues | `data/generated/api_slices_2016-2023/slice_01..216.json` |
 | extraction batches | 216 batches / 7,802 records | `data/generated/historical_knowledge_batches/batch_001..216.json` |
-| combined trial KB | 9,830 records / 7,791 issues | `data/generated/knowledge_base_combined_2016-2026_trial.json` |
+| old combined trial KB | 9,830 records / 7,791 issues | `data/generated/knowledge_base_combined_2016-2026_trial.json`（清理前历史产物） |
+| final active KB | 7,880 records / 6,174 issues | `data/knowledge_base.json` |
 
 ### 抓取方式（重要：不全是原脚本）
 
@@ -91,7 +99,7 @@
 - `scripts/merge_batches.py` 将 216 个 batch 合并为 7,802 条、6,478 个 issue；
   唯一 record_id、非空 sources、无 bot source，按 record_id 排序。
 - 新 KB 与现有 KB：record_id overlap = 0，issue_number overlap = 0；
-  现有 index/KB/eval 未改；现有 formal gate 重跑仍 57/60。
+  当时现有 index/KB/eval 未改；旧 formal 60 子集重跑仍为 57/60。
 - `PS-11295` 的 title mismatch 是 raw title 有尾随空格、按既有 KB 规则 rstrip；
   已把校验器改为允许尾随空格差异（不是数据修改）。
 - 评论计数差异已解释：116 个 issue 的 `comments_extracted` 比 index 少，
@@ -102,12 +110,20 @@
   不是我们漏抓；被删评论内容无法通过公开 API 恢复。证据：
   `data/generated/comment_count_sample30_results.json`。
 
-### 明确还没做（下一阶段 fact-check 从这里继续）
+### 合并前 fact-check：已完成的主要部分
+
+- 2016–2023 时效性审核已完成：QA1–QA12，24 条 UNCERTAIN 全部由用户人工裁决；
+  用户批准删除 1,935 条 HISTORICAL_ONLY。
+- 语义去重、canonical 修正和 2016–2026 active KB 合并均已执行并归档。
+- 合并从 2016–2023 分区与 pre-merge 2023–2026 备份逐对象重建，7,880 个
+  record_id 唯一、14 字段 schema 和保留内容逐字段一致。
+
+### 当前仍未做（检索发布前必须继续）
 
 1. **Timeline 内容抽查**：目前只验证了 issue 覆盖、事件数量，并补了 78 个
    长 thread 的第一页；**没有对 10,759 个 issue 逐条比对当前 API 的 timeline
    内容完全一致**。需要用 `gh api --paginate` / REST 抽样或全量核对事件序列/数量，
-   特别检查 `timeline_fully_covered` 为 true 的记录的结论。
+   特别检查依赖 timeline 事件的结论；不要用历史遗留的 `timeline_fully_covered` 字段作为筛选或证据。
 2. **Reactions 独立回查**：67,273 条虽然全覆盖，但只有 **6,775 条**做了
    `fetch_reactions.py`（逐评论 /reactions）与 comments-list summary 的
    交叉比对（0 mismatch）；其余 **约 60,482 条**来自 comments-list `reactions`
@@ -129,9 +145,9 @@
 6. 评论计数已解释；不需要继续追查为漏抓。当前数据是 GitHub 当前状态，
    不是 issue 关闭时刻快照（用户 2026-12-23 已明确接受）。
 
-## 试合并回归（当前阻塞项，勿直接合并）
+## 合并回归（历史风险，已合并但必须重新评估）
 
-把新历史 KB 与当前 2,028 条 KB 合并为
+清理前，曾把 7,802 条历史 KB 与当时 2,028 条 KB 合并为
 `data/generated/knowledge_base_combined_2016-2026_trial.json`（9,830 条）后，
 用 `data/eval.json` formal split、BM25 Top-5 口径：
 
@@ -147,23 +163,76 @@
 - 只合并旧窗口中 `confidence=high` 的记录也仅 **55/60**。
 
 原因表现：旧窗口高相关 issue 及同一 issue 的多条记录占满 Top-5，挤掉原 expected issue。
-**在策略解决并重新评估前，不要覆盖 `data/knowledge_base.json`。**
+该试合并是未清理数据上的旧结果；active KB 已在用户确认后合并为 7,880 条。
+最终数据已重跑 BM25 / hybrid / vector / rerank；159-case 结果已用于选择
+global hybrid rerank 候选，详见 `RERANK_RESULT_2026-12-25.md`。
 
 ## 后续建议顺序
 
-1. 先做上面的 timeline / reactions / semantic fact-check（不改当前 KB）。
-2. 处理 276 条 Enhancement type 规则冲突与 ghost/docs/PR source 抽查。
-3. 设计合并后的检索/排序（或扩一个覆盖历史窗口的评估集），解释 57→54 回归。
-4. 只有合并 trial 通过评估后，才更新 docs、重建索引/向量、再考虑生产候选。
+1. 实现统一在线检索入口：BM25 + vector → RRF → global rerank。
+2. 增加 combined 159 的 CI/smoke check，并保留三个 split 诊断。
+3. 重建 MVP/API 使用的索引与缓存，测量端到端延迟。
+4. 再处理原 276 条 Enhancement type 规则冲突与 ghost/docs/PR source 抽查。
+5. 验证后生成最终生产候选；不回退已批准的数据清理。
+
+## 最终合并后的首轮 BM25 基线（2026-12-25）
+
+- Active KB：**7,880 条 / 6,174 issue**。
+- Formal BM25：**54/60**，Recall@5 **0.93**，MRR **0.81**。
+  - duplicate 25/25、qa 19/22、decision 10/11、abstain 0/2。
+- Extended BM25：**26/49**，issue-level Recall@5 **0.71**、MRR **0.56**；
+  record-level **20/35**、Recall@5 **0.57**、MRR **0.47**。
+- Formal 的四个 answerable 失败仍是 #20892、#9284、#20400、#5699；两条
+  abstain（Haiku、z/OS）继续被弱相关平台记录命中。
+- 初步诊断：同 issue 多条记录占用 Top-5 可解释 #20400 的部分退化，
+  但 #20892/#9284/#5699 仍需要更强的语义排序；abstain 不能用 BM25 解决。
+- 归档：`data/generated/eval_merged_formal_bm25_2026-12-25.json`、
+  `data/generated/eval_merged_extended_bm25_2026-12-25.json`。
+- `historical` diagnostic split 已加入 `data/eval.json`：50 个 case、
+  50 个唯一 expected record，覆盖 6 类 record/type 与 2016–2023。首轮 BM25
+  **48/50**、Recall@5 **0.96**、MRR **0.90**；record-level **46/50**。
+  两个失败分别是 #10512（stderr 重定向后 `$?`）与 #14745（相对
+  `FileInfo` 路径与 provider 路径差异），作为下一轮语义检索诊断。
+  归档：`data/generated/eval_merged_historical_bm25_2026-12-25.json`。
+
+## 7,880 条向量 / rerank 基线（2026-12-25）
+
+- BGE-M3 向量已重建：`(7,880, 1024)`，float32，L2 normalized。
+- Vector/hybrid 结果：
+  - formal：BM25 54/60、vector 56/60、hybrid 57/60；
+  - extended：BM25 28/49、vector 33/49、hybrid 33/49；
+  - historical：BM25 48/50、vector 50/50、hybrid 48/50。
+- Rerank：
+  - formal：global hybrid rerank **58/60**，issue-locked rerank 57/60；
+  - extended：global hybrid rerank **37/49**、记录级 34/38，
+    issue-locked rerank 33/49、记录级 32/38；
+  - historical：global hybrid rerank **50/50**、记录级 49/50，
+    issue-locked rerank 48/50。
+- 当前候选方案变更为 **BM25 + vector 召回 → RRF → global rerank**。
+  `hybrid_issue_locked_rerank` 仍可作为低延迟的同 issue 记录选择器，
+  但不能替代 global rerank 的 issue 召回修复。
+- global rerank CPU p50 约 3.5–3.8 秒；issue-locked p50 约 0.94–1.21 秒。
+- abstain 仍无可靠硬阈值，不能上线固定 score cutoff。
+- 详细结果：`docs/RERANK_RESULT_2026-12-25.md`。
+- Candidate depth sweep：20 最佳（extended 37/49、p50 3.48s）；30 为
+  36/49/5.07s，50 为 36/49/8.19s，故保持 `candidate_top=20`。
+- 159 条主评测：BM25 131/159、vector 139/159、hybrid 139/159、
+  global hybrid rerank **145/159**。
+- `eval_vector.py` 与 `eval_rerank.py` 默认改为 **combined 159**，输出总分
+  并同时显示 formal / extended / historical 分项；也可显式选择单个 split。
+
+## 低优先级待办
+
+- **清理历史遗留字段 `timeline_fully_covered`**（2026-12-24 复盘）：它**不是** REST timeline events 完整性，也**不是**修复 PR 是否合入的证据。它来自 2026-11-28 初版 HTML 抓取方案：`scripts/fetch_issues.py` 用 `len(comments) >= issue.totalCommentsCount` 标记 `timelineItems` / `backTimelineItems` 前后窗口合并后评论是否抓全；`scripts/build_mvp.py` 的 false 提示“该 issue 中间评论未完全抓取”即此原义。改用 REST `/issues/{n}/comments` 全量抓取后，`scripts/fetch_api.py` 固定写 `true`，字段成为常量，且不被检索/评估使用；当前 active KB 的 7,880 条均为 `true`。待办：决定移除该字段，或改成明确的评论覆盖字段（如 `comments_fully_covered`）；若要跟踪 REST timeline 事件完整性，另设新字段并独立验证。迁移前不要把现有 `true` 当作任何验证证据。详见 `docs/DESIGN.md` §3.3。
 
 ## 关键设计决策（仍有效）
 
 ### D1 存储：JSON 文件 + 内存索引
 
 KB 是 JSON 文件（14 字段/record，`record_id` 为 `PS-<issue>-<seq>`）；
-当前有 2,028 条记录的现有 KB 和 7,802 条记录的 2016–2023 候选 KB（未合并）。
-BM25/向量索引在内存中现建；目前没有数据库。两个窗口合计 12,386 个 closed issue；
-如果合并候选 KB，为 9,830 条记录、7,791 个 issue。
+当前 active KB 为合并后的 **7,880 条**记录，并保留
+`data/knowledge_base_2016-2023.json` 作为 5,859 条的分区归档。
+BM25/向量索引在内存中现建；目前没有数据库。active KB 覆盖 6,174 个 issue。
 
 ### D2 内存索引
 
@@ -173,8 +242,8 @@ BM25 索引由 `scripts/bm25.py`（Python 侧）与 MVP 页内 JS 在加载时�
 ### D3 检索与评估
 
 BM25 是当前生产路径；hybrid（BM25 + BGE-M3 向量，RRF）是候选；全局 reranker
-不接入；issue-locked + CE 是记录选择候选，未上线（详见 `docs/VECTOR_RESULT.md`、
-`docs/RERANK_RESULT.md`）。`data/eval.json` 统一 formal 60 + extended 49；
+不接入；issue-locked + CE 是记录选择候选，未上线（详见 `docs/VECTOR_RESULT_OLD_2026-11-30.md`、
+`docs/RERANK_RESULT_OLD_2026-12-17.md`）。`data/eval.json` 统一 formal 60 + extended 49；
 formal 是 gate，extended 是诊断集，不能用总数混合 gate。
 
 ### D4–D6 之前的关键决定
