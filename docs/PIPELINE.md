@@ -38,6 +38,100 @@
 - `data/eval.json`：统一评估集；`split=formal` 60 条验收门、`split=extended`
   49 条诊断集、`split=historical` 50 条历史窗口诊断集。
 
+## AI worker 交接约定
+
+Backfill 不是完全自动化的确定性 pipeline。抽取和语义核查依赖 AI 阅读
+discussion thread、判断证据与当前结论，并在关键冲突处由人裁决。本节只定义
+worker 之间可重复使用的输入、输出和审核边界；它不把语义判断承诺为“一次运行
+即可自动完成”。
+
+### 1. 冻结本轮输入
+
+- 抽取开始前固定 `docs/DESIGN.md`、`data/author_weights.json` 和本轮 scope 的
+  提取 brief；worker 不得自行更换规则版本。
+- 输入是已经通过抓取和切片脚本生成的 slice，不让 worker 临时重新定义 issue
+  集合。2023–2026 使用 33 个 slice；2016–2023 使用 216 个 slice，每个默认
+  包含约 50 个 issue。
+- 若本轮使用 timeline、reactions 或 PR evidence，必须在任务输入中明确文件位置
+  和用途。worker 没有这些输入时不得把“未找到证据”表述为“没有证据”。
+
+### 2. 向抽取 worker 传递任务
+
+每个抽取 worker 接收：
+
+1. 一份 slice，包含它必须逐条阅读的完整 issue 正文、评论和元数据。
+2. 固定规则文档：`DESIGN.md` §3–§4、附录 C 和 `author_weights.json`。
+3. 允许使用的补充证据及其 scope，例如 timeline、reactions 或已核实的 PR 状态。
+4. 输出文件名和明确的 issue 范围。
+
+worker 必须对 slice 内每个 issue 做读取和分类。没有可复用知识时，该 issue
+在 batch 中不产生记录；不得为了凑数量输出弱结论。当前 14 字段记录 schema
+不保存 `no-knowledge` 状态，零记录 issue 的覆盖由 slice 与 batch 的差集复核。
+真正的处理失败不得伪装成“无知识”，必须在运行报告或 checkpoint 中明确记录。
+
+### 3. 抽取 worker 的输出 contract
+
+- 输出必须是单个 JSON 数组；除非审核任务另有要求，不附 prose、Markdown 或
+  额外总结字段。
+- 每条记录必须符合 `knowledge_base.json` 的 14 字段 schema，`record_id` 使用
+  `PS-<issue>-<seq>`，`summary` / `detail` 使用英文。
+- 只能使用输入讨论串或明确允许的官方/PR 证据；不得编造命令、引用、版本、
+  issue 号或评论 URL。
+- 每条记录至少有一条有效 source；bot 不得作为 source。
+- 同一 issue 内的重复结论只保留证据最完整、来源最权威的一条。
+- `sources` 里的 URL 和作者必须能回链到输入语料或明确允许的补充证据。
+- 无法确定的内容不得提升为 confirmed/high；当讨论只有线索时，应保守降级
+  或不输出。
+
+### 4. 机器校验是进入下一轮的门槛
+
+- batch 先经过适用于本轮的 schema/record 验证：字段、枚举、`record_id`、
+  issue 对应关系、source 结构、非 bot、URL 回链和批内/跨批冲突。
+- 校验通过不代表语义正确，只代表 batch 可以被合并或继续交给语义核查。
+- 校验失败时 worker 必须针对具体错误重跑或修正；不能由合并脚本静默丢弃记录，
+  也不能由其他 worker 猜测缺失内容。
+- 通过验证的 batch 才能作为合并输入。`merge_batches.py` 是 batch 抽取结果进入
+  canonical KB 的合并入口；KB 修正仍分别使用 `prune_records.py` 和
+  `apply_record_changes.py`，不手工改写 `knowledge_base.json`。
+
+### 5. 独立语义核查的交接
+
+- 语义核查 worker 读取原 slice、candidate batch 和冻结规则，判断是否漏记、
+  编造、颠倒结论、把 hedging 当确认、status/confidence 使用错误或 PR/Timestamp
+  证据不准确。
+- 核查 worker 不直接改写 canonical KB。它输出明确的 reviewed edits 或
+  verdict manifest，并保留 `record_id`、问题、依据和建议操作。
+- 抽取 worker 与核查 worker 的判断冲突时，不能按“后一轮覆盖前一轮”处理。
+  有新证据时记录新证据；仍无法裁决时进入第三方裁决或人工审核。
+- QA/核查的输入和统计要说明样本选择方式。抽样结论用于校准流程，不替代
+  被审记录的具体证据。
+
+### 6. 人工审核和 canonical 更新
+
+- 删除、状态变化、maintainer 结论冲突、来源失效、reopen/时效性裁决等高影响
+  变化必须由人工批准，或先形成明确的人工 review manifest。
+- 人工批准后只通过现有入口应用：
+  - `prune_records.py` 删除整条记录。
+  - `apply_record_changes.py` 修改允许字段或追加 source。
+  - `merge_batches.py --update` 或 `--update-from` 用完整 batch 覆盖候选记录。
+- 更新必须保留理由、输入范围和备份；一次性 manifest 不作为 canonical 数据源。
+- 合并后重跑 schema/source/eval 门槛，并更新 KB/向量 provenance。
+
+### 7. 运行材料的保存边界
+
+- **长期规范**：稳定规则放 `docs/DESIGN.md` 和 `data/author_weights.json`。
+- **可重复流程**：worker 输入输出、校验、审核和发布约定放本文件。
+- **实际执行结果**：覆盖率、失败、数量、决议和最终结论放
+  `docs/PROGRESS.md`、audit 文档或 `docs/CLEANUP_LOG.md`。
+- **一次性任务材料**：本轮 brief、slice、batch、临时 manifest、checkpoint 和
+  QA 明细可放 `data/generated/` 或 review/release artifact；不自动承诺提交。
+- Agent 的完整对话原文不是工程资产，不作为复现依据；复现依据应是
+  frozen rules、实际输入文件、输出 batch、验证结果和审核 manifest。
+
+2016–2023 的抽取 brief 是本次 backfill 的一次性材料，位于
+`data/generated/historical_backfill_extraction_brief.md`；它受 `.gitignore`
+约束，不是长期规范。长期规则仍以 `DESIGN.md` 为准。
+
 ## 五轮流程（2026-11-27 实际走过的）
 
 ### 第 0 轮：抓取（确定性）

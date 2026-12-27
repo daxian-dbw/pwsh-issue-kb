@@ -1,10 +1,12 @@
 # 进度与待办
 
-最后更新：2026-12-25。
+最后更新：2026-12-26。
 
 时效性审核标准见 `docs/APPLICABILITY_REVIEW_STANDARD.md`（2026-12-24）；
 当前进展归档见 `docs/APPLICABILITY_REVIEW_AUDIT_2026-12-24.md`
 （QA12 已达停止条件，人工复核完成，删除已执行）。
+下一阶段的三项主要 gap 与实施顺序已记录在 `ROADMAP.md`：补齐 closed/open
+issue、实现自动增量更新、再根据真实 workload 选择并验证云部署。
 
 > **交接重点**：2016–2023 历史窗口已完成时效性清理和用户人工复核：
 > 7,802 → 5,859 条；随后与 2023–2026 窗口完成语义去重并合并到 active
@@ -169,11 +171,14 @@ global hybrid rerank 候选，详见 `RERANK_RESULT_2026-12-25.md`。
 
 ## 后续建议顺序
 
-1. 实现统一在线检索入口：BM25 + vector → RRF → global rerank。
-2. 增加 combined 159 的 CI/smoke check，并保留三个 split 诊断。
-3. 对已实现的 FastAPI + 薄前端测量端到端延迟、并发行为与容器启动。
-4. 再处理原 276 条 Enhancement type 规则冲突与 ghost/docs/PR source 抽查。
-5. 验证后生成最终生产候选；不回退已批准的数据清理。
+1. 固化 closed/open issue 覆盖标准，补齐当前 closed backlog。
+2. 用代表性 open issue 试验当前知识模型和抽取规则，再全量分类。
+3. 实现 `updated_at` watermark 增量同步、候选变更、审核与幂等发布。
+4. 用真实 KB 和更新 workload 做云服务/向量搜索架构 spike。
+5. 增加 CI/smoke check，并保留 combined 159 与 split 诊断。
+6. 处理原 Enhancement type 规则冲突与 ghost/docs/PR source 抽查。
+
+完整目标、验收标准和里程碑见 `docs/ROADMAP.md`。
 
 ## 统一检索入口实现（2026-12-26）
 

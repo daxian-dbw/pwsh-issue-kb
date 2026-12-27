@@ -17,6 +17,8 @@ workaround、design decision 解释）抽取出来，建成结构化、可检索
 - **检索实验**：`docs/VECTOR_RESULT_OLD_2026-11-30.md`（向量）与 `docs/RERANK_RESULT_OLD_2026-12-17.md`
   （reranker：global / issue-locked；运行说明见 `docs/PIPELINE.md`「向量 / rerank 运行」）
 - **进度与待办**：`docs/PROGRESS.md`（项目级待办与已定的关键设计决策）
+- **演进路线图**：`docs/ROADMAP.md`（补齐 closed/open issue、自动增量更新、
+  云部署与向量搜索选型）
 
 ## Quickstart
 
@@ -48,7 +50,7 @@ powershell-kb/
 │   ├── DESIGN.md                            # 总体架构、数据模型、规则与评估设计
 │   ├── PIPELINE.md                          # 抓取、抽取、核查、合并与重评测流程
 │   ├── PROGRESS.md                          # 当前进度、基线、待办与关键决策
-│   ├── BACKEND_DESIGN.md                    # 后端、更新循环与部署设计草稿
+│   ├── ROADMAP.md                           # snapshot、自动更新与云部署三阶段路线图
 │   ├── EVAL_AUDIT.md                        # eval.json 的只读语义/引用审计
 │   ├── CLEANUP_AUDIT.md                     # 是否应清理：只读候选与判断依据
 │   ├── CLEANUP_LOG.md                       # 已执行清理：删除/改写/备份/命令/哈希
