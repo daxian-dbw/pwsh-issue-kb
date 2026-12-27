@@ -16,11 +16,12 @@ changing anything.
 git clone <repo-url> powershell-kb
 cd powershell-kb
 
-# Local Python 3.12
-pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
-pip install -r requirements.txt
-python3 scripts/eval_bm25.py   # expect 131/159 combined for the 7,880-record KB
-python3 -m uvicorn api.main:app --reload
+# Local Python 3.12; use one virtual-environment interpreter for all project commands
+python3 -m venv .venv
+.venv/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/eval_bm25.py   # expect 131/159 combined for the 7,880-record KB
+.venv/bin/python -m uvicorn api.main:app --reload
 ```
 
 The current pipeline (fetch / split / merge / BM25 eval) is stdlib-only; the

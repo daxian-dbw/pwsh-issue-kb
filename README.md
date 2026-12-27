@@ -24,11 +24,12 @@ workaround、design decision 解释）抽取出来，建成结构化、可检索
 git clone <repo-url> powershell-kb
 cd powershell-kb
 
-# 本地 Python 3.12（先安装依赖，再生成薄前端并启动 API）
-pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
-pip install -r requirements.txt
-python3 scripts/build_mvp.py
-python3 -m uvicorn api.main:app --reload
+# 本地 Python 3.12；所有项目命令使用同一个虚拟环境解释器
+python3 -m venv .venv
+.venv/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/build_mvp.py
+.venv/bin/python -m uvicorn api.main:app --reload
 # 浏览器打开 http://localhost:8000；API 文档在 http://localhost:8000/docs
 ```
 
@@ -102,7 +103,7 @@ powershell-kb/
 | `scripts/apply_timeline_changes.py` | 应用复核改动清单（含主审撤销规则与 sources_add 身份核对；只改 status/confidence/reason/summary/detail/sources） | 标准库 | `python3 scripts/apply_timeline_changes.py` |
 | `scripts/split_api.py` | 把 API 全量按 issue 号切成每片 100 个的分片，供抽取使用 | 标准库 | `python3 scripts/split_api.py [每片个数]` |
 | `scripts/merge_batches.py` | 增量合并：以现有 knowledge_base.json 为基底，新批次按 record_id upsert（新记录插入、冲突默认保留 KB 版、须 `--update <record_id>` 显式指定才覆盖）；校验唯一性、14 字段、无空来源、无 bot 来源 | 标准库 | `python3 scripts/merge_batches.py [批次 ...] [--update ...] [--dry-run]` |
-| `scripts/build_mvp.py` | 生成不嵌入 KB 的轻量 `mvp/index.html`；页面只调用 FastAPI `/search` 与 `/stats` | 标准库 | `python3 scripts/build_mvp.py` |
+| `scripts/build_mvp.py` | 生成不嵌入 KB 的轻量 `mvp/index.html`；页面只调用 FastAPI `/search` 与 `/stats` | 标准库 | `.venv/bin/python scripts/build_mvp.py` |
 | `scripts/bm25.py` | BM25 检索实现（Okapi，标题/正文分字段），被评估脚本与 MVP 共用；库文件，无 CLI | 标准库 | `from bm25 import BM25Index, load_kb` |
 | `scripts/eval_bm25.py` | 默认跑 combined 159 条，并输出 formal / extended / historical 分项 | 标准库 | `python3 scripts/eval_bm25.py` |
 | `scripts/embed_bge_m3.py` | 用 BGE-M3 给全部 KB 记录编码（一记录一向量），存 `data/generated/vectors_bge_m3.npz`；需约 2.5–3 GB 内存 | torch + sentence-transformers（见脚本内安装说明） | `python3 scripts/embed_bge_m3.py` |
@@ -173,8 +174,8 @@ python3 scripts/split_api.py --src data/issues_raw_api_<A>_<B>.json \
 #    再合并进 data/knowledge_base.json（去重 key：record_id）
 # 6. 重新生成 MVP 页并重跑评估（build_mvp.py 默认合并 data/ 下全部
 #    issues_index*.json，多窗口的索引页一次生成；--index 可指定文件）
-python3 scripts/build_mvp.py
-python3 scripts/eval_bm25.py
+.venv/bin/python scripts/build_mvp.py
+.venv/bin/python scripts/eval_bm25.py
 ```
 
 中断后续跑：`fetch_api.py`、`fetch_timeline.py`、`fetch_reactions.py`、`fetch_pr_refs.py`、`fetch_crossrefs.py`、`fetch_closer.py` 与 `fetch_index_search.py` 都是断点续跑的，

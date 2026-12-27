@@ -161,7 +161,7 @@ KB 记录变化后，旧的 `.npz` 与 `record_ids` 就和 KB 不对齐了，必
 .venv/bin/python scripts/eval_vector.py --split formal --mode bm25
 .venv/bin/python scripts/eval_vector.py --split extended --mode bm25 \
     --out /tmp/eval_vector_ext_bm25.json
-python3 scripts/eval_vector.py --split historical --mode bm25 \
+.venv/bin/python scripts/eval_vector.py --split historical --mode bm25 \
     --out /tmp/eval_vector_historical_bm25.json
 ```
 
@@ -192,7 +192,7 @@ answerable 35/35、记录级 35/35、记录级 MRR 0.829、CPU 约 1.0 秒/查�
 ### 排障
 
 - **OOM / 进程被杀**：内存不足；换更大内存的机器，不要指望调小 batch 解决。
-- **pip 装了 CUDA 版 torch**：先 `pip uninstall torch`，按 CPU 索引重装，再装
+- **pip 装了 CUDA 版 torch**：先 `.venv/bin/python -m pip uninstall torch`，按 CPU 索引重装，再装
   `requirements.txt`。
 - **模型下载失败**：确认能访问 huggingface.co；把 `~/.cache/huggingface`
   拷到新机器可离线复用。
@@ -259,8 +259,8 @@ results = engine.search(query, mode="global_rerank", top_k=5)
 开发启动：
 
 ```bash
-python3 scripts/build_mvp.py
-python3 -m uvicorn api.main:app --reload
+.venv/bin/python scripts/build_mvp.py
+.venv/bin/python -m uvicorn api.main:app --reload
 ```
 
 `mvp/index.html` 现在是仅约 4 KB 的薄静态客户端，已进 git；重新生成只用于
